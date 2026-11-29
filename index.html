@@ -150,7 +150,7 @@ body:has(#finishScreen:not([hidden])) #hud,body:has(#finishScreen:not([hidden]))
 <div class="card-foot"><button type="button" class="text-btn" id="menuHelpBtn">How to play</button><button type="button" class="text-btn" id="graphicsBtn">Graphics: Auto</button><button type="button" class="text-btn" id="buzzBtn" hidden>Vibration: On</button><span>Personal best <b id="menuBest">0</b></span></div></form>
 </main><div class="fine" id="menuFine">3-MINUTE ROUNDS · UP TO 8 PLAYERS · BOTS FILL EMPTY SPOTS</div><div class="fine menu-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div></div>
 <div class="overlay" id="pauseScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="eyebrow">PAUSED</div><h2 id="pauseTitle">Hold that orbit.</h2><p class="copy" id="pauseCopy">Your core, armor, and round timer are waiting for you.</p><button class="primary" id="resumeBtn">Resume</button><button class="secondary" id="restartBtn">Start a fresh round</button><button class="secondary" id="returnMenuBtn">Change pilot or difficulty</button><button type="button" class="text-btn pause-graphics" id="pauseGraphicsBtn">Graphics: Auto</button><button type="button" class="text-btn pause-graphics" id="pauseBuzzBtn" hidden>Vibration: On</button></section></div>
-<div class="overlay" id="helpScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="eyebrow">HOW TO PLAY</div><h2 id="helpTitle">Keep your core covered.</h2><div class="help-copy"><div class="key-table help-keys"><kbd>Mouse / WASD</kbd><span>Move. With WASD, aim separately using your mouse.</span><kbd>Click / SPACE</kbd><span>Hold to launch pieces of your orbiting armor.</span><kbd>Right click / E</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>1 – 6</kbd><span>Quick emotes (or the speech bubble at the top right).</span><kbd>Controller</kbd><span>Left stick moves, right stick aims (or hold fire to auto-aim). RT fires, LT pulls, Start pauses.</span><kbd>P / Escape</kbd><span>Pause. The online arena keeps running; offline practice pauses completely.</span></div><div class="key-table help-touch"><kbd>Drag</kbd><span>Move. Drag anywhere on the screen.</span><kbd>Launch scrap</kbd><span>Hold to fire pieces of your armor. It aims at the nearest rival for you.</span><kbd>Magnet pull</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>Speech bubble</kbd><span>Top right: quick emotes everyone in the room sees.</span><kbd>Pause</kbd><span>Top right. The online arena keeps running; offline practice pauses completely.</span></div><p><b>Armor absorbs shots.</b> A hit knocks a shield piece loose. Shots that slip through your orbit damage your core. Three core hits scrap you.</p><p><b>Pick up what others lose.</b> Each new piece earns salvage points once per pilot; reclaiming the same piece rebuilds armor without farming points. Copper and gold scrap score more.</p><p><b>Repair at the cyan wells.</b> Stay inside a + circle without firing. After combat settles, every three seconds restores one core segment.</p><p><b>Knocked out?</b> You lose 20% of your score and return after 2.8 seconds with six armor pieces.</p><h3 class="help-head">Modes</h3><div class="help-modes" id="helpModes"></div><p><b>Events and power-ups.</b> About every half minute an event hits the arena: a black hole, a comet shower, a gold rush, a collapsing ring and more. The banner at the top says what to do. Glowing pads give short power-ups, and cracking open a wreck gives a mod like piercing shots or an extra orbit ring.</p><p>Online rooms support eight human players, with bots filling the arena. Use Copy link to invite friends. Practice offline runs entirely in your browser.</p></div><button class="primary" id="closeHelpBtn">Got it</button><button class="secondary" id="tutorialBtn" type="button" hidden>Play the tutorial</button></section></div>
+<div class="overlay" id="helpScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="eyebrow">HOW TO PLAY</div><h2 id="helpTitle">Keep your core covered.</h2><div class="help-copy"><div class="key-table help-keys"><kbd>Mouse / WASD</kbd><span>Move. With WASD, aim separately using your mouse.</span><kbd>Click / SPACE</kbd><span>Hold to launch pieces of your orbiting armor.</span><kbd>Right click / E</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>1 – 6</kbd><span>Quick emotes (or the speech bubble at the top right).</span><kbd>Controller</kbd><span>Left stick moves, right stick aims (or hold fire to auto-aim). RT fires, LT pulls, Start pauses.</span><kbd>P / Escape</kbd><span>Pause. The online arena keeps running; offline practice pauses completely.</span></div><div class="key-table help-touch"><kbd>Drag</kbd><span>Move. Drag anywhere on the screen.</span><kbd>Launch scrap</kbd><span>Hold to fire pieces of your armor. It aims at the nearest rival for you.</span><kbd>Magnet pull</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>Speech bubble</kbd><span>Top right: quick emotes everyone in the room sees.</span><kbd>Pause</kbd><span>Top right. The online arena keeps running; offline practice pauses completely.</span></div><p><b>Armor absorbs shots.</b> A hit knocks a shield piece loose. Shots that slip through your orbit damage your core. Three core hits scrap you.</p><p><b>Pick up what others lose.</b> Each new piece earns salvage points once per pilot; reclaiming the same piece rebuilds armor without farming points. Copper and gold scrap score more.</p><p><b>Repair at the cyan wells.</b> Stay inside a + circle without firing. After combat settles, every three seconds restores one core segment.</p><p><b>Knocked out?</b> You lose 20% of your score and return after 2.8 seconds with six armor pieces.</p><h3 class="help-head">Modes</h3><div class="help-modes" id="helpModes"></div><p><b>Events and power-ups.</b> About every half minute an event hits the arena: a black hole, a comet shower, a gold rush, a collapsing ring and more. The banner at the top says what to do. Glowing pads give short power-ups, like piercing shots that slip past the first armor piece they hit.</p><p>Online rooms support eight human players, with bots filling the arena. Use Copy link to invite friends. Practice offline runs entirely in your browser.</p></div><button class="primary" id="closeHelpBtn">Got it</button><button class="secondary" id="tutorialBtn" type="button" hidden>Play the tutorial</button></section></div>
 <div class="overlay" id="finishScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="finishTitle"><div class="eyebrow">ROUND OVER</div><h2 id="finishTitle">Round over.</h2><p class="copy" id="finishCopy">The final scrap has settled.</p><div class="finish-rank"><b id="finishRank">#1</b><span id="finishRankText">of 11 pilots</span></div><div class="xp-box"><div class="xp-row"><b id="xpGain">+0 XP</b><span id="xpLevel">Level 1</span></div><div class="level-bar"><i id="xpFill"></i></div><div class="xp-unlock" id="xpUnlock" hidden></div><div class="xp-missions" id="xpMissions" hidden></div></div><div class="result-grid"><div><strong id="resultScore">0</strong><small id="resultScoreLabel">Final score</small></div><div><strong id="resultKills">0</strong><small id="resultKillsLabel">Rivals scrapped</small></div><div><strong id="resultSteals">0</strong><small id="resultStealsLabel">Pieces stolen</small></div></div><div class="highlights" id="highlights" hidden><div class="hl-head">ROUND HIGHLIGHTS</div><div class="hl-mvp" id="hlMvp"><span class="hl-badge">MVP</span><i class="hl-dot" id="hlMvpDot"></i><span class="hl-who"><b id="hlMvpName"></b><small id="hlMvpWhy"></small></span></div><div class="hl-awards" id="hlAwards"></div></div><button class="primary" id="againBtn">One more round</button><button class="secondary" id="finishMenuBtn">Change pilot or difficulty</button></section></div>
 <div class="overlay menu-overlay" id="customizeScreen" hidden><section class="modal customize" role="dialog" aria-modal="true" aria-labelledby="customizeTitle"><div class="eyebrow">CUSTOMIZE</div><h2 id="customizeTitle">Your ship</h2><p class="copy" id="customizeLevel"></p><div class="cz-bar"><div class="cz-tabs" role="tablist"><button type="button" role="tab" data-tab="skin" aria-selected="true">Orbit</button><button type="button" role="tab" data-tab="core" aria-selected="false">Core</button><button type="button" role="tab" data-tab="tail" aria-selected="false">Tail</button></div><button class="cz-done" type="button" data-done>Done</button></div><div class="cz-section" data-tab="skin"><h3 class="cz-head">Orbit skin</h3><div class="cz-grid" id="skinGrid"></div></div><div class="cz-section" data-tab="core" hidden><h3 class="cz-head">Core style</h3><div class="cz-grid" id="coreGrid"></div></div><div class="cz-section" data-tab="tail" hidden><h3 class="cz-head">Tail</h3><div class="cz-grid tail-grid" id="tailGrid"></div></div><button class="primary" id="customizeDone" type="button">Done</button></section></div>
 <div class="overlay menu-overlay" id="shopScreen" hidden><section class="modal customize" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="eyebrow">SHOP</div><h2 id="shopTitle">Shop</h2><p class="copy">Everything here is free while Orbbitz is in early access. Claim anything to equip it, and switch any time in Customize.</p><div class="cz-bar"><div class="cz-tabs" role="tablist"><button type="button" role="tab" data-tab="skin" aria-selected="true">Orbit</button><button type="button" role="tab" data-tab="core" aria-selected="false">Core</button><button type="button" role="tab" data-tab="tail" aria-selected="false">Tail</button></div><button class="cz-done" type="button" data-done>Done</button></div><div class="cz-section" data-tab="skin"><h3 class="cz-head">Orbit skins</h3><div class="cz-grid shop-grid" id="shopSkinGrid"></div></div><div class="cz-section" data-tab="core" hidden><h3 class="cz-head">Core styles</h3><div class="cz-grid shop-grid" id="shopCoreGrid"></div></div><div class="cz-section" data-tab="tail" hidden><h3 class="cz-head">Tails</h3><div class="cz-grid shop-grid" id="shopGrid"></div></div><button class="primary" id="shopDone" type="button">Done</button></section></div>
@@ -203,8 +203,7 @@ function movingHit(x0,y0,x1,y1,tx0,ty0,tx1,ty1,r){
 const DEFLECT_TRAIL_SECONDS=.35;
 const HOT_SCRAP_SECONDS=6;
 const KNOCKOUT_REWARD=75;
-const WRECK_NAMES=['','PIERCING SHOT','EXTRA ORBIT'];
-// Arena layouts: cover, repair wells, power-up pads and the two wrecks. Online rooms rotate through them round by
+// Arena layouts: cover, repair wells and power-up pads. Online rooms rotate through them round by
 // round; practice moves to the next one each run. Scrapyard is the original yard. The other two are mirror images
 // left to right, so neither team side has the better ground.
 const mirrored=list=>list.flatMap(o=>o.x===MM.width/2?[o]:[o,{...o,x:MM.width-o.x}]);
@@ -212,26 +211,22 @@ const MAPS=Object.freeze([
  Object.freeze({name:'Scrapyard',blurb:'The original yard',
   covers:[{x:1010,y:880,r:43},{x:1790,y:1320,r:43},{x:680,y:1580,r:51},{x:2120,y:620,r:51},{x:1720,y:480,r:38},{x:1080,y:1720,r:38},{x:380,y:1050,r:45},{x:2420,y:1150,r:45}],
   wells:[{x:1400,y:1100,r:65},{x:500,y:500,r:65},{x:2300,y:1700,r:65}],
-  pads:[{x:780,y:760},{x:2060,y:960},{x:1420,y:1760}],
-  wrecks:[{x:960,y:1120,kind:1},{x:1840,y:1080,kind:2}]}),
+  pads:[{x:780,y:760},{x:2060,y:960},{x:1420,y:1760}]}),
  Object.freeze({name:'Foundry',blurb:'Tight lanes, heavy cover',
   covers:mirrored([{x:900,y:500,r:50},{x:600,y:800,r:42},{x:1150,y:900,r:46},{x:1100,y:1450,r:52},{x:550,y:1550,r:46},{x:950,y:1900,r:40},{x:1400,y:300,r:48},{x:1400,y:1850,r:50}]),
   wells:mirrored([{x:1400,y:1100,r:65},{x:500,y:1950,r:65}]),
-  pads:mirrored([{x:1400,y:1480},{x:320,y:620}]),
-  wrecks:[{x:1050,y:1180,kind:1},{x:1750,y:1180,kind:2}]}),
+  pads:mirrored([{x:1400,y:1480},{x:320,y:620}])}),
  Object.freeze({name:'Open Rift',blurb:'Wide open, nowhere to hide',
   covers:mirrored([{x:700,y:600,r:55},{x:700,y:1650,r:55}]),
   wells:mirrored([{x:1400,y:1750,r:65},{x:300,y:300,r:65}]),
-  pads:mirrored([{x:1400,y:1380},{x:400,y:1950}]),
-  wrecks:[{x:1150,y:1400,kind:1},{x:1650,y:1400,kind:2}]})]);
+  pads:mirrored([{x:1400,y:1380},{x:400,y:1950}])})]);
 const mapOf=w=>MAPS[w.map]||MAPS[0];
 const MODE_NAMES=Object.freeze({ffa:'Free-for-all',ctf:'Capture the flag',teams:'Team battle',dom:'Domination',inflation:'Inflation',crown:'Hold the crown'});
 // Play online's mode of the hour, by UTC hour: free-for-all every other hour, another mode in between. The matchmaker
 // and the menu both read it, so the menu always names the mode a quick match will get.
 const ONLINE_PLAYLIST=Object.freeze(['ffa','dom','ffa','crown','ffa','teams','ffa','inflation','ffa','ctf']);
 const onlineModeAt=ms=>ONLINE_PLAYLIST[Math.floor(ms/3600000)%ONLINE_PLAYLIST.length];
-const newWrecks=(map=MAPS[0])=>map.wrecks.map(w=>({...w,hp:50,vx:0,vy:0,opened:0}));
-const armorCapacity=a=>MM.maxArmor+(a?.wreckMod===2?8:0);
+const armorCapacity=()=>MM.maxArmor;
 // Power-ups spawn on fixed pads; a pilot holds one timed ability at a time.
 //  rapid      fire twice as fast
 //  leech      latch onto the nearest rival in range and pull one armor piece down the tether
@@ -241,11 +236,12 @@ const armorCapacity=a=>MM.maxArmor+(a?.wreckMod===2?8:0);
 //  phase      shots pass straight through you, but you cannot fire
 //  scatter    every shot fires three pieces in a spread
 //  vortex     (instant) a swirl at the pad spins nearby loose scrap into its center
-const POWERS=['rapid','leech','deflector','seeker','phase','scatter','vortex'];
-const POWER_LABELS={rapid:'RAPID RAIL',leech:'LEECH',deflector:'DEFLECTOR',seeker:'SEEKER ROUNDS',phase:'PHASE',scatter:'SCATTER SHOT',vortex:'SCRAP VORTEX'};
-const POWER_COLORS={rapid:'#ff6b4a',leech:'#9cf04a',deflector:'#5fd4ff',seeker:'#ff5fd2',phase:'#b9a6ff',scatter:'#ffc94a',vortex:'#7a8cff'};
+//  pierce     each shot slips past the first orbital it touches (which stays put) and breaks the next one
+const POWERS=['rapid','leech','deflector','seeker','phase','scatter','vortex','pierce'];
+const POWER_LABELS={rapid:'RAPID RAIL',leech:'LEECH',deflector:'DEFLECTOR',seeker:'SEEKER ROUNDS',phase:'PHASE',scatter:'SCATTER SHOT',vortex:'SCRAP VORTEX',pierce:'PIERCING SHOT'};
+const POWER_COLORS={rapid:'#ff6b4a',leech:'#9cf04a',deflector:'#5fd4ff',seeker:'#ff5fd2',phase:'#b9a6ff',scatter:'#ffc94a',vortex:'#7a8cff',pierce:'#52ffa8'};
 const POWER=Object.freeze({first:20,recharge:25,radius:34,
- duration:Object.freeze({rapid:8,leech:6,deflector:6,seeker:8,phase:4,scatter:8,vortex:0}),
+ duration:Object.freeze({rapid:8,leech:6,deflector:6,seeker:8,phase:4,scatter:8,vortex:0,pierce:8}),
  leechRange:230,leechHold:1.4,leechEvery:.5,leechFlight:1.5,leechSpeed:720,seekRange:460,seekCone:1.2,seekTurn:2.6,scatterSpread:.2,vortexLife:6,vortexRadius:280});
 // Arena events: the first is announced 20 s in, then one every 26-34 s after the last ends (never the
 // same kind twice in a row), each announced a few seconds before it starts.
@@ -380,7 +376,6 @@ class MagnetWorld{
   this.mode=['ctf','teams','dom','crown','inflation'].includes(mode)?mode:'ffa';const ctf=this.mode==='ctf',teams=ctf||this.mode==='teams'||this.mode==='dom'||this.mode==='inflation';
   this.random=random;this.difficulty=difficulty;const durations={ctf:CTF.duration,teams:TEAMS.duration,dom:DOM.duration,crown:CROWN.duration,inflation:INFLATION.duration};this.duration=duration===MM.duration&&durations[this.mode]?durations[this.mode]:duration;this.time=0;this.nextId=1;this.finished=false;this.ground=[];this.shots=[];this.effects=[];this.labels=[];this.events=[];this.feed=[];
   this.map=MAPS[map]?map:0;const layout=MAPS[this.map];
-  this.wrecks=newWrecks(layout);
   this.wells=layout.wells.map(w=>({...w}));
   this.pads=layout.pads.map(p=>({...p,kind:-1,readyAt:POWER.first}));this.vortices=[];this.stardust=[];this.arenaEvent=null;this.nextEventAt=EVENT.first;this.lastEvent=null;
   this.covers=layout.covers.map(c=>({...c}));
@@ -442,7 +437,7 @@ class MagnetWorld{
   if(best){c.state=1;c.holder=best.id;c.since=this.time;c.x=best.x;c.y=best.y;best.shieldUntil=Math.min(best.shieldUntil,this.time);best.rushStart=this.time;best.rushUntil=this.time+CROWN.rush;this.event('crownTake',{id:best.id});}}
  safeSpawn(actor){let best=this.freePoint(),bestScore=-1;for(let i=0;i<45;i++){const p=this.freePoint();let d=Infinity;for(const a of this.actors)if(a!==actor&&a.alive)d=Math.min(d,distance(a,p));const hole=this.arenaEvent?.kind==='hole'?this.arenaEvent:null;if(hole)d=Math.min(d,distance(hole,p)-this.holePull(hole,this.time+3)*.6);if(d>bestScore){best=p;bestScore=d;}if(d>550)break;}return best;}
  spawn(a,initial=false,index=0){
-  a.wreckMod=0;a.spawnSeq=(a.spawnSeq||0)+1;
+  a.spawnSeq=(a.spawnSeq||0)+1;
   let p;if(this.teamPlay())p=this.basePoint(a.team);else if(initial&&a.human)p={x:1400,y:1100};else if(initial){const angle=index/MM.bots*Math.PI*2,r=740+this.random()*180;p={x:limit(1400+Math.cos(angle)*r,120,MM.width-120),y:limit(1100+Math.sin(angle)*r,120,MM.height-120)};}else p=this.ringPoint(3)||this.safeSpawn(a);
   a.x=a.prevX=p.x;a.y=a.prevY=p.y;a.vx=a.vy=0;a.hp=3;a.alive=true;a.pieces=[];a.fire=a.magnet=false;a.shieldTightness=0;a.orbitDelay=0;a.moveX=a.moveY=0;a.shieldUntil=this.time+(a.human?3.5:2);a.hurtUntil=0;a.repair=0;a.powerUntil=0;a.leechAt=0;a.leechId=0;a.rushStart=a.rushUntil=0;a.nextShot=this.time+(a.human?0:.3);a.think=0;a.carrying=false;
   const count=initial?(a.human?8:[6,9,12,15,18,20,7,11,14,22][index]):6;
@@ -485,7 +480,7 @@ class MagnetWorld{
    const turn=count===1?0:(k-(count-1)/2)*POWER.scatterSpread,dx=Math.cos(a.aim+turn),dy=Math.sin(a.aim+turn);let index=0,best=-Infinity;
    for(let i=0;i<a.pieces.length;i++){const p=a.pieces[i],dot=Math.cos(p.angle)*dx+Math.sin(p.angle)*dy;if(dot>best){index=i;best=dot;}}
    const p=a.pieces.splice(index,1)[0],x=a.x+dx*26,y=a.y+dy*26;
-   this.shots.push({item:p.item,owner:a.id,x,y,prevX:x,prevY:y,vx:dx*railSpeed(a)+a.vx*.12,vy:dy*railSpeed(a)+a.vy*.12,life:1.2,bounces:0,pierce:a.wreckMod===1,seek,dead:false});
+   this.shots.push({item:p.item,owner:a.id,x,y,prevX:x,prevY:y,vx:dx*railSpeed(a)+a.vx*.12,vy:dy*railSpeed(a)+a.vy*.12,life:1.2,bounces:0,pierce:hasPower(a,'pierce',this.time),seek,dead:false});
   }
   const x=a.x+Math.cos(a.aim)*26,y=a.y+Math.sin(a.aim)*26;
   a.nextShot=this.time+MM.fireDelay*(a.human?1:this.difficulty==='easy'?1.5:this.difficulty==='hard'?.92:1.15)*(rapidRail(a,this.time)?.5:1);a.lastShot=this.time;a.shieldUntil=Math.min(a.shieldUntil,this.time);this.burst(x,y,a.color,3,70);if(a.human)this.event('shot');return true;
@@ -606,7 +601,7 @@ class MagnetWorld{
   if(a.hp<=0)this.knockout(a,owner);return true;
  }
  knockout(a,owner,cause){
-  if(!a.alive)return;const bountyPay=this.bountyTarget()===a?this.bountyValue(a):0;a.alive=false;a.streak=0;if(a.human)a.recentDeaths=[...(a.recentDeaths||[]).filter(t=>this.time-t<60),this.time].slice(-5);a.wreckMod=0;a.deaths++;a.score=Math.floor(a.score*.8);a.fire=a.magnet=false;a.respawnAt=this.time+2.8;
+  if(!a.alive)return;const bountyPay=this.bountyTarget()===a?this.bountyValue(a):0;a.alive=false;a.streak=0;if(a.human)a.recentDeaths=[...(a.recentDeaths||[]).filter(t=>this.time-t<60),this.time].slice(-5);a.deaths++;a.score=Math.floor(a.score*.8);a.fire=a.magnet=false;a.respawnAt=this.time+2.8;
   for(const p of a.pieces){const ang=Math.atan2(p.y-a.y,p.x-a.x),speed=110+this.random()*130;this.drop(p.item,p.x,p.y,Math.cos(ang)*speed,Math.sin(ang)*speed,0,0);}a.pieces=[];
   const killer=this.actors.find(b=>b.id===owner);a.killedBy=killer&&killer!==a?killer.id:0;
   // Team battle: a knockout by an enemy ship scores for its team (event deaths score nothing).
@@ -637,13 +632,12 @@ class MagnetWorld{
    let first=Infinity,hit=null,second=Infinity,nextHit=null;
    const test=(t,object)=>{if(t==null)return;
     if(t<first){second=first;nextHit=hit;first=t;hit=object;}
-    else if(s.pierce&&t<second){second=t;nextHit=object;}};
+    else if(s.pierce&&!s.passId&&t<second){second=t;nextHit=object;}};
    // Compare boundary contact with armor, cores and cover on the same swept path.
    test(wallTime(s.prevX,s.x,5,MM.width-5),WALL_HIT);
    test(wallTime(s.prevY,s.y,5,MM.height-5),WALL_HIT);
    for(const c of this.comets||[]){const flight=c.end-c.start-COMET.afterglow,age=this.time-c.start;if(c.shotAt!=null||age<dt||age>=flight)continue;
     const h0=cometPoint(c,(age-dt)/flight),h1=cometPoint(c,age/flight);test(movingHit(s.prevX,s.prevY,s.x,s.y,h0.x,h0.y,h1.x,h1.y,COMET.shotRadius),{kind:'comet',comet:c,head:h1});}
-   for(const wreck of this.wrecks||[])if(wreck.hp>0){const t=movingHit(s.prevX,s.prevY,s.x,s.y,wreck.x,wreck.y,wreck.x,wreck.y,32);if(t!=null)test(t,{kind:'wreck',wreck});}
    const crate=this.arenaEvent;
    if(this.eventActive('jackpot')&&!crate.cracked){const t=movingHit(s.prevX,s.prevY,s.x,s.y,crate.x,crate.y,crate.x,crate.y,CRATE_RADIUS);if(t!=null)test(t,{kind:'crate'});}
    for(const c of this.covers){const t=movingHit(s.prevX,s.prevY,s.x,s.y,c.x,c.y,c.x,c.y,c.r+4);if(t!=null)test(t,{kind:'cover',c});}
@@ -651,7 +645,7 @@ class MagnetWorld{
    const ownerTeam=this.teamOf(s.owner);
    for(let i=0;i<this.actors.length;i++){const a=this.actors[i];if(!a.alive||a.id===s.owner||ownerTeam!=null&&a.team===ownerTeam||a.shieldUntil>this.time||hasPower(a,'phase',this.time))continue;
     const near=this.checkEveryPiece||!(hyp(s.x-a.x,s.y-a.y)>reach[i]+shotStep);// checkEveryPiece: tests compare against the full check// missing positions (NaN) fall back to checking every piece
-    if(near)for(const p of a.pieces){const t=movingHit(s.prevX,s.prevY,s.x,s.y,p.prevX,p.prevY,p.x,p.y,11);if(t!=null)test(t,{kind:'armor',a,p});}
+    if(near)for(const p of a.pieces){if(p.item.id===s.passId)continue;const t=movingHit(s.prevX,s.prevY,s.x,s.y,p.prevX,p.prevY,p.x,p.y,11);if(t!=null)test(t,{kind:'armor',a,p});}
     const tc=movingHit(s.prevX,s.prevY,s.x,s.y,a.prevX,a.prevY,a.x,a.y,MM.coreRadius+4);if(tc!=null)test(tc,{kind:'core',a});
    }
    const endX=s.x,endY=s.y;
@@ -659,16 +653,10 @@ class MagnetWorld{
 
     // Capped so two deflectors cannot bounce a shot back and forth forever.
     if(hit.kind==='armor'&&hasPower(hit.a,'deflector',this.time)&&s.bounces<3){this.deflect(s,hit.a);break;}
+    // A piercing shot slips past the first orbital it touches, which stays in place, and breaks the next one; the
+    // passed piece is remembered so later steps do not count it as the second.
+    if(hit.kind==='armor'&&s.pierce&&!s.passId){s.passId=hit.p.item.id;this.burst(s.x,s.y,POWER_COLORS.pierce,6,90);s.x=endX;s.y=endY;hit=nextHit;first=second;nextHit=null;continue;}
     if(hit.kind==='armor'){hit.a.lastAttacker=s.owner;hit.a.lastAttackedAt=this.time;const index=hit.a.pieces.indexOf(hit.p);if(index>=0){hit.a.pieces.splice(index,1);this.drop(hit.p.item,hit.p.x,hit.p.y,s.vx*.15+(this.random()-.5)*120,s.vy*.15+(this.random()-.5)*120,0,HOT_SCRAP_SECONDS,true);this.burst(s.x,s.y,'#ffcf85',10,130);if(s.owner===this.human.id)this.event('strip');}
-     if(s.pierce){s.pierce=false;s.x=endX;s.y=endY;hit=nextHit;first=second;nextHit=null;continue;}
-    }
-    else if(hit.kind==='wreck'){
-     const w=hit.wreck;
-     if(!this.predictInteractions){
-      w.hp--;
-      if(w.hp===0){w.opened=this.time;w.vx=s.vx*.23;w.vy=s.vy*.23;}
-     }
-     this.burst(s.x,s.y,'#d5b78c',w.hp%10===0?14:4,110);
     }
     else if(hit.kind==='comet'){
      if(!this.predictInteractions)this.shootComet(hit.comet,hit.head,s.owner);
@@ -720,7 +708,7 @@ class MagnetWorld{
   for(const a of this.actors){if(!a.alive)continue;a.prevX=a.x;a.prevY=a.y;for(const p of a.pieces){p.prevX=p.x;p.prevY=p.y;}if(!a.human)this.think(a,dt);if(a.human&&this.humanMovementStep)this.humanMovementStep(a,dt);else this.move(a,dt);}
   for(let i=0;i<this.actors.length;i++){const a=this.actors[i];if(!a.alive)continue;for(let j=i+1;j<this.actors.length;j++){const b=this.actors[j];if(!b.alive)continue;const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);if(d<33){const len=d||1,px=(d?dx/len:1)*(33-d)*.5,py=(d?dy/len:0)*(33-d)*.5;a.x-=px;a.y-=py;b.x+=px;b.y+=py;this.bound(a);this.bound(b);}}}
   for(const a of this.actors)if(a.alive){advanceShield(a,dt,this.time);this.updateOrbits(a);if(a.fire)this.shoot(a);}
-  this.updateLeech();this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updateWrecks(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateDom(dt);this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
+  this.updateLeech();this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateDom(dt);this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
   for(const a of this.actors){if(!a.alive){if(this.time>=a.respawnAt)this.spawn(a);continue;}
    const canRepair=a.hp<3&&this.time-a.lastHurt>2&&this.time-a.lastShot>1.5&&this.wells.some(w=>distance(a,w)<w.r-9);
    if(canRepair){a.repair+=dt;if(a.repair>=3){a.hp++;a.repair=0;if(a.human)this.event('repair');}}else a.repair=0;
@@ -747,31 +735,6 @@ class MagnetWorld{
     if(a.team!==f.team&&!a.carrying){f.state=1;f.carrier=a.id;a.carrying=true;a.rushStart=this.time;a.rushUntil=this.time+4;this.label(a.x,a.y-34,'FLAG TAKEN',CTF.colors[a.team]);break;}
     if(a.team===f.team&&f.state===2){this.homeFlag(f);a.score+=CTF.returnPoints;this.label(a.x,a.y-34,'FLAG RETURNED',CTF.colors[a.team]);break;}}}}
  homeFlag(f){const b=CTF.bases[f.team];f.state=0;f.carrier=0;f.x=b.x;f.y=b.y;}
- updateWrecks(dt){
-  this.wrecks??=newWrecks(mapOf(this));
-  for(const w of this.wrecks){
-   if(w.hp!==0)continue;
-   const drag=Math.exp(-3*dt);w.vx*=drag;w.vy*=drag;
-   w.x=limit(w.x+w.vx*dt,12,MM.width-12);w.y=limit(w.y+w.vy*dt,12,MM.height-12);
-   if(this.time<w.opened+.25)continue;
-   let nearest=null,best=Infinity;
-   for(const a of this.actors){
-    if(!a.alive||!a.magnet||a.wreckMod===w.kind)continue;
-    const d=distance(w,a);if(d<best&&d<magnetRange(a)){best=d;nearest=a;}
-   }
-   if(!nearest)continue;
-   if(best>25){
-    const force=1050*dt/best;w.vx+=(nearest.x-w.x)*force;w.vy+=(nearest.y-w.y)*force;continue;
-   }
-   nearest.wreckMod=w.kind;w.hp=-1;
-   if(nearest.pieces.some(p=>p.slot>=armorCapacity(nearest))){
-    nearest.pieces.sort((a,b)=>a.slot-b.slot);
-    for(const p of nearest.pieces.splice(armorCapacity(nearest)))this.drop(p.item,p.x,p.y,0,0,nearest.id);
-    nearest.pieces.forEach((p,i)=>p.slot=i);this.updateOrbits(nearest,true);
-   }
-   this.label(nearest.x,nearest.y-35,WRECK_NAMES[w.kind],'#ffda79');
-  }
- }
  updatePads(){
   for(const pad of this.pads||[]){
    if(pad.kind<0){if(this.time>=pad.readyAt)pad.kind=Math.floor(this.random()*POWERS.length);continue;}
@@ -836,7 +799,7 @@ class MagnetWorld{
  deflect(s,defender){
   const shooter=this.actors.find(a=>a.id===s.owner),speed=hyp(s.vx,s.vy)||MM.shotSpeed;
   const angle=shooter?.alive?Math.atan2(shooter.y-s.y,shooter.x-s.x):Math.atan2(-s.vy,-s.vx);
-  s.vx=Math.cos(angle)*speed;s.vy=Math.sin(angle)*speed;s.prevX=s.x;s.prevY=s.y;s.owner=defender.id;s.life=Math.max(s.life,.9);s.bounces++;s.seek=false;s.deflectTrailUntil=this.time+DEFLECT_TRAIL_SECONDS;
+  s.vx=Math.cos(angle)*speed;s.vy=Math.sin(angle)*speed;s.prevX=s.x;s.prevY=s.y;s.owner=defender.id;s.life=Math.max(s.life,.9);s.bounces++;s.seek=false;s.pierce=false;s.passId=0;s.deflectTrailUntil=this.time+DEFLECT_TRAIL_SECONDS;
   this.burst(s.x,s.y,POWER_COLORS.deflector,10,140);
   if(defender===this.human||shooter===this.human)this.event('deflect');
  }
@@ -1046,6 +1009,8 @@ class MagnetWorld{
 // Orbit positions, particle effects, and colors are rebuilt locally rather than
 // transferred as hundreds of redundant objects on every update.
 const WIRE_METALS=['#9dbbd5','#c98d7a','#ffde85'];
+// 'wreckMod' is no longer used (always 0, the wreck upgrades left play); it stays so pages still open in a browser
+// read the fields after it in the right places.
 const WIRE_ACTOR_FIELDS=['id','name','color','human','x','y','vx','vy','hp','alive','phase','score','kills','deaths','steals','aim','fire','magnet','shieldUntil','hurtUntil','lastShot','lastHurt','repair','respawnAt','flashUntil','spawnSeq','moveX','moveY','pullRank','orbitRank','railRank','shieldTightness','orbitDelay','bankedLevel','powerUntil','powerKind','powerAt','fullSalvage','wreckMod','rushStart','rushUntil','leechId','skin','core','tail','team','carrying','crown','cash','streak','bounties','emote','emoteAt','best','caps','killedBy','hitBy'];
 const wireDust=(w,visible)=>(w.stardust||[]).filter(visible).map(m=>[m.id,Math.round(m.x),Math.round(m.y)]);
 const unwireDust=list=>(list||[]).map(([id,x,y])=>({id,x,y}));
@@ -1056,8 +1021,6 @@ const wireVortices=w=>(w.vortices||[]).map(v=>[Math.round(v.x),Math.round(v.y),M
 const unwireVortices=list=>(list||[]).map(([x,y,until,owner])=>({x,y,until,owner}));
 // Arena event: [kind, start, end, x, y, [[dropX, dropY, dropTime], ...], panels, toX, toY, shower, eaten, progress, owner, contested, cracked] or 0.
 const r2=n=>Math.round(n*100)/100;
-const wireWrecks=w=>(w.wrecks||[]).map(r=>[r2(r.x),r2(r.y),r.kind,r.hp,r2(r.opened)]);
-const unwireWrecks=list=>(list||[]).map(([x,y,kind,hp,opened])=>({x,y,kind,hp,opened}));
 const wireComets=w=>(w.comets||[]).map(c=>{const out=[r2(c.start),r2(c.end),Math.round(c.x),Math.round(c.y),Math.round(c.toX),Math.round(c.toY),c.small?1:0];if(c.shotAt!=null)out.push(r2(c.shotAt));return out;});
 const unwireComets=list=>(list||[]).map(([start,end,x,y,toX,toY,small=0,shotAt=null])=>({start,end,x,y,toX,toY,small:small===1,shotAt}));
 // Capture the flag: [blue captures, red captures, winner (-1 none or a draw), flag, flag], each flag
@@ -1088,17 +1051,17 @@ function wireVisibility(w,selfId,view){
 }
 function encodeWireWorld(w,selfId,view){
  const visible=wireVisibility(w,selfId,view);
- return {wire:2,time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:wirePads(w),vx:wireVortices(w),wr:wireWrecks(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),dm:wireDom(w),cr:wireCrown(w),ic:wireInflation(w),
+ return {wire:2,time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),dm:wireDom(w),cr:wireCrown(w),ic:wireInflation(w),
   a:w.actors.map(a=>[WIRE_ACTOR_FIELDS.map(k=>a[k]??0),a.pieces.map(p=>[p.slot,p.item.id,p.item.kind])]),
   sd:wireDust(w,visible),g:w.ground.filter(visible).map(p=>[p.id,wireRound(p.x),wireRound(p.y),p.kind,wireRound(p.vx),wireRound(p.vy),p.pickupAt,p.ignoreId,p.ignoreUntil,p.expiresAt,...(p.cash>0?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin||0,p.cash]:p.origin?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin]:p.repelUntil>w.time?[Number(Boolean(p.hot)),r2(p.repelUntil)]:p.hot?[1]:[])]),
-  s:w.shots.filter(visible).map(s=>[s.item.id,s.item.kind,s.owner,wireRound(s.x),wireRound(s.y),wireRound(s.vx),wireRound(s.vy),s.life,s.bounces,...(s.pierce?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil||0),1]:s.deflectTrailUntil>w.time?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil)]:s.seek?[1]:[])])};
+  s:w.shots.filter(visible).map(s=>[s.item.id,s.item.kind,s.owner,wireRound(s.x),wireRound(s.y),wireRound(s.vx),wireRound(s.vy),s.life,s.bounces,...(s.pierce?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil||0),1,...(s.passId?[s.passId]:[])]:s.deflectTrailUntil>w.time?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil)]:s.seek?[1]:[])])};
 }
 function decodeWireWorld(w){
  if(w?.wire!==2)return w;
- return {time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),wrecks:unwireWrecks(w.wr),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.dm,w.cr,w.ic),effects:[],labels:[],
+ return {time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.dm,w.cr,w.ic),effects:[],labels:[],
   actors:w.a.map(([values,pieces])=>{const a=Object.fromEntries(WIRE_ACTOR_FIELDS.map((k,i)=>[k,values[i]]));a.pieces=pieces.map(([slot,id,kind])=>({slot,item:{id,kind,color:WIRE_METALS[kind]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0}));return a;}),
   stardust:unwireDust(w.sd),ground:w.g.map(([id,x,y,kind,vx,vy,pickupAt,ignoreId=0,ignoreUntil=0,expiresAt=Infinity,hot=0,repelUntil=0,origin=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,...(cash?{cash}:{})})),
-  shots:w.s.map(([id,kind,owner,x,y,vx,vy,life,bounces,seek=0,deflectTrailUntil=0,pierce=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,seek:seek===1}))};
+  shots:w.s.map(([id,kind,owner,x,y,vx,vy,life,bounces,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
 }
 
 // Wire 3 is for a WebSocket, where every message arrives in order. The arena keeps
@@ -1127,8 +1090,6 @@ class WireSender{
   this.world=w;if(key){this.pieces.clear();this.values.clear();this.ground.clear();}
   const out={wire:3,time:w.time,finished:w.finished,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),dm:wireDom(w),cr:wireCrown(w),ic:wireInflation(w)};
   if(delta)out.n=this.ticks;
-  const wrecks=wireWrecks(w),wreckText=JSON.stringify(wrecks);
-  if(key||this.wreckText!==wreckText){out.wr=wrecks;this.wreckText=wreckText;}
   if(key)Object.assign(out,{key:1,duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers});
   const feed=JSON.stringify(w.feed);if(key||feed!==this.feed){out.feed=w.feed;this.feed=feed;}
   const roster=w.actors.map(a=>[a.id,a.name,a.color,a.human?1:0,a.skin||0,a.core||0,a.tail||0,a.team??0]),rosterText=JSON.stringify(roster);
@@ -1160,7 +1121,7 @@ class WireSender{
    this.ground.set(p.id,text);out.g.push(entry);}
   const gone=[];for(const id of this.ground.keys())if(!seen.has(id)){gone.push(id);this.ground.delete(id);}
   if(gone.length)out.gx=gone;
-  out.s=w.shots.filter(visible).map(s=>wireTrim([s.item.id,s.item.kind,s.owner,wireDigits(s.x,1),wireDigits(s.y,1),wireDigits(s.vx,1),wireDigits(s.vy,1),wireDigits(s.life,3),s.bounces,s.seek?1:0,s.deflectTrailUntil>t?r2(s.deflectTrailUntil):0,s.pierce?1:0]));
+  out.s=w.shots.filter(visible).map(s=>wireTrim([s.item.id,s.item.kind,s.owner,wireDigits(s.x,1),wireDigits(s.y,1),wireDigits(s.vx,1),wireDigits(s.vy,1),wireDigits(s.life,3),s.bounces,s.seek?1:0,s.deflectTrailUntil>t?r2(s.deflectTrailUntil):0,s.pierce?1:0,s.passId||0]));
   return out;
  }
 }
@@ -1172,7 +1133,6 @@ class WireReceiver{
   if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.pieces.clear();this.values.clear();this.ground.clear();}
   if(!this.statics)return null;
   if(w.n!=null){if(!w.key&&w.n!==this.n+1)return this.lost();this.n=w.n;}
-  if(w.key||w.wr)this.wrecks=w.wr||[];
   if(w.feed)this.feed=w.feed;
   if(w.roster)this.roster=new Map(w.roster.map(([id,name,color,human,skin=0,core=0,tail=0,team=0])=>[id,{name,color,human:human===1,skin,core,tail,team}]));
   const actors=[],ids=[...this.roster.keys()];
@@ -1188,9 +1148,9 @@ class WireReceiver{
    a.pieces=[];for(let i=0;i<pieces.length;i+=3)a.pieces.push({slot:pieces[i],item:{id:pieces[i+1],kind:pieces[i+2],color:WIRE_METALS[pieces[i+2]]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0});
    actors.push(a);
   }
-  return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),wrecks:unwireWrecks(this.wrecks),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.dm,w.cr,w.ic),effects:[],labels:[],actors,
+  return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.dm,w.cr,w.ic),effects:[],labels:[],actors,
    stardust:unwireDust(w.sd),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
-   shots:w.s.map(([id,kind,owner,x,y,vx=0,vy=0,life=0,bounces=0,seek=0,deflectTrailUntil=0,pierce=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,seek:seek===1}))};
+   shots:w.s.map(([id,kind,owner,x,y,vx=0,vy=0,life=0,bounces=0,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
  }
  // After any gap, ignore updates until the next keyframe rather than building on stale state.
  lost(){this.statics=null;return null;}
@@ -1782,7 +1742,7 @@ function reconcileScrap(previous,next,now){
   const a=game.human,ranking=game.ranking(),rank=ranking.indexOf(a)+1;$('bottomNote').classList.toggle('fresh',game.time<15);best=Math.max(best,a.score);$('scoreValue').textContent=fmt(a.score);$('timeValue').textContent=clock(Math.max(0,Math.ceil(game.duration-game.time)));$('clockStat').classList.toggle('urgent',game.duration-game.time<=30);$('hpValue').textContent=`CORE ${Math.max(0,a.hp)}/3`;
   Array.from($('healthBars').querySelectorAll('i')).forEach((el,i)=>{el.className=i<a.hp?(a.hp===1?'full hurt':'full'):'';});
   $('fireBtn').disabled=!a.alive;$('magnetBtn').disabled=!a.alive;$('fireBtn').classList.toggle('engaged',a.fire&&a.pieces.length>0);$('magnetBtn').classList.toggle('engaged',a.magnet);$('magnetBtn').setAttribute('aria-pressed',String(a.magnet));
-  let message=a.wreckMod?WRECK_NAMES[a.wreckMod]+' · Equipped':'';if(!a.alive)message='Rebuilding your core…';else if(game.mode==='ctf'&&a.carrying)message='YOU HAVE THE FLAG · Bring it to your base';else if(game.mode==='ctf'&&game.flags[a.team].state===1)message='YOUR FLAG IS TAKEN · Stop the carrier';else if(holdsPower(a,game.time)&&POWERS[a.powerKind])message=`${POWER_LABELS[POWERS[a.powerKind]]} · ${Math.ceil(a.powerUntil-game.time)}s · ${POWER_HINTS[POWERS[a.powerKind]]}`;else if(a.shieldUntil>game.time)message=`SPAWN SHIELD · ${Math.ceil(a.shieldUntil-game.time)}s · Firing ends protection`;else if(a.repair>0)message=`REPAIRING CORE · ${(3-a.repair).toFixed(1)}s`;else if(!a.pieces.length)message='NO ARMOR · Pull in loose scrap';else if(a.magnet)message='DEFENSIVE ORBIT · Magnet active';else if(a.pieces.length===armorCapacity(a))message=game.mode==='inflation'?'FULL ORBIT · Scrap you collect now pays cash':'FULL ORBIT · Collect cooled scrap for salvage';$('statusLine').textContent=game.mode==='ctf'&&a.alive&&(a.carrying||game.flags[a.team].state===1)?message:(a.alive?modeNotice(a):'')||eventNotice()||rushNotice(a)||message;$('statusLine').classList.toggle('repairing',a.repair>0);
+  let message='';if(!a.alive)message='Rebuilding your core…';else if(game.mode==='ctf'&&a.carrying)message='YOU HAVE THE FLAG · Bring it to your base';else if(game.mode==='ctf'&&game.flags[a.team].state===1)message='YOUR FLAG IS TAKEN · Stop the carrier';else if(holdsPower(a,game.time)&&POWERS[a.powerKind])message=`${POWER_LABELS[POWERS[a.powerKind]]} · ${Math.ceil(a.powerUntil-game.time)}s · ${POWER_HINTS[POWERS[a.powerKind]]}`;else if(a.shieldUntil>game.time)message=`SPAWN SHIELD · ${Math.ceil(a.shieldUntil-game.time)}s · Firing ends protection`;else if(a.repair>0)message=`REPAIRING CORE · ${(3-a.repair).toFixed(1)}s`;else if(!a.pieces.length)message='NO ARMOR · Pull in loose scrap';else if(a.magnet)message='DEFENSIVE ORBIT · Magnet active';else if(a.pieces.length===armorCapacity(a))message=game.mode==='inflation'?'FULL ORBIT · Scrap you collect now pays cash':'FULL ORBIT · Collect cooled scrap for salvage';$('statusLine').textContent=game.mode==='ctf'&&a.alive&&(a.carrying||game.flags[a.team].state===1)?message:(a.alive?modeNotice(a):'')||eventNotice()||rushNotice(a)||message;$('statusLine').classList.toggle('repairing',a.repair>0);
   const list=$('leaders'),signature=ranking.map(p=>p.id+':'+p.name+':'+p.score+':'+Math.floor(p.crown||0)+':'+(p.cash||0)).join('|');if(signature!==leaderKey){leaderKey=signature;list.replaceChildren();const visible=ranking.slice(0,6);if(!visible.includes(a))visible.push(a);for(const pilot of visible){const i=ranking.indexOf(pilot),row=document.createElement('div');row.className='leader'+(pilot.id===a.id?' you':'')+(i>=6?' separated':'');const rankEl=document.createElement('span');rankEl.className='rank';rankEl.textContent=String(i+1);const dot=document.createElement('i');dot.style.background=pilot.color;const who=document.createElement('span');who.className='who';who.textContent=pilot.id===a.id?youName(pilot.name,true):pilot.name+(pilot.human?' · player':'');const points=document.createElement('span');points.className='points';points.textContent=game.mode==='crown'?String(Math.floor(pilot.crown||0)):game.mode==='inflation'?cashText(pilot.cash||0):fmt(pilot.score);row.append(rankEl,dot,who,points);list.append(row);}}
   const feed=$('feed'),activeFeed=game.feed.filter(e=>game.time-e.time<10),signatureFeed=JSON.stringify(activeFeed);if(signatureFeed!==feedKey){feedKey=signatureFeed;feed.replaceChildren();for(const entry of activeFeed){const line=document.createElement('div');line.className='feed-line';line.style.borderColor=entry.color;const who=document.createElement('b');who.textContent=entry.killer;who.style.color=entry.color;line.append(who,document.createTextNode(` scrapped ${entry.victim}`));feed.append(line);}}
   // Keep the status line just above the controls, across screen sizes.
@@ -2168,8 +2128,8 @@ function reconcileScrap(previous,next,now){
     ctx.fillStyle='#7fa3b8b0';ctx.font='600 9px Fredoka,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.textAlign='center';ctx.fillText(Math.ceil(left)+'s',pad.x,pad.y+46);}
    ctx.restore();}
  }
- const POWER_HINTS={rapid:'Double fire rate',leech:'Latched on: stealing their armor',deflector:'Shots bounce off your armor',seeker:'Shots curve toward enemies',phase:'Untouchable, cannot fire',scatter:'Three pieces per shot',vortex:'Scrap swirls to the pad'};
- const POWER_TOASTS={rapid:'RAPID RAIL: fire twice as fast.',leech:'LEECH: latch onto a nearby rival and pull their armor down the tether.',deflector:'DEFLECTOR: shots that hit your armor bounce back.',seeker:'SEEKER ROUNDS: your shots curve toward enemies.',phase:'PHASE: shots pass through you, but you cannot fire.',scatter:'SCATTER SHOT: every shot fires three pieces.',vortex:'SCRAP VORTEX: loose scrap is swirling into the pad. Go claim it!'};
+ const POWER_HINTS={rapid:'Double fire rate',leech:'Latched on: stealing their armor',deflector:'Shots bounce off your armor',seeker:'Shots curve toward enemies',phase:'Untouchable, cannot fire',scatter:'Three pieces per shot',vortex:'Scrap swirls to the pad',pierce:'Shots slip past one orbital'};
+ const POWER_TOASTS={rapid:'RAPID RAIL: fire twice as fast.',leech:'LEECH: latch onto a nearby rival and pull their armor down the tether.',deflector:'DEFLECTOR: shots that hit your armor bounce back.',seeker:'SEEKER ROUNDS: your shots curve toward enemies.',phase:'PHASE: shots pass through you, but you cannot fire.',scatter:'SCATTER SHOT: every shot fires three pieces.',pierce:'PIERCING SHOT: your shots slip past the first orbital they hit and break the next one.',vortex:'SCRAP VORTEX: loose scrap is swirling into the pad. Go claim it!'};
  function powerAuras(){
   for(const a of game.actors){if(!a.alive||!holdsPower(a,game.time)||!visible(a.x,a.y,260))continue;const kind=POWERS[a.powerKind];if(!kind)continue;const color=POWER_COLORS[kind],t=performance.now()/1000;
    ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=.45+Math.sin(t*8)*.2;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(a.x,a.y,24,0,Math.PI*2);ctx.stroke();
@@ -2177,7 +2137,7 @@ function reconcileScrap(previous,next,now){
    if(kind==='leech'){const target=a.leechId?game.actors.find(b=>b.id===a.leechId&&b.alive):null;if(target){ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
     for(const [w,al] of [[6,.12],[2,.6]]){ctx.lineWidth=w;ctx.globalAlpha=al;ctx.beginPath();ctx.moveTo(target.x,target.y);
      for(let k=1;k<=12;k++){const f=k/12,wob=Math.sin(f*Math.PI*3-t*14)*8*Math.sin(f*Math.PI),dx=a.x-target.x,dy=a.y-target.y,len=hyp(dx,dy)||1;ctx.lineTo(target.x+dx*f-dy/len*wob,target.y+dy*f+dx/len*wob);}ctx.stroke();}}}
-   if(kind==='scatter'||kind==='seeker'||kind==='rapid'){ctx.globalAlpha=.5;ctx.lineWidth=2;for(let k=0;k<3;k++){const ang=a.aim+(k-1)*(kind==='scatter'?.2:0);ctx.beginPath();ctx.moveTo(a.x+Math.cos(ang)*30,a.y+Math.sin(ang)*30);ctx.lineTo(a.x+Math.cos(ang)*(38+k*(kind==='scatter'?0:4)),a.y+Math.sin(ang)*(38+k*(kind==='scatter'?0:4)));ctx.stroke();if(kind!=='scatter')break;}}
+   if(kind==='scatter'||kind==='seeker'||kind==='rapid'||kind==='pierce'){ctx.globalAlpha=.5;ctx.lineWidth=2;for(let k=0;k<3;k++){const ang=a.aim+(k-1)*(kind==='scatter'?.2:0);ctx.beginPath();ctx.moveTo(a.x+Math.cos(ang)*30,a.y+Math.sin(ang)*30);ctx.lineTo(a.x+Math.cos(ang)*(38+k*(kind==='scatter'?0:4)),a.y+Math.sin(ang)*(38+k*(kind==='scatter'?0:4)));ctx.stroke();if(kind!=='scatter')break;}}
    ctx.restore();}
  }
  // Scrap vortices: spiral arms turning around a dark center, with a ring showing time left.
@@ -2247,7 +2207,7 @@ function reconcileScrap(previous,next,now){
    for(let i=1;i<trail.length;i++){const f=i/trail.length;ctx.globalAlpha=.55*f;ctx.lineWidth=1+5*f;ctx.beginPath();ctx.moveTo(trail[i-1].x,trail[i-1].y);ctx.lineTo(trail[i].x,trail[i].y);ctx.stroke();}
    ctx.globalAlpha=.9;ctx.lineWidth=1.4;ctx.strokeStyle='#ffffff';const prev=trail.at(-2);if(prev){ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(s.x,s.y);ctx.stroke();}
    ctx.restore();if(s.deflectTrailUntil>game.time)drawDeflectTrail(s);
-   if(s.seek){ctx.save();ctx.strokeStyle=POWER_COLORS.seeker;ctx.globalAlpha=.8;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.stroke();ctx.restore();}ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(s.vy,s.vx));drawBaked(ctx,shotHalo(s.item.color),0,0);ctx.fillStyle=s.item.color;ctx.fillRect(-6,-3,12,6);ctx.fillStyle='#fff3d1';ctx.fillRect(3,-2,3,4);ctx.restore();}
+   if(s.seek){ctx.save();ctx.strokeStyle=POWER_COLORS.seeker;ctx.globalAlpha=.8;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(s.x,s.y,9,0,Math.PI*2);ctx.stroke();ctx.restore();}if(s.pierce){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(s.vy,s.vx));ctx.strokeStyle=POWER_COLORS.pierce;ctx.globalAlpha=.85;ctx.lineWidth=1.6;ctx.lineJoin='round';polygon(0,0,12,3,0);ctx.stroke();ctx.restore();}ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(s.vy,s.vx));drawBaked(ctx,shotHalo(s.item.color),0,0);ctx.fillStyle=s.item.color;ctx.fillRect(-6,-3,12,6);ctx.fillStyle='#fff3d1';ctx.fillRect(3,-2,3,4);ctx.restore();}
   for(const id of shotTrails.keys())if(!live.has(id))shotTrails.delete(id);
  }
  function drawDeflectTrail(shot){
@@ -2911,7 +2871,7 @@ function reconcileScrap(previous,next,now){
   for(const p of game.effects){if(!visible(p.x,p.y,10))continue;const step=Math.ceil(limit(p.life/.45,0,1)*8);if(!step)continue;const key=p.color+'|'+step;let list=groups.get(key);if(!list)groups.set(key,list=[]);list.push(p);}
   for(const [key,list] of groups){const bar=key.indexOf('|');ctx.globalAlpha=+key.slice(bar+1)/8;ctx.fillStyle=key.slice(0,bar);ctx.beginPath();for(const p of list)ctx.rect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);ctx.fill();}ctx.globalAlpha=1;for(const p of game.labels){if(p.salvageTotal!==undefined){drawSalvageTotal(p);continue;}if(!visible(p.x,p.y,100))continue;ctx.save();ctx.globalAlpha=Math.min(1,p.life*3);ctx.fillStyle=p.color;ctx.font='700 11px Fredoka,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.textAlign='center';ctx.shadowColor='#040a12';ctx.shadowBlur=7;ctx.fillText(p.text,p.x,p.y);ctx.restore();}}
  function reticle(){if(state!=='playing'||touchMode||!pointer.active)return;const x=cam.x+(pointer.x-width/2)/cam.zoom,y=cam.y+(pointer.y-height/2)/cam.zoom;ctx.save();ctx.strokeStyle='#d5fff48f';ctx.lineWidth=1/cam.zoom;ctx.beginPath();ctx.arc(x,y,7/cam.zoom,0,Math.PI*2);ctx.moveTo(x-12/cam.zoom,y);ctx.lineTo(x-8/cam.zoom,y);ctx.moveTo(x+8/cam.zoom,y);ctx.lineTo(x+12/cam.zoom,y);ctx.moveTo(x,y-12/cam.zoom);ctx.lineTo(x,y-8/cam.zoom);ctx.moveTo(x,y+8/cam.zoom);ctx.lineTo(x,y+12/cam.zoom);ctx.stroke();ctx.restore();}
- function minimap(){const w=272,h=214,sx=w/MM.width,sy=h/MM.height;mc.clearRect(0,0,w,h);mc.strokeStyle='#1a354a';mc.lineWidth=1;mc.beginPath();for(let i=1;i<4;i++){mc.moveTo(i*w/4,0);mc.lineTo(i*w/4,h);mc.moveTo(0,i*h/4);mc.lineTo(w,i*h/4);}mc.stroke();for(const c of game.covers){mc.fillStyle='#314b5f';mc.fillRect(c.x*sx-3,c.y*sy-3,6,6);}mc.strokeStyle='#63cbaa';mc.lineWidth=2;for(const p of game.wells){const x=p.x*sx,y=p.y*sy;mc.beginPath();mc.moveTo(x-4,y);mc.lineTo(x+4,y);mc.moveTo(x,y-4);mc.lineTo(x,y+4);mc.stroke();}for(const w of game.wrecks||[])if(w.hp>=0){mc.fillStyle=w.kind===1?'#ffd283':'#78ede2';mc.fillRect(w.x*sx-3,w.y*sy-2,6,4);}for(const pad of game.pads||[]){const kind=POWERS[pad.kind];mc.fillStyle=kind?POWER_COLORS[kind]:'#3d5568';mc.save();mc.translate(pad.x*sx,pad.y*sy);mc.rotate(Math.PI/4);mc.fillRect(kind?-4:-3,kind?-4:-3,kind?8:6,kind?8:6);mc.restore();}if(game.arenaEvent?.kind==='jackpot'&&!game.arenaEvent.cracked){const e=game.arenaEvent,R=EVENT.jackpot.ring*sx;mc.strokeStyle=e.contested?'#ff6b6b':EVENT_COLORS.jackpot;mc.lineWidth=1.2;mc.globalAlpha=.7;mc.beginPath();mc.arc(e.x*sx,e.y*sy,R,0,Math.PI*2);mc.stroke();
+ function minimap(){const w=272,h=214,sx=w/MM.width,sy=h/MM.height;mc.clearRect(0,0,w,h);mc.strokeStyle='#1a354a';mc.lineWidth=1;mc.beginPath();for(let i=1;i<4;i++){mc.moveTo(i*w/4,0);mc.lineTo(i*w/4,h);mc.moveTo(0,i*h/4);mc.lineTo(w,i*h/4);}mc.stroke();for(const c of game.covers){mc.fillStyle='#314b5f';mc.fillRect(c.x*sx-3,c.y*sy-3,6,6);}mc.strokeStyle='#63cbaa';mc.lineWidth=2;for(const p of game.wells){const x=p.x*sx,y=p.y*sy;mc.beginPath();mc.moveTo(x-4,y);mc.lineTo(x+4,y);mc.moveTo(x,y-4);mc.lineTo(x,y+4);mc.stroke();}for(const pad of game.pads||[]){const kind=POWERS[pad.kind];mc.fillStyle=kind?POWER_COLORS[kind]:'#3d5568';mc.save();mc.translate(pad.x*sx,pad.y*sy);mc.rotate(Math.PI/4);mc.fillRect(kind?-4:-3,kind?-4:-3,kind?8:6,kind?8:6);mc.restore();}if(game.arenaEvent?.kind==='jackpot'&&!game.arenaEvent.cracked){const e=game.arenaEvent,R=EVENT.jackpot.ring*sx;mc.strokeStyle=e.contested?'#ff6b6b':EVENT_COLORS.jackpot;mc.lineWidth=1.2;mc.globalAlpha=.7;mc.beginPath();mc.arc(e.x*sx,e.y*sy,R,0,Math.PI*2);mc.stroke();
   if(e.progress>0){mc.globalAlpha=1;mc.lineWidth=2.5;mc.strokeStyle=game.actors.find(a=>a.id===e.owner)?.color||EVENT_COLORS.jackpot;mc.beginPath();mc.arc(e.x*sx,e.y*sy,R,-Math.PI/2,-Math.PI/2+e.progress*Math.PI*2);mc.stroke();}
   mc.fillStyle=EVENT_COLORS.jackpot;mc.globalAlpha=.55+.45*Math.sin(performance.now()/120);mc.fillRect(e.x*sx-3,e.y*sy-3,6,6);mc.globalAlpha=1;}for(const c of game.comets||[]){const age=game.time-c.start,flight=c.end-c.start-COMET.afterglow;if(age>flight||c.shotAt!=null&&game.time>=c.shotAt)continue;mc.strokeStyle=EVENT_COLORS.comet;mc.globalAlpha=age<0?.35:.6;mc.lineWidth=1;mc.beginPath();mc.moveTo(c.x*sx,c.y*sy);mc.lineTo(c.toX*sx,c.toY*sy);mc.stroke();if(age>=0){const p=cometPoint(c,age/flight);mc.globalAlpha=1;mc.fillStyle='#e6fbff';mc.beginPath();mc.arc(p.x*sx,p.y*sy,3,0,Math.PI*2);mc.fill();}mc.globalAlpha=1;}if(game.arenaEvent?.kind==='hole'){const e=game.arenaEvent,live=game.time>=e.start;mc.strokeStyle=EVENT_COLORS.hole;mc.fillStyle=EVENT_COLORS.hole;mc.lineWidth=1.5;mc.globalAlpha=live?.8:.45+.4*Math.sin(performance.now()/120);mc.beginPath();mc.arc(e.x*sx,e.y*sy,(live?game.holePull(e):EVENT.hole.pullFrom)*sx,0,Math.PI*2);mc.stroke();mc.globalAlpha=1;mc.beginPath();mc.arc(e.x*sx,e.y*sy,3.5,0,Math.PI*2);mc.fill();}if(game.arenaEvent?.kind==='collapse'&&game.time<game.arenaEvent.end){const e=game.arenaEvent;mc.strokeStyle=EVENT_COLORS.collapse;mc.lineWidth=1.5;if(game.time>=e.start){mc.fillStyle='rgba(255,92,40,.14)';mc.beginPath();mc.rect(0,0,w,h);mc.arc(e.x*sx,e.y*sy,game.collapseRadius(e)*sx,0,Math.PI*2,true);mc.fill();mc.beginPath();mc.arc(e.x*sx,e.y*sy,game.collapseRadius(e)*sx,0,Math.PI*2);mc.stroke();}mc.setLineDash([3,3]);mc.beginPath();mc.arc(e.x*sx,e.y*sy,EVENT.ring.radius*sx,0,Math.PI*2);mc.stroke();mc.setLineDash([]);}for(const v of game.vortices||[]){mc.strokeStyle=POWER_COLORS.vortex;mc.lineWidth=2;mc.beginPath();mc.arc(v.x*sx,v.y*sy,POWER.vortexRadius*sx,0,Math.PI*2);mc.stroke();}mc.strokeStyle='#64eee055';mc.fillStyle='#64eee009';const x=(cam.x-width/(2*cam.zoom))*sx,y=(cam.y-height/(2*cam.zoom))*sy,rw=width/cam.zoom*sx,rh=height/cam.zoom*sy;mc.fillRect(x,y,rw,rh);mc.strokeRect(x,y,rw,rh);const dark=game.eventActive('blackout');// Rivals are not shown; their shots leave red pings (hidden during a Blackout). Your own ship always shows.
   {const now=performance.now();for(const [id,p] of mapPings){const age=(now-p.at)/PING_LIFE;if(age>=1){mapPings.delete(id);continue;}if(dark)continue;const x=p.x*sx,y=p.y*sy;
@@ -2999,35 +2959,6 @@ function reconcileScrap(previous,next,now){
  function rushNotice(a){return a.alive&&(a.rushUntil||0)>game.time?'STARDUST RUSH · '+Math.ceil(a.rushUntil-game.time)+'s':'';}
  // A chime whenever your rush is extended (works offline and online).
  function watchRush(){const until=game.human.rushUntil||0;if(until>rushSeen+.05&&until>game.time)play('stardust');rushSeen=until;}
- function drawWrecks(){
-  for(const w of game.wrecks||[]){
-   if(w.hp<0||!visible(w.x,w.y,75))continue;
-   ctx.save();ctx.translate(w.x,w.y);
-   const accent=w.kind===1?'#ffd283':'#78ede2';
-   if(w.hp>0){
-    polygon(0,0,28,6,0);ctx.fillStyle='#182c39';ctx.strokeStyle='#809aa8';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
-    // Each pair of neighboring corners defines one beveled face of the vault.
-    const faceOrder=[4,1,3,0,2,5],tones=['#617986','#445c6a','#506977','#7d959f','#a2b7be','#829ba5'];
-    const faces=6-Math.floor((50-w.hp)/10);
-    for(let i=0;i<faces;i++){
-     const side=faceOrder[i],a=side*Math.PI/3,b=a+Math.PI/3;
-     ctx.beginPath();
-     ctx.moveTo(26*Math.cos(a+.035),26*Math.sin(a+.035));
-     ctx.lineTo(26*Math.cos(b-.035),26*Math.sin(b-.035));
-     ctx.lineTo(15*Math.cos(b-.065),15*Math.sin(b-.065));
-     ctx.lineTo(15*Math.cos(a+.065),15*Math.sin(a+.065));
-     ctx.closePath();ctx.fillStyle=tones[side];ctx.fill();
-    }
-   }
-   ctx.save();if(w.hp===0)ctx.rotate(game.time*1.4);
-   polygon(0,0,12,6,0);ctx.fillStyle='#102d3d';ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
-   ctx.strokeStyle=accent;ctx.lineWidth=2;
-   if(w.kind===1){ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(7,0);ctx.moveTo(2,-5);ctx.lineTo(7,0);ctx.lineTo(2,5);ctx.stroke();}
-   else{ctx.beginPath();ctx.ellipse(0,0,9,5,-.5,0,Math.PI*2);ctx.stroke();}
-   ctx.restore();ctx.font='600 10px Fredoka,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.textAlign='center';ctx.fillStyle='#e4eced';
-   ctx.fillText(WRECK_NAMES[w.kind]+(w.hp>0?'  '+w.hp+'/50':'  ·  MAGNET'),0,w.hp>0?-35:-20);ctx.restore();
-  }
- }
  function drawEventMarkers(){
   for(const comet of game.comets||[])drawScrapComet(comet);pruneCometFx();
   const e=game.arenaEvent;
@@ -3161,7 +3092,7 @@ function reconcileScrap(previous,next,now){
   for(const a of game.actors){if(!a.alive||a===game.human||!visible(a.x,a.y,40))continue;polygon(a.x,a.y,18,6,a.aim);ctx.strokeStyle=a.color;ctx.globalAlpha=.22*fade;ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=.7*fade;ctx.lineWidth=2;ctx.stroke();}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawWrecks();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawEmotes();drawCtfFlags();drawCrownMode();drawHvts();drawHvtPointers();drawDomPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawEmotes();drawCtfFlags();drawCrownMode();drawHvts();drawHvtPointers();drawDomPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
