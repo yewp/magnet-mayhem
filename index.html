@@ -1800,6 +1800,17 @@ function reconcileScrap(previous,next,now){
  let mapAt=0,frames=0,framesAt=performance.now(),leaderKey='',feedKey='';const spriteCache=new Map();
  const fmt=n=>Math.floor(n).toLocaleString(),clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   const arenaOrigin=document.querySelector('meta[name=arena-origin]')?.content;
+ // Where online rooms live: the Cloudflare arena, or, in the Steam version, private rooms that players host themselves
+ // (hosted.js, set as globalThis.orbbitzLink; quick play stays on the arena). Both give lobby replies and a WebSocket-like socket.
+ const webLink={configured:!!arenaOrigin,
+  async lobby(body,signal){
+   const response=await fetch(new URL('/lobby',arenaOrigin),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||'Unable to join the arena.');
+   return data;
+  },
+  open(code){const url=new URL('/play/'+code,arenaOrigin);url.protocol=url.protocol==='https:'?'wss:':'ws:';return new WebSocket(url);}};
+ const linkFor=action=>action!=='quick'&&globalThis.orbbitzLink||webLink;
  let online=null,joining=false,preferredRoom=new URLSearchParams(location.search).get('room')?.trim().toUpperCase()||'';
  const lobbyStatus=$('lobbyStatus'),joinInput=$('roomCode'),onlineButton=$('onlinePlayBtn');
  if(/^[A-HJ-NP-Z2-9]{6}$/.test(preferredRoom)){joinInput.value=preferredRoom;onlineButton.textContent=`Join room ${preferredRoom}`;lobbyStatus.textContent='Your room is ready. Choose a pilot name and join.';}else preferredRoom='';
@@ -1812,11 +1823,14 @@ function reconcileScrap(previous,next,now){
  async function connectOnline(action,code=''){
   if(joining)return;code=String(code||'').trim().toUpperCase();if(action==='join'&&!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){lobbyStatus.textContent='Enter the six-character room code.';joinInput.focus();return;}
   let resume=null;try{const saved=JSON.parse(sessionStorage.getItem('magnet-online-session')||'null');if(action==='join'&&saved?.code===code)resume=saved;}catch{}
-  if(!arenaOrigin){lobbyStatus.classList.add('error');lobbyStatus.textContent='Online play is not configured for this build.';return;}
+  let link=linkFor(action);
+  if(!link.configured){lobbyStatus.classList.add('error');lobbyStatus.textContent='Online play is not configured for this build.';return;}
   disconnectOnline();lobbyBusy(true);lobbyStatus.classList.remove('error');lobbyStatus.textContent=action==='create'?'Creating your room…':'Finding your arena…';
   try{
-   const data=await socketLobby({action,code,protocol:2,wire:2,orbball:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',skin:look.skin,core:look.core,tail:look.tail,token:resume?.token},AbortSignal.timeout(12000));
-   const session={code:data.code,token:data.token,seq:Math.max(resume?.seq||0,data.ack||0),shot:Math.max(resume?.shot||0,data.shotAck||0),round:0,version:0,lastSnapshot:performance.now(),timer:null,sentMove:0,sentPrediction:null,failures:0,prediction:null,playback:new SnapshotPlayback()};online=session;
+   const body={action,code,protocol:2,wire:2,orbball:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',skin:look.skin,core:look.core,tail:look.tail,token:resume?.token};let data;
+   // A code the Steam version cannot find among player-hosted rooms may be an arena room (shared from the web version).
+   try{data=await socketLobby(link,body,AbortSignal.timeout(12000));}catch(error){if(!error.notHosted)throw error;link=webLink;data=await socketLobby(link,body,AbortSignal.timeout(12000));}
+   const session={link,code:data.code,token:data.token,seq:Math.max(resume?.seq||0,data.ack||0),shot:Math.max(resume?.shot||0,data.shotAck||0),round:0,version:0,lastSnapshot:performance.now(),timer:null,sentMove:0,sentPrediction:null,failures:0,prediction:null,playback:new SnapshotPlayback()};online=session;
    try{sessionStorage.setItem('magnet-online-session',JSON.stringify({code:session.code,token:session.token,seq:session.seq,shot:session.shot}));}catch{}
    preferredRoom='';onlineButton.textContent='Play online';joinInput.value=data.code;const url=new URL(location.href);url.searchParams.set('room',data.code);history.replaceState(null,'',url.pathname+url.search);
    // A fresh join forgets what the mode watchers saw before (a rejoin of the same room and round is not one long look).
@@ -1942,10 +1956,8 @@ function reconcileScrap(previous,next,now){
   if(state==='playing')input();const a=game.human,active=state==='playing'&&a.alive;
   return {action:'input',protocol:2,wire:3,delta:1,view:{width:width/cam.zoom,height:height/cam.zoom},commands:[],code:session.code,token:session.token,seq:requestSeq,knownVersion:session.version,round:session.round,life:a.spawnSeq,shot:session.shot,input:{x:active?a.moveX:0,y:active?a.moveY:0,aim:a.aim,fire:active&&a.fire,magnet:active&&a.magnet}};
  }
- async function socketLobby(body,signal){
-  const response=await fetch(new URL('/lobby',arenaOrigin),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Unable to join the arena.');
+ async function socketLobby(link,body,signal){
+  const data=await link.lobby(body,signal);
   data.world=decodeWireWorld(data.world);
   return data;
  }
@@ -1962,9 +1974,7 @@ function reconcileScrap(previous,next,now){
  }
  function openArenaSocket(session){
   if(online!==session)return;
-  const url=new URL('/play/'+session.code,arenaOrigin);
-  url.protocol=url.protocol==='https:'?'wss:':'ws:';
-  const socket=session.socket=new WebSocket(url);
+  const socket=session.socket=session.link.open(session.code);
   // Wire 3 updates omit unchanged data, so each socket decodes against its own history.
   const receiver=new WireReceiver();
   socket.onopen=()=>{
@@ -1989,6 +1999,8 @@ function reconcileScrap(previous,next,now){
    if(event.code===1008||event.code===1000||++session.failures>=6){
     disconnectOnline();show('menu');lobbyStatus.textContent='Connection ended. Join the room again.';return;
    }
+   // 4001: the player hosting this room (Steam version) left; another player takes it over (hosted.js).
+   if(event.code===4001)toast(event.reason||'The host left. Moving the room…');
    updateRoomStrip();
    session.timer=setTimeout(()=>openArenaSocket(session),Math.min(2000,250*session.failures));
   };
