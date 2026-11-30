@@ -1,11 +1,11 @@
 'use strict';
-// Orbbitz.io's offline copy, for the web site and the Android app (which shows the site). The page, its manifest and
-// its icons are kept in a cache: each request goes to the network first (so a new version shows as soon as it is
-// online) and falls back to the cache without a connection, so Practice offline works with no network. Requests to
-// other origins (the online arena, Google Fonts) are left alone; offline, the page uses the system fonts.
-const CACHE = 'orbbitz-v2';
+// Orbbitz.io's offline copy, for the web site and the Android app (which shows the site). The page, its manifest, its
+// icons and its font are kept in a cache: each request goes to the network first (so a new version shows as soon as it
+// is online) and falls back to the cache without a connection, so Practice offline works with no network. Requests to
+// other origins (the online arena) are left alone.
+const CACHE = 'orbbitz-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
-  './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+  './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './fonts/fredoka-latin.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
