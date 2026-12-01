@@ -170,7 +170,7 @@ body.pad-nav :is(button,a,input,select):focus{outline:3px solid var(--cyan);outl
 <section class="hero"><div class="eyebrow">ORBIT · STEAL · SURVIVE</div><h1 class="logo">orbbitz<span>.i<span class="sr-only">o</span><svg class="logo-o" viewBox="0 0 559 500" aria-hidden="true"><polygon points="503.25,250 392.25,442.26 170.25,442.26 59.25,250 170.25,57.74 392.25,57.74" fill="none" stroke="currentColor" stroke-width="103" stroke-linejoin="round"/><circle cx="281.25" cy="250" r="80" fill="currentColor"/></svg></span></h1><p class="intro">Your armor is your ammo. Pull scrap into orbit, fire it, and steal theirs.</p></section>
 <form id="startForm" class="glass menu-card"><div class="level-row"><div class="level-badge">LV <b id="levelValue">1</b></div><div class="level-bar" aria-hidden="true"><i id="levelFill"></i></div><button type="button" class="text-btn" id="customizeBtn">Customize</button><button type="button" class="text-btn" id="shopBtn">Shop</button></div><div class="level-next" id="levelNext"></div><div class="form-row"><div class="field"><label for="playerName">Pilot name</label><input id="playerName" value="You" maxlength="16" autocomplete="off" spellcheck="false"></div><div class="field"><label for="difficulty">AI difficulty</label><select id="difficulty"><option value="easy">Relaxed</option><option value="normal" selected>Standard</option><option value="hard">Relentless</option></select></div></div>
 <button class="primary" id="onlinePlayBtn" type="submit">Play online</button>
-<div class="practice" role="group" aria-labelledby="practiceHead"><div class="section-head" id="practiceHead">PRACTICE &amp; PRIVATE ROOMS</div><div class="field mode-field"><label for="gameMode">Mode</label><select id="gameMode"><option value="ffa" selected>Free-for-all</option><option value="ctf">Capture the flag · 5 v 5</option><option value="teams">Team battle · 5 v 5</option><option value="dom">Domination · 5 v 5</option><option value="inflation">Inflation · 5 v 5</option><option value="crown">Hold the crown · 5 v 5</option><option value="orbball">Orbball · 5 v 5</option></select></div><div class="form-row practice-options"><div class="field"><label for="teamSize">Size</label><select id="teamSize"><option value="5" selected>10 pilots</option><option value="3">6 pilots</option></select></div><div class="field"><label for="botsSetting">Bots</label><select id="botsSetting"><option value="on" selected>On</option><option value="off">Off</option></select></div></div><div class="practice-row"><button class="secondary" type="button" id="offlineBtn">Practice offline</button><button class="secondary" type="button" id="roomToggle" aria-expanded="false" aria-controls="roomSheet">Private room</button></div>
+<div class="practice" role="group" aria-labelledby="practiceHead"><div class="section-head" id="practiceHead">PRACTICE &amp; PRIVATE ROOMS</div><div class="field mode-field"><label for="gameMode">Mode</label><select id="gameMode"><option value="ffa" selected>Free-for-all</option><option value="ctf">Capture the flag · 5 v 5</option><option value="teams">Team battle · 5 v 5</option><option value="grind">Grind · 5 v 5</option><option value="inflation">Inflation · 5 v 5</option><option value="crown">Hold the crown · 5 v 5</option><option value="orbball">Orbball · 5 v 5</option></select></div><div class="form-row practice-options"><div class="field"><label for="teamSize">Size</label><select id="teamSize"><option value="5" selected>10 pilots</option><option value="3">6 pilots</option></select></div><div class="field"><label for="botsSetting">Bots</label><select id="botsSetting"><option value="on" selected>On</option><option value="off">Off</option></select></div></div><div class="practice-row"><button class="secondary" type="button" id="offlineBtn">Practice offline</button><button class="secondary" type="button" id="roomToggle" aria-expanded="false" aria-controls="roomSheet">Private room</button></div>
 <div class="room-sheet" id="roomSheet" hidden><button class="secondary" type="button" id="createRoomBtn">Create a room</button><div class="join-row"><label class="sr-only" for="roomCode">Room code</label><input id="roomCode" placeholder="ROOM CODE" maxlength="6" autocomplete="off" spellcheck="false"><button class="secondary" id="joinRoomBtn" type="button">Join</button></div></div></div>
 <p id="lobbyStatus" class="lobby-status" role="status" aria-live="polite">Play with others, or create a room and invite friends.</p>
 <div class="card-foot"><button type="button" class="text-btn" id="menuHelpBtn">How to play</button><button type="button" class="text-btn" id="graphicsBtn">Graphics: Auto</button><button type="button" class="text-btn" id="buzzBtn" hidden>Vibration: On</button><span>Personal best <b id="menuBest">0</b></span></div></form>
@@ -247,13 +247,13 @@ const MAPS=Object.freeze([
   wells:mirrored([{x:1400,y:1750,r:65},{x:300,y:300,r:65}]),
   pads:mirrored([{x:1400,y:1380},{x:400,y:1950}])})]);
 const mapOf=w=>MAPS[w.map]||MAPS[0];
-const MODE_NAMES=Object.freeze({ffa:'Free-for-all',ctf:'Capture the flag',teams:'Team battle',dom:'Domination',inflation:'Inflation',crown:'Hold the crown',orbball:'Orbball'});
+const MODE_NAMES=Object.freeze({ffa:'Free-for-all',ctf:'Capture the flag',teams:'Team battle',grind:'Grind',inflation:'Inflation',crown:'Hold the crown',orbball:'Orbball'});
 // Play online's mode of the hour, by UTC hour: free-for-all at least every other hour, another mode in between. The matchmaker
 // and the menu both read it, so the menu always names the mode a quick match will get. The length must share no factor
 // with 24, i.e. be odd and not a multiple of 3 (13 here, hence the extra free-for-all): every slot then comes round at all
 // 24 hours of the day, so a player who always plays at the same time still meets every mode (a 12-long list would pin
 // each mode to the same two hours every day).
-const ONLINE_PLAYLIST=Object.freeze(['ffa','dom','ffa','crown','ffa','teams','ffa','inflation','ffa','ctf','ffa','orbball','ffa']);
+const ONLINE_PLAYLIST=Object.freeze(['ffa','grind','ffa','crown','ffa','teams','ffa','inflation','ffa','ctf','ffa','orbball','ffa']);
 const onlineModeAt=ms=>ONLINE_PLAYLIST[Math.floor(ms/3600000)%ONLINE_PLAYLIST.length];
 const armorCapacity=()=>MM.maxArmor;
 // Repair wells trade a full orbit for a full core: a hurt pilot with every orbit slot filled who stays inside a well for
@@ -329,11 +329,6 @@ const CTF=Object.freeze({bases:Object.freeze([Object.freeze({x:250,y:1100}),Obje
 // Team battle: the same two teams without flags; every knockout of an enemy scores for your team. First to toWin or
 // most when the 4 minutes end.
 const TEAMS=Object.freeze({toWin:12,duration:240});
-// Domination: Blue against Red (the capture the flag team setup). Three points: A on Blue's side, B in the middle (top),
-// C on Red's side. Stand in a point to capture it: capTime seconds alone, faster with more teammates (up to maxRate
-// times); any enemy in it freezes it (contested). A point the other team owns flips straight over. Progress with
-// nobody there drains away. Every second each owned point scores 1 for its team; first to toWin or the most when the
-// 4 minutes end. Spawn-shielded and phased ships do not count. No Collapse (it could close over a point) or Jackpot.
 // Free-for-all bounty: after the first `after` seconds, the top-scoring living pilot with at least `min` points carries a
 // bounty: `base` plus `perStreak` for each knockout since they were last knocked out, up to `max`. Whoever knocks them
 // out gets it on top of the usual knockout points. (Measured before: the leader at half time won only 4 of 12 bot rounds
@@ -341,8 +336,16 @@ const TEAMS=Object.freeze({toWin:12,duration:240});
 // Quick emotes (presets only): shown over a ship for 2.5 s; stored on the ship as index+1 (0 none) with the time.
 const EMOTES=Object.freeze(['GG','Nice shot!','Help!','Oops','Come at me','Thanks!']);
 const BOUNTY=Object.freeze({after:20,min:150,base:100,perStreak:50,max:400});
-const DOM=Object.freeze({r:150,capTime:5,maxRate:2,drain:.25,toWin:300,duration:240,capturePoints:50,names:Object.freeze(['A','B','C']),noEvents:Object.freeze(['collapse','jackpot']),
- points:Object.freeze([{x:720,y:1180},{x:1400,y:560},{x:2080,y:1180}].map(Object.freeze))});
+// Grind: Blue against Red (the capture the flag team setup), after Call of Duty's Grind. A knocked-out pilot drops their own
+// tag plus every tag they carried, scattered where they fell. Touch an enemy tag to carry it; touch one of your own team's
+// to deny it (it is gone, and you get denyPoints). Carried tags count once you bring them into your team's bank (banks[t],
+// on team t's side, between its spawn and the middle): each banked tag scores 1 for your team and bankPoints for you. A
+// tag can be taken `settle` s after it lands and fades after `life` s. First to toWin banked tags, or the most when the 4
+// minutes end. Phased ships can't touch tags. No Collapse (it could close over a bank) or Jackpot. (Measured with bots only,
+// 24 rounds on Normal: about 26 knockouts and 34 tags dropped a round, 22 carried and 11 denied; each team banked about 7
+// and the leading team a median of 9, reaching 10 in 10 of 24 rounds.)
+const GRIND=Object.freeze({toWin:10,duration:240,bankR:120,grab:40,settle:.4,life:30,bankPoints:50,denyPoints:25,noEvents:Object.freeze(['collapse','jackpot']),
+ banks:Object.freeze([{x:720,y:1180},{x:2080,y:1180}].map(Object.freeze))});
 // Hold the crown: Blue against Red (the capture the flag team setup), one crown. Touch it to take it (that ends a
 // spawn shield; phased ships cannot) and get a short speed rush; after that the crown is heavy, and its holder moves at
 // `carry` speed. While one of a team holds it, that team earns crown points: 1 a second, then `maxRate` after `step` s
@@ -454,8 +457,8 @@ const ORBIT_SLOTS=Array.from({length:38},(_,slot)=>Object.freeze(makeOrbitSlot(s
 function orbitSlot(slot){return ORBIT_SLOTS[slot]||makeOrbitSlot(slot);}
 class MagnetWorld{
  constructor({name='You',difficulty='normal',random=Math.random,duration=MM.duration,mode='ffa',map=0,size=5,bots=true}={}){
-  this.mode=['ctf','teams','dom','crown','inflation','orbball'].includes(mode)?mode:'ffa';const ctf=this.mode==='ctf',teams=ctf||this.mode==='teams'||this.mode==='dom'||this.mode==='inflation'||this.mode==='crown'||this.mode==='orbball';
-  this.random=random;this.difficulty=difficulty;const durations={ctf:CTF.duration,teams:TEAMS.duration,dom:DOM.duration,crown:CROWN.duration,inflation:INFLATION.duration,orbball:ORBBALL.duration};this.duration=duration===MM.duration&&durations[this.mode]?durations[this.mode]:duration;this.time=0;this.nextId=1;this.finished=false;this.ground=[];this.shots=[];this.effects=[];this.labels=[];this.events=[];this.feed=[];
+  this.mode=['ctf','teams','grind','crown','inflation','orbball'].includes(mode)?mode:'ffa';const ctf=this.mode==='ctf',teams=ctf||this.mode==='teams'||this.mode==='grind'||this.mode==='inflation'||this.mode==='crown'||this.mode==='orbball';
+  this.random=random;this.difficulty=difficulty;const durations={ctf:CTF.duration,teams:TEAMS.duration,grind:GRIND.duration,crown:CROWN.duration,inflation:INFLATION.duration,orbball:ORBBALL.duration};this.duration=duration===MM.duration&&durations[this.mode]?durations[this.mode]:duration;this.time=0;this.nextId=1;this.finished=false;this.ground=[];this.shots=[];this.effects=[];this.labels=[];this.events=[];this.feed=[];
   this.map=MAPS[map]?map:0;const layout=MAPS[this.map];
   this.wells=layout.wells.map(w=>({...w}));
   this.pads=layout.pads.map(p=>({...p,kind:-1,readyAt:POWER.first}));this.vortices=[];this.stardust=[];this.arenaEvent=null;this.nextEventAt=EVENT.first;this.lastEvent=null;
@@ -463,7 +466,7 @@ class MagnetWorld{
   this.covers=layout.covers.filter(c=>this.mode!=='orbball'||ORBBALL.goals.every(g=>distance(c,g)>ORBBALL.coverClear)).map(c=>({...c}));
   if(ctf){this.flags=CTF.bases.map((b,team)=>({team,x:b.x,y:b.y,state:0,carrier:0,droppedAt:0}));this.captures=[0,0];this.winner=-1;}
   if(this.mode==='teams'){this.teamScore=[0,0];this.winner=-1;}
-  if(this.mode==='dom'){this.teamScore=[0,0];this.winner=-1;this.domTick=0;this.zones=DOM.points.map(p=>({x:p.x,y:p.y,owner:-1,cap:-1,progress:0,contested:false}));}
+  if(this.mode==='grind'){this.teamScore=[0,0];this.winner=-1;this.tags=[];}
   if(this.mode==='inflation')this.winner=-1;
   if(this.mode==='crown'){const s=CROWN_MIDDLE[Math.floor(this.random()*CROWN_MIDDLE.length)];this.crown={state:-1,x:s.x,y:s.y,holder:0,since:0,droppedAt:0,readyAt:CROWN.first};this.teamScore=[0,0];this.winner=-1;}
   // The ball: state -1 waiting on a spot until readyAt, 0 loose, 1 held, 2 in a net until readyAt. why = how the last
@@ -482,7 +485,7 @@ class MagnetWorld{
   // A ring of easy salvage teaches collection on the first run.
   for(let i=0;i<22;i++){const a=i*.47,r=105+i*5;this.ground[i].x=1400+Math.cos(a)*r;this.ground[i].y=1100+Math.sin(a)*r;}
  }
- actor(name,color,human){return{id:this.nextId++,name,color,human,x:0,y:0,prevX:0,prevY:0,vx:0,vy:0,hp:3,alive:true,pieces:[],phase:this.random()*Math.PI*2,score:0,kills:0,deaths:0,steals:0,seen:new Set(),moveX:0,moveY:0,aim:-Math.PI/2,fire:false,magnet:false,nextShot:0,shieldUntil:0,hurtUntil:0,lastShot:-99,lastHurt:-99,repair:0,think:0,respawnAt:0,flashUntil:0,powerUntil:0,powerKind:-1,powerAt:0,leechAt:0,skin:0,core:0,tail:0,crown:0,cash:0,streak:0,bounties:0,emote:0,emoteAt:0,best:0,caps:0,assists:0,saves:0,killedBy:0,hitBy:0};}
+ actor(name,color,human){return{id:this.nextId++,name,color,human,x:0,y:0,prevX:0,prevY:0,vx:0,vy:0,hp:3,alive:true,pieces:[],phase:this.random()*Math.PI*2,score:0,kills:0,deaths:0,steals:0,seen:new Set(),moveX:0,moveY:0,aim:-Math.PI/2,fire:false,magnet:false,nextShot:0,shieldUntil:0,hurtUntil:0,lastShot:-99,lastHurt:-99,repair:0,think:0,respawnAt:0,flashUntil:0,powerUntil:0,powerKind:-1,powerAt:0,leechAt:0,skin:0,core:0,tail:0,crown:0,cash:0,streak:0,bounties:0,emote:0,emoteAt:0,best:0,caps:0,assists:0,saves:0,tags:0,denies:0,killedBy:0,hitBy:0};}
  scrap(x,y,kind=null){if(x==null||y==null){const p=this.freePoint();x=p.x;y=p.y;}if(kind==null){const n=this.random();kind=n>.94?2:n>.72?1:0;}return{id:this.nextId++,x,y,kind,color:METAL[kind],origin:0,vx:0,vy:0,pickupAt:0,ignoreId:0,ignoreUntil:0,expiresAt:this.time+65+this.random()*35,dead:false};}
  freePoint(clearance=25){let p={x:1400,y:1100};for(let i=0;i<80;i++){p={x:70+this.random()*(MM.width-140),y:70+this.random()*(MM.height-140)};if(this.covers.every(c=>distance(c,p)>c.r+clearance))break;}return p;}
  // A free spot near a team's base (capture the flag spawns). In Orbball it also keeps out of your own goal mouth.
@@ -491,17 +494,22 @@ class MagnetWorld{
  // Team of the ship with this id in capture the flag (undefined otherwise): used to switch off friendly fire.
  teamOf(id){return this.teamPlay()?this.actors.find(b=>b.id===id)?.team:undefined;}
  // Capture the flag and team battle: two teams, no friendly fire, team spawns.
- teamPlay(){return this.mode==='ctf'||this.mode==='teams'||this.mode==='dom'||this.mode==='inflation'||this.mode==='crown'||this.mode==='orbball';}
- // Domination. Online, only the room changes points and scores; clients draw what it sends.
- counts(z){const n=[0,0];for(const a of this.actors)if(a.alive&&(a.team===0||a.team===1)&&!(a.shieldUntil>this.time)&&!hasPower(a,'phase',this.time)&&distance(a,z)<DOM.r)n[a.team]++;return n;}
- updateDom(dt){if(this.mode!=='dom'||this.finished||this.predictInteractions)return;
-  this.zones.forEach((z,i)=>{const n=this.counts(z);z.contested=n[0]>0&&n[1]>0;if(z.contested)return;const t=n[0]?0:n[1]?1:-1;
-   const undo=k=>{z.progress=Math.max(0,z.progress-k);if(!z.progress)z.cap=-1;};
-   if(t<0){undo(DOM.drain*dt);return;}const rate=Math.min(DOM.maxRate,1+.5*(n[t]-1))/DOM.capTime*dt;
-   if(z.owner===t||z.cap!==t&&z.progress>0){undo(rate);return;}
-   z.cap=t;z.progress+=rate;if(z.progress>=1){z.owner=t;z.progress=0;z.cap=-1;for(const a of this.actors)if(a.alive&&a.team===t&&distance(a,z)<DOM.r){a.score+=DOM.capturePoints;a.caps=(a.caps||0)+1;}this.event('domCapture',{zone:i,team:t});}});
-  this.domTick+=dt;while(this.domTick>=1){this.domTick-=1;for(const z of this.zones)if(z.owner>=0)this.teamScore[z.owner]++;}
-  const s=this.teamScore;if(s[0]>=DOM.toWin||s[1]>=DOM.toWin){this.winner=s[0]>s[1]?0:s[1]>s[0]?1:-1;this.finished=true;this.event('finished');}}
+ teamPlay(){return this.mode==='ctf'||this.mode==='teams'||this.mode==='grind'||this.mode==='inflation'||this.mode==='crown'||this.mode==='orbball';}
+ // Grind (see GRIND). Online, only the room drops, takes, denies, banks and fades tags; clients draw what it sends.
+ // Tags land in a small ring around the pilot (wider the more there are), inside the arena and clear of cover: first the
+ // tags they carried (the other team's), then, after a knockout, their own.
+ dropTags(a,own=true){const carried=a.tags||0,n=carried+(own?1:0);a.tags=0;
+  for(let i=0;i<n;i++){const ang=this.random()*Math.PI*2,r=18+16*Math.sqrt(i)+this.random()*22;let x=a.x+Math.cos(ang)*r,y=a.y+Math.sin(ang)*r;
+   for(const c of this.covers){const dx=x-c.x,dy=y-c.y,d=hyp(dx,dy),m=c.r+16;if(d<m){x=c.x+(d?dx/d:1)*m;y=c.y+(d?dy/d:0)*m;}}
+   this.tags.push({id:this.nextId++,x:limit(x,40,MM.width-40),y:limit(y,40,MM.height-40),team:i<carried?1-a.team:a.team,at:this.time,until:this.time+GRIND.life});}}
+ updateGrind(){if(this.mode!=='grind'||this.finished||this.predictInteractions)return;const G=GRIND,now=this.time,reach=G.grab+MM.coreRadius;
+  if(this.tags.some(g=>g.until<=now))this.tags=this.tags.filter(g=>g.until>now);
+  for(const a of this.actors){if(!a.alive||a.team!==0&&a.team!==1)continue;
+   if(a.tags>0&&distance(a,G.banks[a.team])<G.bankR){const n=a.tags;a.tags=0;a.caps=(a.caps||0)+n;a.score+=n*G.bankPoints;this.teamScore[a.team]+=n;
+    if(this.teamScore[a.team]>=G.toWin){this.winner=a.team;this.finished=true;this.event('finished');return;}}
+   if(hasPower(a,'phase',now))continue;
+   for(let i=this.tags.length-1;i>=0;i--){const g=this.tags[i];if(now<g.at+G.settle||Math.abs(a.x-g.x)>reach||Math.abs(a.y-g.y)>reach||distance(a,g)>reach)continue;this.tags.splice(i,1);
+    if(g.team===a.team){a.denies=(a.denies||0)+1;a.score+=G.denyPoints;}else a.tags=(a.tags||0)+1;}}}
  // Inflation. Online, only the room pays out, drops and picks up cash; clients draw what it sends.
  // Free-for-all bounty: the top-scoring living pilot once it applies (see BOUNTY), and what knocking them out pays.
  bountyTarget(){if(this.mode!=='ffa'||this.time<BOUNTY.after)return null;let top=null;for(const a of this.actors)if(a.alive&&(!top||a.score>top.score))top=a;return top&&top.score>=BOUNTY.min?top:null;}
@@ -867,6 +875,8 @@ class MagnetWorld{
  safeSpawn(actor){let best=this.freePoint(),bestScore=-1;for(let i=0;i<45;i++){const p=this.freePoint();let d=Infinity;for(const a of this.actors)if(a!==actor&&a.alive)d=Math.min(d,distance(a,p));const hole=this.arenaEvent?.kind==='hole'?this.arenaEvent:null;if(hole)d=Math.min(d,distance(hole,p)-this.holePull(hole,this.time+3)*.6);if(d>bestScore){best=p;bestScore=d;}if(d>550)break;}return best;}
  spawn(a,initial=false,index=0){
   if(this.mode==='orbball'&&!this.predictInteractions&&this.ball.state===1&&this.ball.holder===a.id)this.releaseBall(a,6);
+  // Grind: a ship that changes hands (a player takes a bot's seat) drops the tags it carried where it was.
+  if(this.mode==='grind'&&!this.predictInteractions&&a.alive&&a.tags>0)this.dropTags(a,false);
   a.spawnSeq=(a.spawnSeq||0)+1;
   let p;if(this.teamPlay())p=this.basePoint(a.team);else if(initial&&a.human)p={x:1400,y:1100};else if(initial){const angle=index/(this.botCount||MM.bots)*Math.PI*2,r=740+this.random()*180;p={x:limit(1400+Math.cos(angle)*r,120,MM.width-120),y:limit(1100+Math.sin(angle)*r,120,MM.height-120)};}else p=this.ringPoint(3)||this.safeSpawn(a);
   a.x=a.prevX=p.x;a.y=a.prevY=p.y;a.vx=a.vy=0;a.hp=3;a.alive=true;a.pieces=[];a.fire=a.magnet=false;a.shieldTightness=0;a.orbitDelay=0;a.moveX=a.moveY=0;a.shieldUntil=this.time+(a.human?3.5:2);a.hurtUntil=0;a.repair=0;a.powerUntil=0;a.leechAt=0;a.leechId=0;a.rushStart=a.rushUntil=0;a.nextShot=this.time+(a.human?0:.3);a.think=0;a.carrying=false;
@@ -924,10 +934,10 @@ class MagnetWorld{
   const st=botStyle(a),skill=this.difficulty==='easy'?0:this.difficulty==='hard'?2:1,now=this.time;
   // Who is near, who is a threat, and which bots already chose each player (so a player is never swarmed).
   let nearest=null,nearestDist=Infinity;const chosen=new Map();
-  const ctf=this.mode==='ctf',teamPlay=this.teamPlay(),ally=b=>teamPlay&&b.team===a.team,zones=this.mode==='dom'?this.zones:null,crown=this.mode==='crown'?this.crown:null,crownHolder=crown&&crown.state===1?crown.holder:0,cashMode=this.mode==='inflation',hvtSet=cashMode?new Set(this.hvts()):null,bountyId=this.mode==='ffa'?this.bountyTarget()?.id||0:0,hvtOf=b=>Boolean(hvtSet&&hvtSet.has(b));
+  const ctf=this.mode==='ctf',teamPlay=this.teamPlay(),ally=b=>teamPlay&&b.team===a.team,grind=this.mode==='grind',crown=this.mode==='crown'?this.crown:null,crownHolder=crown&&crown.state===1?crown.holder:0,cashMode=this.mode==='inflation',hvtSet=cashMode?new Set(this.hvts()):null,bountyId=this.mode==='ffa'?this.bountyTarget()?.id||0:0,hvtOf=b=>Boolean(hvtSet&&hvtSet.has(b));
   // Orbball: the ball, its holder, and our holder (enemies near it are worth shooting: escort fire).
   const ob=this.mode==='orbball'&&!this.predictInteractions?this.ball:null,obHolder=ob?.state===1?ob.holder:0,obMate=obHolder&&obHolder!==a.id?this.actors.find(b=>b.id===obHolder&&ally(b)):null;
-  const backing=new Map();if(this.mode==='teams'||this.mode==='inflation'||ob)for(const b of this.actors)if(b!==a&&b.alive&&!b.human&&b.team===a.team&&b.targetId&&now<b.targetUntil)backing.set(b.targetId,(backing.get(b.targetId)||0)+1);
+  const backing=new Map();if(this.mode==='teams'||grind||this.mode==='inflation'||ob)for(const b of this.actors)if(b!==a&&b.alive&&!b.human&&b.team===a.team&&b.targetId&&now<b.targetUntil)backing.set(b.targetId,(backing.get(b.targetId)||0)+1);
   for(const b of this.actors){if(b===a||!b.alive)continue;if(!b.human&&b.targetId&&now<b.targetUntil)chosen.set(b.targetId,(chosen.get(b.targetId)||0)+1);if(ally(b))continue;
    if(b.shieldUntil<now){const d=distance(a,b);if(d<nearestDist){nearest=b;nearestDist=d;}}}
   // Target: the best-scoring ship in range. Closer, weaker and recently-hurt ships score higher (how much depends on
@@ -936,9 +946,9 @@ class MagnetWorld{
   // A player who keeps getting knocked out (3 or more times in the last minute) is a less likely target, and during a
   // calm spell (the guided first round) bots leave players alone.
   const struggling=b=>b.human&&(b.recentDeaths||[]).filter(t=>now-t<60).length>=3;
-  for(const b of this.actors){if(b===a||!b.alive||b.shieldUntil>=now||ally(b)||b.human&&now<(this.calmUntil||0))continue;const d=distance(a,b);if(d>st.engage&&b.id!==revenge&&!(ctf&&b.carrying&&d<1100)&&!(crownHolder&&b.id===crownHolder&&d<1200)&&!(obHolder&&b.id===obHolder&&d<1200)&&!(hvtOf(b)&&d<1100)&&!(b.id===bountyId&&d<1000))continue;
+  for(const b of this.actors){if(b===a||!b.alive||b.shieldUntil>=now||ally(b)||b.human&&now<(this.calmUntil||0))continue;const d=distance(a,b);if(d>st.engage&&b.id!==revenge&&!(ctf&&b.carrying&&d<1100)&&!(crownHolder&&b.id===crownHolder&&d<1200)&&!(obHolder&&b.id===obHolder&&d<1200)&&!(hvtOf(b)&&d<1100)&&!(b.id===bountyId&&d<1000)&&!(grind&&b.tags>=3&&d<1100))continue;
    let score=-d/220+(3-b.hp)*.5*st.weak+Math.max(0,8-b.pieces.length)*.05*st.weak;
-   if(b.id===revenge)score+=2.4;if(backing.has(b.id))score+=Math.min(2,backing.get(b.id))*.45;if(ctf&&b.carrying)score+=3.5;if(b.id===crownHolder||b.id===obHolder)score+=3;if(obMate&&distance(b,obMate)<ORBBALL_BOT.escort)score+=1.2;if(hvtOf(b))score+=2.5;if(b.id===bountyId)score+=1.8;if(zones)for(const z of zones)if(distance(b,z)<DOM.r+60){score+=z.owner===a.team?1.4:.8;break;}if(ctf&&distance(b,CTF.bases[a.team])<450)score+=1;if(b.id===a.targetId&&now<a.targetUntil)score+=1.5;if(st.third&&now-(b.lastHurt??-99)<1.5)score+=1.3;
+   if(b.id===revenge)score+=2.4;if(backing.has(b.id))score+=Math.min(2,backing.get(b.id))*.45;if(ctf&&b.carrying)score+=3.5;if(b.id===crownHolder||b.id===obHolder)score+=3;if(obMate&&distance(b,obMate)<ORBBALL_BOT.escort)score+=1.2;if(hvtOf(b))score+=2.5;if(b.id===bountyId)score+=1.8;if(grind&&b.tags)score+=Math.min(2.5,.5*b.tags);if(ctf&&distance(b,CTF.bases[a.team])<450)score+=1;if(b.id===a.targetId&&now<a.targetUntil)score+=1.5;if(st.third&&now-(b.lastHurt??-99)<1.5)score+=1.3;
    if((b.human||b.id===crownHolder||b.id===obHolder)&&b.id!==a.targetId&&(chosen.get(b.id)||0)>=(b.id===crownHolder||b.id===obHolder?3:2)&&b.id!==revenge)score-=5;if(struggling(b)&&b.id!==revenge)score-=1.6;
    if(score>best){best=score;enemy=b;enemyDist=d;}}
   if(enemy){if(enemy.id!==a.targetId||now>=a.targetUntil){a.targetId=enemy.id;a.targetUntil=now+2.5+this.random()*1.5;}}else a.targetId=0;
@@ -953,18 +963,13 @@ class MagnetWorld{
    if(!goal&&theirs.state===1&&role!=='defend'){const c=this.actors.find(b=>b.id===theirs.carrier);if(c){const side=a.id%2?1:-1;goal={x:c.x+side*90,y:c.y-side*60};}}
    if(!goal&&role==='defend'&&!(enemy&&distance(enemy,home)<520)){const dir=home.x<MM.width/2?1:-1;goal={x:home.x+dir*170,y:home.y+((a.id%3)-1)*90};}}
   const kind=BOT_STYLE_ORDER[(a.botIndex??a.id)%BOT_STYLE_ORDER.length],holding=crownHolder===a.id;
-  // Domination: every few seconds a bot picks a point: ones the other team owns or is taking score higher, our own
-  // ones only when enemies are near them; nearer is better, crowding (more than two teammates on it) is worse;
-  // defenders favour the point on our side. It moves around inside the point; marksmen cover a contested point from
-  // just outside; scavengers arm up first.
-  if(zones&&!(kind==='scavenger'&&a.pieces.length<12)){const role=CTF_ROLES[(a.botIndex??a.id)%CTF_ROLES.length],home=a.team===0?0:2;
-   const pickedOk=a.domPick!=null&&now<(a.domUntil||0)&&!(zones[a.domPick].owner===a.team&&!zones[a.domPick].progress&&!this.counts({x:zones[a.domPick].x,y:zones[a.domPick].y})[1-a.team]);
-   if(!pickedOk){let bestZ=0,bestS=-Infinity;zones.forEach((z,i)=>{let s=-distance(a,z)/500;const threat=this.actors.some(b=>b.alive&&b.team!==a.team&&distance(b,z)<DOM.r+250);
-     if(z.owner!==a.team)s+=2+(z.owner<0?.3:0);else s+=threat?2.2:-1.2;if(role==='defend'&&i===home)s+=1.2;if(role==='attack'&&i!==home)s+=.5;
-     const crowd=this.actors.filter(b=>b!==a&&b.alive&&!b.human&&b.team===a.team&&b.domPick===i).length;s-=.6*Math.max(0,crowd-1);if(s>bestS){bestS=s;bestZ=i;}});
-    a.domPick=bestZ;a.domUntil=now+3+this.random()*2;}
-   const z=zones[a.domPick];if(kind==='marksman'&&z.contested&&distance(a,z)>DOM.r){const ang=Math.atan2(a.y-z.y,a.x-z.x)+(a.id%2?.3:-.3),rr=DOM.r+200;goal={x:z.x+Math.cos(ang)*rr,y:z.y+Math.sin(ang)*rr};}
-   else{const ang=a.id*2.1+now*.55*(a.id%2?1:-1),rr=DOM.r*.45;goal={x:z.x+Math.cos(ang)*rr,y:z.y+Math.sin(ang)*rr};}}
+  // Grind: a carrier heads for its bank once it carries enough for its style (scavengers bank early, brawlers late), when
+  // hurt, when the bank is close, or near the end; otherwise it goes for the nearest tag it can take (an enemy's to carry,
+  // ours to deny), unless a teammate bot is closer to it. Scavengers arm up first.
+  let bankRun=false;if(grind){const G=GRIND,bank=G.banks[a.team],carry=a.tags||0;
+   if(carry&&(carry>=(kind==='scavenger'?2:kind==='brawler'?4:3)||a.hp===1||distance(a,bank)<350||now>this.duration-20)){goal=bank;bankRun=true;}
+   else if(!(kind==='scavenger'&&a.pieces.length<8)){let tag=null,td=Infinity;for(const g of this.tags){if(now<g.at+G.settle-.3)continue;const d=distance(a,g);if(d>=td||d>(g.team===a.team?550:750))continue;
+     if(this.actors.some(b=>b!==a&&b.alive&&!b.human&&b.team===a.team&&distance(b,g)<d-40))continue;tag=g;td=d;}if(tag)goal=tag;}}
   // Hold the crown: the holder runs from enemies that are close (bending away from walls, drifting to the middle when
   // nobody is near) while still shooting; its teammates circle it as escorts; everyone else goes for the crown or its
   // holder (marksmen keep their range, scavengers arm up first).
@@ -996,8 +1001,8 @@ class MagnetWorld{
   // chaser is within 600 px it weaves from side to side instead of flying a straight line that is easy to lead.
   // (Measured: shooting back on the way, or turning to fight, got more bots killed than it saved.)
   const threat=a.hp===1?(this.actors.find(b=>b.id===revenge&&b.alive)||(nearestDist<500?nearest:null)):null;
-  if(a.hp===1&&a.pieces.length>=armorCapacity(a)&&now-a.lastHurt>1&&!a.carrying&&!bp?.force){let well=null,bestCost=Infinity;for(const w of this.wells){const d=distance(a,w);let cost=d;if(threat){const td=distance(threat,w);cost+=Math.max(0,520-td)*1.3;const ax=w.x-a.x,ay=w.y-a.y,bx=threat.x-a.x,by=threat.y-a.y,cos=(ax*bx+ay*by)/((hyp(ax,ay)*hyp(bx,by))||1);if(cos>.5)cost+=350;}if(cost<bestCost){bestCost=cost;well=w;}}tx=well.x;ty=well.y;a.fire=false;a.magnet=false;if(distance(a,well)<30){tx=a.x;ty=a.y;}if(threat&&distance(a,threat)<600&&distance(a,well)>well.r){if(now>=(a.weaveUntil??0)){a.weave=a.weave===1?-1:1;a.weaveUntil=now+.5+this.random()*.4;}const dx=well.x-a.x,dy=well.y-a.y,dl=hyp(dx,dy)||1;tx=a.x+dx/dl*200-dy/dl*a.weave*170;ty=a.y+dy/dl*200+dx/dl*a.weave*170;}}
-  else if(goal&&(a.carrying||holding||a.pieces.length>reserve+2||!loot||lootDist>350||bp?.force)){tx=goal.x;ty=goal.y;if(a.carrying||holding)a.magnet=false;}
+  if(a.hp===1&&a.pieces.length>=armorCapacity(a)&&now-a.lastHurt>1&&!a.carrying&&!bankRun&&!bp?.force){let well=null,bestCost=Infinity;for(const w of this.wells){const d=distance(a,w);let cost=d;if(threat){const td=distance(threat,w);cost+=Math.max(0,520-td)*1.3;const ax=w.x-a.x,ay=w.y-a.y,bx=threat.x-a.x,by=threat.y-a.y,cos=(ax*bx+ay*by)/((hyp(ax,ay)*hyp(bx,by))||1);if(cos>.5)cost+=350;}if(cost<bestCost){bestCost=cost;well=w;}}tx=well.x;ty=well.y;a.fire=false;a.magnet=false;if(distance(a,well)<30){tx=a.x;ty=a.y;}if(threat&&distance(a,threat)<600&&distance(a,well)>well.r){if(now>=(a.weaveUntil??0)){a.weave=a.weave===1?-1:1;a.weaveUntil=now+.5+this.random()*.4;}const dx=well.x-a.x,dy=well.y-a.y,dl=hyp(dx,dy)||1;tx=a.x+dx/dl*200-dy/dl*a.weave*170;ty=a.y+dy/dl*200+dx/dl*a.weave*170;}}
+  else if(goal&&(a.carrying||holding||bankRun||a.pieces.length>reserve+2||!loot||lootDist>350||bp?.force)){tx=goal.x;ty=goal.y;if(a.carrying||holding||bankRun)a.magnet=false;}
   else if(nearest&&nearestDist<270&&(a.pieces.length<5||a.hp===1||phase)){
    // Flee away from the nearest ship, bending away from walls so it does not run itself into a corner.
    let fx=a.x-nearest.x,fy=a.y-nearest.y;const fl=hyp(fx,fy)||1;fx/=fl;fy/=fl;const edge=360;
@@ -1014,7 +1019,7 @@ class MagnetWorld{
   else if(loot){tx=loot.x;ty=loot.y;}
   else if(enemy&&!shy){tx=enemy.x;ty=enemy.y;}
   // Team battle: with nothing else to do, head for the nearest enemy anywhere instead of drifting.
-  else if((this.mode==='teams'||cashMode)&&!shy){let far=null,fd=Infinity;for(const b of this.actors)if(b.alive&&!ally(b)&&b!==a){const d=distance(a,b);if(d<fd){fd=d;far=b;}}if(far){tx=far.x;ty=far.y;}}
+  else if((this.mode==='teams'||grind||cashMode)&&!shy){let far=null,fd=Infinity;for(const b of this.actors)if(b.alive&&!ally(b)&&b!==a){const d=distance(a,b);if(d<fd){fd=d;far=b;}}if(far){tx=far.x;ty=far.y;}}
   const hole=this.arenaEvent?.kind==='hole'&&now>=this.arenaEvent.start-EVENT.holeWarn&&now<this.arenaEvent.end?this.arenaEvent:null;
   if(hole){const H=EVENT.hole,h=this.holeHorizon(hole,now+1.5),danger=h+.3*(this.holePull(hole,now+1.5)-h)+40,hd=distance(a,hole);
    // Near the end, healthy bots wait just outside the burst for the payout; otherwise targets stay out of the strong pull.
@@ -1051,6 +1056,8 @@ class MagnetWorld{
   // Inflation: an enemy knockout bursts out the bounty (the base plus half the victim's cash); any other knockout
   // spills just the half.
   if(this.mode==='inflation'&&!this.finished&&!this.predictInteractions){const enemyKill=killer&&killer!==a&&killer.team!==a.team;this.dropMoney(a,(a.cash||0)*INFLATION.drop,enemyKill?INFLATION.bounty:0);}
+  // Grind: every knockout drops the pilot's own tag and all the tags they carried.
+  if(this.mode==='grind'&&!this.finished&&!this.predictInteractions)this.dropTags(a);
   if(killer&&killer!==a){killer.kills++;killer.score+=KNOCKOUT_REWARD;killer.streak=(killer.streak||0)+1;killer.best=Math.max(killer.best||0,killer.streak);
    if(!this.predictInteractions&&killer.human&&!a.human&&this.random()<.3){a.emote=2;a.emoteAt=this.time;}
    if(bountyPay&&!this.predictInteractions){killer.score+=bountyPay;killer.bounties=(killer.bounties||0)+1;if(killer.human)this.event('bounty',{name:a.name,value:bountyPay});}
@@ -1064,6 +1071,7 @@ class MagnetWorld{
  // feed line (a flag or crown it carried falls loose on the next step, as after a knockout; a held ball is let go as
  // leaving the seat). It stays out (parked: no respawn, no ranking, not sent to clients) until a player takes the seat.
  vacate(a){if(this.mode==='orbball'&&!this.predictInteractions&&this.ball.state===1&&this.ball.holder===a.id)this.releaseBall(a,6);
+  if(this.mode==='grind'&&!this.predictInteractions&&a.alive&&a.tags>0)this.dropTags(a,false);
   if(a.alive)for(const p of a.pieces){const ang=Math.atan2(p.y-a.y,p.x-a.x),speed=110+this.random()*130;this.drop(p.item,p.x,p.y,Math.cos(ang)*speed,Math.sin(ang)*speed,0,0);}
   Object.assign(a,{pieces:[],alive:false,parked:true,fire:false,magnet:false,carrying:false,moveX:0,moveY:0,vx:0,vy:0});}
  updateShots(dt){
@@ -1159,7 +1167,7 @@ class MagnetWorld{
   for(const a of this.actors){if(!a.alive)continue;a.prevX=a.x;a.prevY=a.y;for(const p of a.pieces){p.prevX=p.x;p.prevY=p.y;}if(!a.human)this.think(a,dt);if(a.human&&this.humanMovementStep)this.humanMovementStep(a,dt);else this.move(a,dt);}
   for(let i=0;i<this.actors.length;i++){const a=this.actors[i];if(!a.alive)continue;for(let j=i+1;j<this.actors.length;j++){const b=this.actors[j];if(!b.alive)continue;const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);if(d<33){const len=d||1,px=(d?dx/len:1)*(33-d)*.5,py=(d?dy/len:0)*(33-d)*.5;a.x-=px;a.y-=py;b.x+=px;b.y+=py;this.bound(a);this.bound(b);}}}
   for(const a of this.actors)if(a.alive){advanceShield(a,dt,this.time);this.updateOrbits(a);if(a.fire&&!(a.kickHold&&a.human))this.shoot(a);else if(!a.fire&&a.kickHold===1)a.kickHold=0;}
-  this.updateLeech();this.updateOrbball(dt);this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateDom(dt);this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
+  this.updateLeech();this.updateOrbball(dt);this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateGrind();this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
   for(const a of this.actors){if(!a.alive){if(!a.parked&&this.time>=a.respawnAt)this.spawn(a);continue;}
    // Online only the room makes the trade; a client shows the progress and waits for it.
    const canRepair=a.hp<3&&a.pieces.length>=armorCapacity(a)&&this.time-a.lastHurt>REPAIR.calm&&this.time-a.lastShot>REPAIR.noFire&&inWell(this,a);
@@ -1414,7 +1422,7 @@ class MagnetWorld{
   if(!e){
    if(this.nextEventAt==null)this.nextEventAt=EVENT.first;
    if(this.time<this.nextEventAt)return;
-   const options=EVENTS.filter(k=>k!==this.lastEvent&&!(this.mode==='ctf'&&CTF.noEvents.includes(k))&&!(this.mode==='dom'&&DOM.noEvents.includes(k))&&!(this.mode==='crown'&&CROWN.noEvents.includes(k))&&!(this.mode==='orbball'&&ORBBALL.noEvents.includes(k))),kind=options[Math.floor(this.random()*options.length)];
+   const options=EVENTS.filter(k=>k!==this.lastEvent&&!(this.mode==='ctf'&&CTF.noEvents.includes(k))&&!(this.mode==='grind'&&GRIND.noEvents.includes(k))&&!(this.mode==='crown'&&CROWN.noEvents.includes(k))&&!(this.mode==='orbball'&&ORBBALL.noEvents.includes(k))),kind=options[Math.floor(this.random()*options.length)];
    const start=this.time+EVENT_WARN(kind),end=start+EVENT.length[kind];
    if(end>this.duration-2){this.nextEventAt=Infinity;return;}
    this.arenaEvent=this.makeEvent(kind);this.lastEvent=kind;return;
@@ -1456,7 +1464,7 @@ class MagnetWorld{
  highlights(){const ranked=this.ranking(),teamWin=this.teamPlay()&&this.winner>=0,side=teamWin?ranked.filter(a=>a.team===this.winner):ranked;
   const top=key=>ranked.reduce((best,a)=>(a[key]||0)>(best?.[key]||0)?a:best,null);
   const mvp=this.mode==='inflation'?side.reduce((b,a)=>(a.cash||0)>(b.cash||0)?a:b):side[0];
-  const keys={ffa:['kills','best','bounties','steals'],ctf:['caps','kills','best','steals'],teams:['kills','best','steals'],dom:['caps','kills','best','steals'],crown:['kills','best','steals'],inflation:['kills','best','steals'],orbball:['caps','assists','saves','kills']}[this.mode]||[];
+  const keys={ffa:['kills','best','bounties','steals'],ctf:['caps','kills','best','steals'],teams:['kills','best','steals'],grind:['caps','denies','kills','best'],crown:['kills','best','steals'],inflation:['kills','best','steals'],orbball:['caps','assists','saves','kills']}[this.mode]||[];
   const awards=[];for(const key of keys){const a=top(key),value=a?.[key]||0;if(awards.length<3&&a!==mvp&&value>=(key==='best'?2:1))awards.push({key,id:a.id,name:a.name,value});}
   return {mvp:mvp?{id:mvp.id,name:mvp.name}:null,awards};}
  // Ranks pilots: crown points, Inflation cash, or Orbball goals then assists then saves come first; then points, knockouts, armor.
@@ -1471,6 +1479,8 @@ const WIRE_METALS=['#9dbbd5','#c98d7a','#ffde85'];
 const WIRE_ACTOR_FIELDS=['id','name','color','human','x','y','vx','vy','hp','alive','phase','score','kills','deaths','steals','aim','fire','magnet','shieldUntil','hurtUntil','lastShot','lastHurt','repair','respawnAt','flashUntil','spawnSeq','moveX','moveY','pullRank','orbitRank','railRank','shieldTightness','orbitDelay','bankedLevel','powerUntil','powerKind','powerAt','fullSalvage','wreckMod','rushStart','rushUntil','leechId','skin','core','tail','team','carrying','crown','cash','streak','bounties','emote','emoteAt','best','caps','killedBy','hitBy'];
 // Orbball ships also send their assists and saves, after every other field (so other modes' packets stay as they were).
 const WIRE_ORBBALL_FIELDS=['assists','saves'],WIRE_ACTOR_FIELDS_OB=[...WIRE_ACTOR_FIELDS,...WIRE_ORBBALL_FIELDS];
+// Grind ships also send the tags they carry and how many they denied, after every other field.
+const WIRE_GRIND_FIELDS=['tags','denies'],WIRE_ACTOR_FIELDS_GD=[...WIRE_ACTOR_FIELDS,...WIRE_GRIND_FIELDS];
 const wireDust=(w,visible)=>(w.stardust||[]).filter(visible).map(m=>[m.id,Math.round(m.x),Math.round(m.y)]);
 const unwireDust=list=>(list||[]).map(([id,x,y])=>({id,x,y}));
 // Power-up pads: [x, y, kind (-1 while charging), readyAt].
@@ -1488,17 +1498,18 @@ const wireCtf=w=>w.mode==='ctf'?[w.captures[0],w.captures[1],w.winner,...w.flags
 const unwireCtf=c=>c?{mode:'ctf',captures:[c[0],c[1]],winner:c[2],flags:[c[3],c[4]].map(([state,x,y,carrier,droppedAt],team)=>({team,state,x,y,carrier,droppedAt}))}:{mode:'ffa'};
 // Team battle: [blue knockouts, red knockouts, winner]. Absent otherwise.
 const wireTeams=w=>w.mode==='teams'?[w.teamScore[0],w.teamScore[1],w.winner]:undefined;
-// Domination: [blue points, red points, winner, ...points], each point [owner (-1 none), team capturing (-1 none),
-// progress 0-1, contested, x, y]. Hold the crown: [state (-1 not out yet, 0 on its spot, 1 carried, 2 dropped), x, y,
-// holder id, held since, dropped at, first appears at, winner (-1 none or a draw), blue points, red points]. Each absent
-// in other modes.
-const wireDom=w=>w.mode==='dom'?[w.teamScore[0],w.teamScore[1],w.winner,...w.zones.map(z=>[z.owner,z.cap,Math.round(z.progress*1000)/1000,z.contested?1:0,z.x,z.y])]:undefined;
+// Grind: [blue banked, red banked, winner], and the loose tags (gt), each [id, x, y, team, dropped at, fades at]. Hold the
+// crown: [state (-1 not out yet, 0 on its spot, 1 carried, 2 dropped), x, y, holder id, held since, dropped at, first
+// appears at, winner (-1 none or a draw), blue points, red points]. Each absent in other modes.
+const wireGrind=w=>w.mode==='grind'?[w.teamScore[0],w.teamScore[1],w.winner]:undefined;
+const wireTags=w=>w.mode==='grind'?w.tags.map(g=>[g.id,Math.round(g.x),Math.round(g.y),g.team,wireRound(g.at),wireRound(g.until)]):undefined;
+const unwireTags=list=>(list||[]).map(([id,x,y,team,at,until])=>({id,x,y,team,at,until}));
 const wireCrown=w=>w.mode==='crown'?[w.crown.state,Math.round(w.crown.x),Math.round(w.crown.y),w.crown.holder,r2(w.crown.since),r2(w.crown.droppedAt),r2(w.crown.readyAt),w.winner,Math.round(w.teamScore[0]*10)/10,Math.round(w.teamScore[1]*10)/10]:undefined;
 // Inflation: [winner]; the cash itself rides on each ship. Absent in other modes.
 const wireInflation=w=>w.mode==='inflation'?[w.winner]:undefined;
-const unwireMode=(cf,tb,dm,cr,ic,ob)=>ob?unwireOrbball(ob):ic?{mode:'inflation',winner:ic[0]}
+const unwireMode=(cf,tb,gd,cr,ic,ob,gt)=>ob?unwireOrbball(ob):ic?{mode:'inflation',winner:ic[0]}
  :cr?{mode:'crown',crown:{state:cr[0],x:cr[1],y:cr[2],holder:cr[3],since:cr[4],droppedAt:cr[5],readyAt:cr[6]},winner:cr[7],teamScore:[cr[8]??0,cr[9]??0]}
- :dm?{mode:'dom',teamScore:[dm[0],dm[1]],winner:dm[2],zones:dm.slice(3).map(([owner,cap,progress,contested,x,y])=>({x,y,owner,cap,progress,contested:contested===1}))}
+ :gd?{mode:'grind',teamScore:[gd[0],gd[1]],winner:gd[2],tags:unwireTags(gt)}
  :tb?{mode:'teams',teamScore:[tb[0],tb[1]],winner:tb[2]}:unwireCtf(cf);
 const wireEvent=w=>{const e=w.arenaEvent;return e?[e.kind,r2(e.start),r2(e.end),Math.round(e.x),Math.round(e.y),(e.drops||[]).map(d=>[Math.round(d.x),Math.round(d.y),r2(d.t)]),e.panels??0,e.toX??0,e.toY??0,e.launched!=null?1:0,e.eaten??0,Math.round((e.progress||0)*1000)/1000,e.owner||0,e.contested?1:0,e.cracked?1:0]:0;};
 const unwireEvent=e=>e?{kind:e[0],start:e[1],end:e[2],x:e[3],y:e[4],drops:(e[5]||[]).map(([x,y,t])=>({x,y,t})),panels:e[6]??0,toX:e[7]??0,toY:e[8]??0,fired:false,shower:!!e[9],eaten:e[10]??0,progress:e[11]??0,owner:e[12]??0,contested:e[13]??0,cracked:!!e[14]}:null;
@@ -1524,15 +1535,15 @@ function wireVisibility(w,selfId,view){
 }
 function encodeWireWorld(w,selfId,view){
  const visible=wireVisibility(w,selfId,view);
- return {wire:2,time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),dm:wireDom(w),cr:wireCrown(w),ic:wireInflation(w),ob:wireOrbball(w),
-  a:w.actors.filter(a=>!a.parked).map(a=>[(w.mode==='orbball'?WIRE_ACTOR_FIELDS_OB:WIRE_ACTOR_FIELDS).map(k=>a[k]??0),a.pieces.map(p=>[p.slot,p.item.id,p.item.kind])]),
+ return {wire:2,time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),gd:wireGrind(w),gt:wireTags(w),cr:wireCrown(w),ic:wireInflation(w),ob:wireOrbball(w),
+  a:w.actors.filter(a=>!a.parked).map(a=>[(w.mode==='orbball'?WIRE_ACTOR_FIELDS_OB:w.mode==='grind'?WIRE_ACTOR_FIELDS_GD:WIRE_ACTOR_FIELDS).map(k=>a[k]??0),a.pieces.map(p=>[p.slot,p.item.id,p.item.kind])]),
   sd:wireDust(w,visible),g:w.ground.filter(visible).map(p=>[p.id,wireRound(p.x),wireRound(p.y),p.kind,wireRound(p.vx),wireRound(p.vy),p.pickupAt,p.ignoreId,p.ignoreUntil,p.expiresAt,...(p.cash>0?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin||0,p.cash]:p.origin?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin]:p.repelUntil>w.time?[Number(Boolean(p.hot)),r2(p.repelUntil)]:p.hot?[1]:[])]),
   s:w.shots.filter(visible).map(s=>[s.item.id,s.item.kind,s.owner,wireRound(s.x),wireRound(s.y),wireRound(s.vx),wireRound(s.vy),s.life,s.bounces,...(s.pierce?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil||0),1,...(s.passId?[s.passId]:[])]:s.deflectTrailUntil>w.time?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil)]:s.seek?[1]:[])])};
 }
 function decodeWireWorld(w){
  if(w?.wire!==2)return w;
- return {time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.dm,w.cr,w.ic,w.ob),effects:[],labels:[],
-  actors:w.a.map(([values,pieces])=>{const a=Object.fromEntries((w.ob?WIRE_ACTOR_FIELDS_OB:WIRE_ACTOR_FIELDS).map((k,i)=>[k,values[i]]));a.pieces=pieces.map(([slot,id,kind])=>({slot,item:{id,kind,color:WIRE_METALS[kind]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0}));return a;}),
+ return {time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt),effects:[],labels:[],
+  actors:w.a.map(([values,pieces])=>{const a=Object.fromEntries((w.ob?WIRE_ACTOR_FIELDS_OB:w.gd?WIRE_ACTOR_FIELDS_GD:WIRE_ACTOR_FIELDS).map((k,i)=>[k,values[i]]));a.pieces=pieces.map(([slot,id,kind])=>({slot,item:{id,kind,color:WIRE_METALS[kind]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0}));return a;}),
   stardust:unwireDust(w.sd),ground:w.g.map(([id,x,y,kind,vx,vy,pickupAt,ignoreId=0,ignoreUntil=0,expiresAt=Infinity,hot=0,repelUntil=0,origin=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,...(cash?{cash}:{})})),
   shots:w.s.map(([id,kind,owner,x,y,vx,vy,life,bounces,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
 }
@@ -1548,7 +1559,7 @@ function decodeWireWorld(w){
 // misses one waits for the next keyframe instead of building on stale state.
 const WIRE3_KEYFRAME_TICKS=40;
 const WIRE3_ACTOR_FIELDS=WIRE_ACTOR_FIELDS.filter(k=>!['name','color','human','skin','core','tail','team'].includes(k));
-const WIRE3_ACTOR_FIELDS_OB=[...WIRE3_ACTOR_FIELDS,...WIRE_ORBBALL_FIELDS];
+const WIRE3_ACTOR_FIELDS_OB=[...WIRE3_ACTOR_FIELDS,...WIRE_ORBBALL_FIELDS],WIRE3_ACTOR_FIELDS_GD=[...WIRE3_ACTOR_FIELDS,...WIRE_GRIND_FIELDS];
 const WIRE3_BOOLEANS=new Set(['alive','fire','magnet','carrying']);
 const WIRE3_DIGITS={x:2,y:2,vx:1,vy:1,phase:3,aim:3,moveX:3,moveY:3,shieldTightness:3,orbitDelay:3,
  shieldUntil:2,hurtUntil:2,lastShot:2,lastHurt:2,repair:2,respawnAt:2,flashUntil:2,powerUntil:2,powerAt:2,rushStart:2,rushUntil:2,crown:1,emoteAt:2};
@@ -1561,9 +1572,12 @@ class WireSender{
  encode(w,selfId,view){
   // A new world (the next round, maybe on another arena) starts with a keyframe so its cover and wells arrive at once.
   const key=this.ticks++%WIRE3_KEYFRAME_TICKS===0||this.world!==w,visible=wireVisibility(w,selfId,view),t=w.time,delta=this.delta;
-  this.world=w;if(key){this.pieces.clear();this.values.clear();this.ground.clear();}
-  const out={wire:3,time:w.time,finished:w.finished,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),dm:wireDom(w),cr:wireCrown(w),ic:wireInflation(w),ob:wireOrbball(w)};
+  this.world=w;if(key){this.pieces.clear();this.values.clear();this.ground.clear();this.tagText=null;}
+  const out={wire:3,time:w.time,finished:w.finished,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),gd:wireGrind(w),cr:wireCrown(w),ic:wireInflation(w),ob:wireOrbball(w)};
   if(delta)out.n=this.ticks;
+  // Grind's loose tags change only when one drops, is taken or fades: between keyframes a change-only client gets the
+  // list only when it changed (the receiver keeps the last one).
+  const tags=wireTags(w);if(tags){const text=JSON.stringify(tags);if(!delta||key||text!==this.tagText){out.gt=tags;this.tagText=text;}}
   if(key)Object.assign(out,{key:1,duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers});
   const feed=JSON.stringify(w.feed);if(key||feed!==this.feed){out.feed=w.feed;this.feed=feed;}
   // Empty seats (a room without bots) are left out: clients only ever see the pilots in play.
@@ -1574,7 +1588,7 @@ class WireSender{
   // Between keyframes, while the same ships are in the room, each ship sends only the
   // values that changed, as [index, value, index, value, ...] (marked by ad: 1).
   if(delta&&!rosterChanged&&actors.every(a=>this.values.has(a.id)))out.ad=1;
-  const fields=w.mode==='orbball'?WIRE3_ACTOR_FIELDS_OB:WIRE3_ACTOR_FIELDS;
+  const fields=w.mode==='orbball'?WIRE3_ACTOR_FIELDS_OB:w.mode==='grind'?WIRE3_ACTOR_FIELDS_GD:WIRE3_ACTOR_FIELDS;
   out.a=actors.map(a=>{
    const self=a.id===selfId,values=fields.map(k=>{const v=a[k]??0;
     if(WIRE3_BOOLEANS.has(k))return v?1:0;
@@ -1607,12 +1621,13 @@ class WireReceiver{
  // Returns null when a message refers to state this receiver never got; the next keyframe recovers.
  decode(w){
   if(w?.wire!==3)return decodeWireWorld(w);
-  if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.pieces.clear();this.values.clear();this.ground.clear();}
+  if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.pieces.clear();this.values.clear();this.ground.clear();this.tags=null;}
   if(!this.statics)return null;
   if(w.n!=null){if(!w.key&&w.n!==this.n+1)return this.lost();this.n=w.n;}
   if(w.feed)this.feed=w.feed;
+  if(w.gt)this.tags=w.gt;
   if(w.roster)this.roster=new Map(w.roster.map(([id,name,color,human,skin=0,core=0,tail=0,team=0])=>[id,{name,color,human:human===1,skin,core,tail,team}]));
-  const actors=[],ids=[...this.roster.keys()],fields=w.ob?WIRE3_ACTOR_FIELDS_OB:WIRE3_ACTOR_FIELDS;
+  const actors=[],ids=[...this.roster.keys()],fields=w.ob?WIRE3_ACTOR_FIELDS_OB:w.gd?WIRE3_ACTOR_FIELDS_GD:WIRE3_ACTOR_FIELDS;
   if(w.ad&&ids.length!==w.a.length)return this.lost();
   for(let n=0;n<w.a.length;n++){
    const [sent,flat]=w.a[n];let values=sent;
@@ -1625,7 +1640,7 @@ class WireReceiver{
    a.pieces=[];for(let i=0;i<pieces.length;i+=3)a.pieces.push({slot:pieces[i],item:{id:pieces[i+1],kind:pieces[i+2],color:WIRE_METALS[pieces[i+2]]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0});
    actors.push(a);
   }
-  return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.dm,w.cr,w.ic,w.ob),effects:[],labels:[],actors,
+  return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt??this.tags),effects:[],labels:[],actors,
    stardust:unwireDust(w.sd),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
    shots:w.s.map(([id,kind,owner,x,y,vx=0,vy=0,life=0,bounces=0,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
  }
@@ -1859,14 +1874,14 @@ function reconcileScrap(previous,next,now){
   if(!link.configured){lobbyStatus.classList.add('error');lobbyStatus.textContent='Online play is not configured for this build.';return;}
   disconnectOnline();lobbyBusy(true);lobbyStatus.classList.remove('error');lobbyStatus.textContent=action==='create'?'Creating your room…':'Finding your arena…';
   try{
-   const body={action,code,protocol:2,wire:2,orbball:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',...(action==='create'?practiceChoices():{}),skin:look.skin,core:look.core,tail:look.tail,token:resume?.token};let data;
+   const body={action,code,protocol:2,wire:2,orbball:1,grind:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',...(action==='create'?practiceChoices():{}),skin:look.skin,core:look.core,tail:look.tail,token:resume?.token};let data;
    // A code the Steam version cannot find among player-hosted rooms may be an arena room (shared from the web version).
    try{data=await socketLobby(link,body,AbortSignal.timeout(12000));}catch(error){if(!error.notHosted)throw error;link=webLink;data=await socketLobby(link,body,AbortSignal.timeout(12000));}
    const session={link,code:data.code,token:data.token,seq:Math.max(resume?.seq||0,data.ack||0),shot:Math.max(resume?.shot||0,data.shotAck||0),round:0,version:0,lastSnapshot:performance.now(),timer:null,sentMove:0,sentPrediction:null,failures:0,prediction:null,playback:new SnapshotPlayback()};online=session;
    try{sessionStorage.setItem('magnet-online-session',JSON.stringify({code:session.code,token:session.token,seq:session.seq,shot:session.shot}));}catch{}
    preferredRoom='';onlineButton.textContent='Play online';joinInput.value=data.code;const url=new URL(location.href);url.searchParams.set('room',data.code);history.replaceState(null,'',url.pathname+url.search);
    // A fresh join forgets what the mode watchers saw before (a rejoin of the same room and round is not one long look).
-   applySnapshot(data,true);ballSeen.round=null;modeSeen=null;cam={x:game.human.x,y:game.human.y,zoom:width<720?.82:1};hudAt=0;show('playing');save();updateHUD();updateRoomStrip();{const n=CTF.names[game.human.team]||'BLUE',side=n[0]+n.slice(1).toLowerCase();toast(game.mode==='orbball'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Orbball, you are ${side}. Kick the ball into the ${game.human.team?'left':'right'} goal. First to ${ORBBALL.toWin}.`:game.mode==='inflation'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Inflation, you are ${side}. Fill your orbit, then debris is money; every enemy knockout bursts out a bounty anyone can grab. Most team cash wins.`:game.mode==='dom'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Domination, you are ${side}. Capture A, B and C. First to ${DOM.toWin}.`:game.mode==='crown'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Hold the crown, you are ${side}. Keep the crown with your team; first to ${CROWN.toWin}.`:game.mode==='ctf'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. Bring the enemy flag to your base. First to ${CTF.toWin}.`:game.mode==='teams'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. First team to ${TEAMS.toWin} knockouts wins.`:`Online in room ${data.code}, on ${(MAPS[game.map]||MAPS[0]).name}. Invite friends with Copy link.`);}if(data.world.finished)finish();openArenaSocket(session);
+   applySnapshot(data,true);ballSeen.round=null;modeSeen=null;cam={x:game.human.x,y:game.human.y,zoom:width<720?.82:1};hudAt=0;show('playing');save();updateHUD();updateRoomStrip();{const n=CTF.names[game.human.team]||'BLUE',side=n[0]+n.slice(1).toLowerCase();toast(game.mode==='orbball'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Orbball, you are ${side}. Kick the ball into the ${game.human.team?'left':'right'} goal. First to ${ORBBALL.toWin}.`:game.mode==='inflation'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Inflation, you are ${side}. Fill your orbit, then debris is money; every enemy knockout bursts out a bounty anyone can grab. Most team cash wins.`:game.mode==='grind'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Grind, you are ${side}. Grab enemy tags and bank them on your side; first to ${GRIND.toWin}.`:game.mode==='crown'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Hold the crown, you are ${side}. Keep the crown with your team; first to ${CROWN.toWin}.`:game.mode==='ctf'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. Bring the enemy flag to your base. First to ${CTF.toWin}.`:game.mode==='teams'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. First team to ${TEAMS.toWin} knockouts wins.`:`Online in room ${data.code}, on ${(MAPS[game.map]||MAPS[0]).name}. Invite friends with Copy link.`);}if(data.world.finished)finish();openArenaSocket(session);
   }catch(error){lobbyStatus.classList.add('error');lobbyStatus.textContent=error.name==='TimeoutError'?'Connection timed out. Please try again.':error instanceof TypeError?'Can\'t reach the online arena. Check your connection and try again, or practice offline.':error.message;show('menu');}
   finally{lobbyBusy(false);}
  }
@@ -2064,7 +2079,7 @@ function reconcileScrap(previous,next,now){
   for(const p of game.labels){p.y-=dt*22;p.life-=dt;}game.labels=game.labels.filter(p=>p.life>0);
  }
 
- try{best=Number(localStorage.getItem('magnet-mayhem-best'))||0;storedBest=best;xp=Math.max(0,Number(localStorage.getItem('orbbitz-xp'))||0);try{look=cleanLook(JSON.parse(localStorage.getItem('orbbitz-look')||'{}'));owned=new Set([0,...(JSON.parse(localStorage.getItem('orbbitz-owned')||'[]')).filter(i=>Number.isInteger(i)&&i>0&&i<TAILS.length)]);try{const o=JSON.parse(localStorage.getItem('orbbitz-owned-looks')||'{}');for(const [kind,list] of [['skin',SKINS],['core',CORES]])ownedLooks[kind]=new Set((Array.isArray(o[kind])?o[kind]:[]).filter(i=>Number.isInteger(i)&&list[i]?.shop));}catch{}}catch{look={skin:0,core:0,tail:0};}if(!owned.has(look.tail))look.tail=0;const lv=levelFromXp(xp);if(!lookAllowed('skin',look.skin,lv))look.skin=0;if(!lookAllowed('core',look.core,lv))look.core=0;$('menuBest').textContent=Math.floor(best).toLocaleString();const name=localStorage.getItem('magnet-mayhem-pilot');if(name)$('playerName').value=name.slice(0,16);const difficulty=localStorage.getItem('magnet-mayhem-difficulty');if(['easy','normal','hard'].includes(difficulty))$('difficulty').value=difficulty;const mode=localStorage.getItem('orbbitz-mode');if(['ffa','ctf','teams','dom','crown','inflation','orbball'].includes(mode))$('gameMode').value=mode;const savedSize=localStorage.getItem('orbbitz-size');if(savedSize==='3'||savedSize==='5')$('teamSize').value=savedSize;const savedBots=localStorage.getItem('orbbitz-bots');if(savedBots==='on'||savedBots==='off')$('botsSetting').value=savedBots;localStorage.removeItem('orbbitz-missions');}catch{}
+ try{best=Number(localStorage.getItem('magnet-mayhem-best'))||0;storedBest=best;xp=Math.max(0,Number(localStorage.getItem('orbbitz-xp'))||0);try{look=cleanLook(JSON.parse(localStorage.getItem('orbbitz-look')||'{}'));owned=new Set([0,...(JSON.parse(localStorage.getItem('orbbitz-owned')||'[]')).filter(i=>Number.isInteger(i)&&i>0&&i<TAILS.length)]);try{const o=JSON.parse(localStorage.getItem('orbbitz-owned-looks')||'{}');for(const [kind,list] of [['skin',SKINS],['core',CORES]])ownedLooks[kind]=new Set((Array.isArray(o[kind])?o[kind]:[]).filter(i=>Number.isInteger(i)&&list[i]?.shop));}catch{}}catch{look={skin:0,core:0,tail:0};}if(!owned.has(look.tail))look.tail=0;const lv=levelFromXp(xp);if(!lookAllowed('skin',look.skin,lv))look.skin=0;if(!lookAllowed('core',look.core,lv))look.core=0;$('menuBest').textContent=Math.floor(best).toLocaleString();const name=localStorage.getItem('magnet-mayhem-pilot');if(name)$('playerName').value=name.slice(0,16);const difficulty=localStorage.getItem('magnet-mayhem-difficulty');if(['easy','normal','hard'].includes(difficulty))$('difficulty').value=difficulty;const mode=localStorage.getItem('orbbitz-mode');if(['ffa','ctf','teams','grind','crown','inflation','orbball'].includes(mode))$('gameMode').value=mode;const savedSize=localStorage.getItem('orbbitz-size');if(savedSize==='3'||savedSize==='5')$('teamSize').value=savedSize;const savedBots=localStorage.getItem('orbbitz-bots');if(savedBots==='on'||savedBots==='off')$('botsSetting').value=savedBots;localStorage.removeItem('orbbitz-missions');}catch{}
  function save(){try{localStorage.setItem('magnet-mayhem-best',String(Math.floor(best)));localStorage.setItem('magnet-mayhem-pilot',$('playerName').value.trim()||'You');localStorage.setItem('magnet-mayhem-difficulty',$('difficulty').value);localStorage.setItem('orbbitz-mode',$('gameMode').value);localStorage.setItem('orbbitz-size',$('teamSize').value);localStorage.setItem('orbbitz-bots',$('botsSetting').value);xp=Math.max(xp,Number(localStorage.getItem('orbbitz-xp'))||0);localStorage.setItem('orbbitz-xp',String(xp));localStorage.setItem('orbbitz-look',JSON.stringify(look));localStorage.setItem('orbbitz-owned',JSON.stringify([...owned]));localStorage.setItem('orbbitz-owned-looks',JSON.stringify({skin:[...ownedLooks.skin],core:[...ownedLooks.core]}));storedBest=best;}catch{}}
  // ---- Drawing sharpness: canvas pixels per screen point, adapted to the device (online and offline) ----
  // Measured on an Iris Xe laptop: above 1x its graphics chip falls behind in busy moments and the screen
@@ -2128,7 +2143,7 @@ function reconcileScrap(previous,next,now){
  $('helpModes').replaceChildren(...[['Free-for-all',`The most points after ${MM.duration/60} minutes wins. Knockouts earn ${KNOCKOUT_REWARD} points, and the leader carries a bounty worth ${BOUNTY.base} to ${BOUNTY.max} more.`],
   ['Capture the flag · 5 v 5',`Take Red's flag to your base while your own flag is home. First to ${CTF.toWin} captures.`],
   ['Team battle · 5 v 5',`Every enemy knockout scores for your team. First to ${TEAMS.toWin}.`],
-  ['Domination · 5 v 5',`Stand in A, B or C to capture it (faster with teammates). Each point your team owns scores every second. First to ${DOM.toWin}.`],
+  ['Grind · 5 v 5',`Every knockout drops the pilot's tag and every tag they carried. Grab enemy tags and bring them to your team's bank to score; touch your own team's tags to deny them. Get knocked out and you drop everything you carry. First to ${GRIND.toWin} banked.`],
   ['Inflation · 5 v 5','Once your orbit is full, scrap you absorb is cash, worth more as the round goes on. Every enemy knockout bursts out a bounty anyone can grab. Protect your team\'s High Value Target. Most team cash wins.'],
   ['Hold the crown',`Blue against Red. Grab the crown and keep your carrier alive: your team scores while one of you holds it, faster the longer they keep it. First team to ${CROWN.toWin}.`],
   ['Orbball · 5 v 5',`Blue against Red with one heavy ball. Hold your magnet to pull it in, then fire to kick it into the other team's goal; your scrap shots knock a loose ball around. A core hit or a rival's magnet held close takes it off the carrier, and the first team to ${ORBBALL.toWin} goals wins.`]].map(([name,text])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=name+'. ';p.append(b,text);return p;}));
@@ -2174,7 +2189,7 @@ function reconcileScrap(previous,next,now){
  // Practice and private rooms: 5 or 3 pilots a side (10 or 6 in free-for-all), bots on or off. Quick play is always
  // 5 v 5 with bots, so everyone online plays the same game.
  function practiceChoices(){return {size:$('teamSize').value==='3'?3:5,bots:$('botsSetting').value!=='off'};}
- function modeChanged(){const m=$('gameMode').value,team=['ctf','teams','dom','inflation','crown','orbball'].includes(m),{size,bots}=practiceChoices();
+ function modeChanged(){const m=$('gameMode').value,team=['ctf','teams','grind','inflation','crown','orbball'].includes(m),{size,bots}=practiceChoices();
   // The size reads as pilots a side in team modes and as a total in free-for-all; the team modes' names show it too.
   $('teamSize').options[0].textContent=team?'5 v 5':'10 pilots';$('teamSize').options[1].textContent=team?'3 v 3':'6 pilots';
   for(const o of $('gameMode').options)o.textContent=o.textContent.replace(/\d v \d$/,size+' v '+size);
@@ -2188,7 +2203,7 @@ function reconcileScrap(previous,next,now){
  function show(next){$('adminKeyRow').hidden=!online;state=next;if(next==='menu')$('menuBest').textContent=Math.floor(best).toLocaleString();for(const id of screens)$(id).hidden=true;const active={menu:'menuScreen',paused:'pauseScreen',help:'helpScreen',finished:'finishScreen',customize:'customizeScreen',shop:'shopScreen'}[next];if(active){$(active).hidden=false;$(active).scrollTop=0;}const lobby=next==='menu'||next==='customize'||next==='shop';for(const id of panels)$(id).hidden=lobby;if(lobby)updateProgressUI();$('rebuildPanel').hidden=true;$('pauseBtn').disabled=!['playing','paused'].includes(next);$('emoteBtn').hidden=next!=='playing';$('emoteMenu').hidden=true;$('pauseBtn').setAttribute('aria-label',next==='paused'?'Resume game':'Pause game');$('pauseBtn').title=next==='paused'?'Resume (P)':'Pause (P)';$('roomStrip').hidden=!online||['menu','customize','shop'].includes(next);$('pauseCopy').textContent=online?'Your controls are paused. The online arena keeps running, so rivals can still hit your core.':'Your core, armor, and round timer are waiting for you.';$('restartBtn').textContent=online?'Start a new room':'Start a fresh round';$('againBtn').textContent=online?'Leave to lobby':'One more round';document.body.classList.toggle('in-match',next==='playing'||next==='paused');if(next==='playing'||next==='paused')window.getSelection()?.removeAllRanges();clearInput();acc=0;if(next==='paused')$('resumeBtn').focus({preventScroll:true});if(next==='finished')$('againBtn').focus({preventScroll:true});if(next==='help')$('closeHelpBtn').focus({preventScroll:true});}
  // Practice runs rotate through the arenas: the stored number is the next one to use.
  function practiceMap(){let n=0;try{n=Number(localStorage.getItem('orbbitz-map'))||0;}catch{}const map=Math.abs(Math.floor(n))%MAPS.length;try{localStorage.setItem('orbbitz-map',String((map+1)%MAPS.length));}catch{}return map;}
- function start(fixedMap,choices=practiceChoices()){const mode=$('gameMode').value,{size,bots}=choices;$('rivalsLabel').textContent=!bots?'NO BOTS':mode==='ffa'?(2*size-1)+' AI RIVALS':`BLUE ${size} v ${size} RED`;disconnectOnline();game=new MagnetWorld({name:$('playerName').value.trim()||'You',difficulty:$('difficulty').value,mode,map:fixedMap??practiceMap(),size,bots});ctfSeen=null;Object.assign(game.human,look);cam={x:game.human.x,y:game.human.y,zoom:width<720?.82:1};pointer={x:width/2,y:height/2-160,active:false};hudAt=0;show('playing');save();updateHUD();toast(mode==='ctf'?'Capture the flag: take the red flag and bring it to your blue base. First to 3.':mode==='teams'?`Team battle: you are Blue. First team to ${TEAMS.toWin} knockouts wins.`:mode==='inflation'?`Inflation: you are Blue. Fill your orbit, then debris is money. Every enemy knockout bursts out a ${cashText(INFLATION.bounty)}+ bounty either team can grab. Most team cash wins.`:mode==='dom'?`Domination: you are Blue. Capture A, B and C; every point you own scores each second. First to ${DOM.toWin}.`:mode==='crown'?`Hold the crown: you are Blue. Grab the crown and keep your carrier alive; your team scores while one of you holds it. First to ${CROWN.toWin}.`:mode==='orbball'?`Orbball: you are Blue. Pull the ball in with your magnet, then fire to kick it into Red's goal on the right. First to ${ORBBALL.toWin}.`:(touchMode||coarsePointer?'Your armor is ammo. Hold Launch scrap to fire it; hold Magnet pull to reclaim loose scrap.':'Your armor is ammo. Hold click to fire; right click or E to reclaim.'));play('start');document.activeElement?.blur();}
+ function start(fixedMap,choices=practiceChoices()){const mode=$('gameMode').value,{size,bots}=choices;$('rivalsLabel').textContent=!bots?'NO BOTS':mode==='ffa'?(2*size-1)+' AI RIVALS':`BLUE ${size} v ${size} RED`;disconnectOnline();game=new MagnetWorld({name:$('playerName').value.trim()||'You',difficulty:$('difficulty').value,mode,map:fixedMap??practiceMap(),size,bots});ctfSeen=null;Object.assign(game.human,look);cam={x:game.human.x,y:game.human.y,zoom:width<720?.82:1};pointer={x:width/2,y:height/2-160,active:false};hudAt=0;show('playing');save();updateHUD();toast(mode==='ctf'?'Capture the flag: take the red flag and bring it to your blue base. First to 3.':mode==='teams'?`Team battle: you are Blue. First team to ${TEAMS.toWin} knockouts wins.`:mode==='inflation'?`Inflation: you are Blue. Fill your orbit, then debris is money. Every enemy knockout bursts out a ${cashText(INFLATION.bounty)}+ bounty either team can grab. Most team cash wins.`:mode==='grind'?`Grind: you are Blue. Knockouts drop tags: grab red ones and bank them at the blue bank on your side; touch blue ones to deny them. First to ${GRIND.toWin}.`:mode==='crown'?`Hold the crown: you are Blue. Grab the crown and keep your carrier alive; your team scores while one of you holds it. First to ${CROWN.toWin}.`:mode==='orbball'?`Orbball: you are Blue. Pull the ball in with your magnet, then fire to kick it into Red's goal on the right. First to ${ORBBALL.toWin}.`:(touchMode||coarsePointer?'Your armor is ammo. Hold Launch scrap to fire it; hold Magnet pull to reclaim loose scrap.':'Your armor is ammo. Hold click to fire; right click or E to reclaim.'));play('start');document.activeElement?.blur();}
  function pause(){if(state==='playing'){show('paused');save();}else if(state==='paused'){show('playing');toast('Back in orbit.');}}
  function menu(){save();disconnectOnline();lobbyStatus.textContent='';lobbyStatus.classList.remove('error');refreshOnlineNow();$('toast').classList.remove('show');toastUntil=0;preferredRoom='';onlineButton.textContent=onlineLabel();history.replaceState(null,'',location.pathname);show('menu');$('playerName').focus();}
  // A first-timer's Play online starts with the tutorial (a friend's room link goes straight in).
@@ -2329,7 +2344,7 @@ function reconcileScrap(previous,next,now){
  function fitHud(){const hud=$('hud'),tools=document.querySelector('.topbar .tools');hud.classList.remove('tight','tighter');if(width>=720||!tools)return;const t=tools.getBoundingClientRect();
   for(const level of ['tight','tighter']){const r=hud.getBoundingClientRect();if(!(r.right>t.left-6&&r.top<t.bottom))return;hud.classList.remove('tight','tighter');hud.classList.add(level);}}
  function updateHUD(){const crownOn=game.mode==='crown';$('boardTitle').textContent=crownOn?'CROWN POINTS':game.mode==='inflation'?'CASH':game.mode==='ffa'?'SALVAGE LEADERS':game.mode==='orbball'?'GOALS':'TOP PILOTS';
-  const teamOn=game.teamPlay(),ballOn=game.mode==='orbball';for(const el of document.querySelectorAll('.team-part'))el.hidden=!teamOn;if(teamOn){const cashOn=game.mode==='inflation',sc=game.mode==='ctf'?game.captures:cashOn?game.teamCash():game.teamScore;$('teamStatLabel').textContent=game.mode==='ctf'?'FLAGS':game.mode==='dom'?'POINTS · '+DOM.toWin:crownOn?'CROWN · '+CROWN.toWin:cashOn?(game.time>=game.duration-INFLATION.overtime?'OVERTIME':'CASH')+' · ×'+(+inflationRate(game,game.time).toFixed(2)):ballOn?(game.overtime?'GOLDEN GOAL':'GOALS · '+ORBBALL.toWin):'KILLS · '+TEAMS.toWin;$('teamBlue').textContent=cashOn?cashText(sc[0]):String(Math.floor(sc[0]));$('teamRed').textContent=cashOn?cashText(sc[1]):String(Math.floor(sc[1]));}
+  const teamOn=game.teamPlay(),ballOn=game.mode==='orbball';for(const el of document.querySelectorAll('.team-part'))el.hidden=!teamOn;if(teamOn){const cashOn=game.mode==='inflation',sc=game.mode==='ctf'?game.captures:cashOn?game.teamCash():game.teamScore;$('teamStatLabel').textContent=game.mode==='ctf'?'FLAGS':game.mode==='grind'?'BANKED · '+GRIND.toWin:crownOn?'CROWN · '+CROWN.toWin:cashOn?(game.time>=game.duration-INFLATION.overtime?'OVERTIME':'CASH')+' · ×'+(+inflationRate(game,game.time).toFixed(2)):ballOn?(game.overtime?'GOLDEN GOAL':'GOALS · '+ORBBALL.toWin):'KILLS · '+TEAMS.toWin;$('teamBlue').textContent=cashOn?cashText(sc[0]):String(Math.floor(sc[0]));$('teamRed').textContent=cashOn?cashText(sc[1]):String(Math.floor(sc[1]));}
   const a=game.human,ranking=game.ranking(),rank=ranking.indexOf(a)+1;$('bottomNote').classList.toggle('fresh',game.time<15);best=Math.max(best,a.score);$('scoreValue').textContent=fmt(a.score);{// The last 10 seconds: the clock pops and glows as each second ticks over (red from 30 s, see .urgent).
    const left=Math.max(0,Math.ceil(game.duration-game.time)),text=(ballOn&&game.overtime?'OT ':'')+clock(left),final=left>0&&left<=10&&!game.finished,el=$('timeValue');
    // Each digit gets a fixed-width slot (Chakra Petch's digits differ in width), so the clock never shifts sideways.
@@ -2349,11 +2364,11 @@ function reconcileScrap(previous,next,now){
  }
  // Round highlights on the results card: the MVP with their numbers, then awards other pilots earned.
  // (social.test.mjs reads the AWARD_LABELS line below and checks awardLabel, so keep it one self-contained line.)
- const AWARD_LABELS={kills:'Most knockouts',best:'Longest streak',bounties:'Most bounties',steals:'Most pieces stolen',assists:'Most assists',saves:'Most saves'},awardLabel=(key,mode)=>key==='caps'?(mode==='ctf'?'Most flag captures':mode==='orbball'?'Most goals':'Most point captures'):AWARD_LABELS[key];
+ const AWARD_LABELS={kills:'Most knockouts',best:'Longest streak',bounties:'Most bounties',steals:'Most pieces stolen',assists:'Most assists',saves:'Most saves',denies:'Most tags denied'},awardLabel=(key,mode)=>key==='caps'?(mode==='ctf'?'Most flag captures':mode==='orbball'?'Most goals':mode==='grind'?'Most tags banked':'Most captures'):AWARD_LABELS[key];
  const plural=(n,word)=>n+' '+word+(n===1?'':'s'),youName=(name,mine)=>mine&&!/^you$/i.test(name)?name+' (you)':name;
  function renderHighlights(){const h=game.highlights(),box=$('highlights'),m=h.mvp&&game.actors.find(a=>a.id===h.mvp.id);if(!m){box.hidden=true;return;}
   const you=m===game.human,teams=game.teamPlay(),bits=[];$('hlMvpName').textContent=youName(m.name,you);$('hlMvpDot').style.background=teams&&m.team!=null?CTF.colors[m.team]:m.color;$('hlMvp').classList.toggle('you',you);
-  if(game.mode==='crown')bits.push(Math.floor(m.crown||0)+' crown points');if(game.mode==='inflation')bits.push(cashText(m.cash||0));if(m.caps)bits.push(plural(m.caps,game.mode==='ctf'?'flag capture':game.mode==='orbball'?'goal':'point capture'));if(game.mode==='orbball'){if(m.assists)bits.push(plural(m.assists,'assist'));if(m.saves)bits.push(plural(m.saves,'save'));}
+  if(game.mode==='crown')bits.push(Math.floor(m.crown||0)+' crown points');if(game.mode==='inflation')bits.push(cashText(m.cash||0));if(m.caps)bits.push(game.mode==='grind'?m.caps+' banked':plural(m.caps,game.mode==='ctf'?'flag capture':game.mode==='orbball'?'goal':'capture'));if(game.mode==='grind'&&m.denies)bits.push(m.denies+' denied');if(game.mode==='orbball'){if(m.assists)bits.push(plural(m.assists,'assist'));if(m.saves)bits.push(plural(m.saves,'save'));}
   if(game.mode==='ffa'||game.mode==='teams')bits.push(fmt(m.score)+' points');bits.push(plural(m.kills,'knockout'));if((m.best||0)>=2)bits.push(m.best+' in a row');$('hlMvpWhy').textContent=bits.slice(0,3).join(' · ');
   $('hlAwards').replaceChildren(...h.awards.map(w=>{const row=document.createElement('div'),label=document.createElement('span'),who=document.createElement('b'),mine=w.id===game.human.id;row.className='hl-award'+(mine?' you':'');
    label.textContent=awardLabel(w.key,game.mode);who.textContent=youName(w.name,mine)+' · '+(w.key==='best'?w.value+' in a row':fmt(w.value));row.append(label,who);return row;}));
@@ -2370,14 +2385,14 @@ function reconcileScrap(previous,next,now){
  function finish(){const rank=game.ranking().indexOf(game.human)+1;awardXp();best=Math.max(best,game.human.score);save();$('finishTitle').textContent=rank===1?'You ruled the orbit.':rank<=3?'So close.':'Not this time.';$('finishCopy').textContent=rank===1?'A full orbit, a steady aim, and a scrapyard full of spare parts.':`${game.ranking()[0].name} took the top spot. There is always another round.`;
   if(game.mode==='ctf'){const mine=game.human.team,won=game.winner===mine,score=`${CTF.names[0]} ${game.captures[0]} – ${game.captures[1]} ${CTF.names[1]}`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?'Your team wins!':`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team wins.`;$('finishCopy').textContent=score+(won?'. Flags home, orbits full.':game.winner===-1?'. Nobody gave an inch.':'. Get their flag next time.');}
   if(game.mode==='teams'){const mine=game.human.team,won=game.winner===mine,score=`${CTF.names[0]} ${game.teamScore[0]} – ${game.teamScore[1]} ${CTF.names[1]}`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?'Your team wins!':`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team wins.`;$('finishCopy').textContent=score+(won?' knockouts. Your squad held the orbit.':game.winner===-1?' knockouts. Dead even.':' knockouts. Regroup and run it back.');}
-  if(game.mode==='dom'){const mine=game.human.team,won=game.winner===mine,score=`${CTF.names[0]} ${game.teamScore[0]} – ${game.teamScore[1]} ${CTF.names[1]}`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?'Your team wins!':`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team wins.`;$('finishCopy').textContent=score+(won?' points. You owned the map.':game.winner===-1?' points. Dead even.':' points. Take their points next time.');}
+  if(game.mode==='grind'){const mine=game.human.team,won=game.winner===mine,score=`${CTF.names[0]} ${game.teamScore[0]} – ${game.teamScore[1]} ${CTF.names[1]}`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?'Your team wins!':`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team wins.`;$('finishCopy').textContent=score+(won?' tags banked. The grind paid off.':game.winner===-1?' tags banked. Dead even.':' tags banked. Bank them sooner next time.');}
   if(game.mode==='inflation'){const mine=game.human.team,won=game.winner===mine,sc=game.teamCash(),score=`${CTF.names[0]} ${cashText(sc[0])} – ${cashText(sc[1])} ${CTF.names[1]}`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?'Your team wins!':`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team wins.`;$('finishCopy').textContent=score+(won?'. Money talks.':game.winner===-1?'. Dead even.':'. Get it back next round.');}
   if(game.mode==='crown'){const mine=game.human.team,won=game.winner===mine,sc=game.teamScore.map(v=>Math.floor(v)),score=`${CTF.names[0]} ${sc[0]} – ${sc[1]} ${CTF.names[1]}`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?'The crown is yours!':`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team keeps the crown.`;$('finishCopy').textContent=score+(won?' crown points. Long live the kings.':game.winner===-1?' crown points. Dead even.':' crown points. Take it back next round.');}
   if(game.mode==='orbball'){const mine=game.human.team,won=game.winner===mine,sc=game.teamScore||[0,0],score=`${CTF.names[0]} ${sc[0]} – ${sc[1]} ${CTF.names[1]} goals.`;$('finishTitle').textContent=game.winner===-1?'A draw.':won?(game.overtime?'Golden goal! Your team wins.':'Your team wins Orbball!'):`${CTF.names[game.winner][0]+CTF.names[game.winner].slice(1).toLowerCase()} team wins.`;$('finishCopy').textContent=score+(won?' What a finish.':game.winner===-1?' Dead even after golden goal.':' Get them next round.');}
   finishBase=$('finishCopy').textContent;$('finishRank').textContent=`#${rank}`;$('finishRankText').textContent=`of ${game.actors.length} pilot${game.actors.length===1?'':'s'}`;{// The three result tiles: free-for-all shows salvage stats; other modes lead with what wins them (your team's side).
    const me=game.human,mine=me.team??0,score=fmt(me.score),kills=String(me.kills),tiles={ffa:[[score,'Final score'],[kills,'Rivals scrapped'],[String(me.steals),'Pieces stolen']],
     ctf:[[String(game.captures?.[mine]??0),'Team flags'],[kills,'Knockouts'],[score,'Your score']],teams:[[String(game.teamScore?.[mine]??0),'Team knockouts'],[kills,'Your knockouts'],[score,'Your score']],
-    dom:[[String(game.teamScore?.[mine]??0),'Team points'],[kills,'Knockouts'],[score,'Your score']],inflation:[[cashText(me.cash||0),'Your cash'],[kills,'Knockouts'],[score,'Your score']],
+    grind:[[String(game.teamScore?.[mine]??0),'Team tags banked'],[String(me.caps||0),'Your tags banked'],[kills,'Knockouts']],inflation:[[cashText(me.cash||0),'Your cash'],[kills,'Knockouts'],[score,'Your score']],
     crown:[[String(Math.floor(game.teamScore?.[mine]??0)),'Team crown points'],[String(Math.floor(me.crown||0)),'Your crown points'],[kills,'Knockouts']],
     orbball:[[String(game.teamScore?.[mine]??0),'Team goals'],[String(me.caps||0),'Your goals'],[`${me.assists||0} / ${me.saves||0}`,'Assists / saves']]}[game.mode]||[];
    [['resultScore','resultScoreLabel'],['resultKills','resultKillsLabel'],['resultSteals','resultStealsLabel']].forEach(([v,l],i)=>{if(!tiles[i])return;$(v).textContent=tiles[i][0];$(l).textContent=tiles[i][1];});}renderHighlights();show('finished');updateHUD();play('finish');}
@@ -2599,15 +2614,20 @@ function reconcileScrap(previous,next,now){
    const fs=now.s,fw=was.s;if(fw[team]!==1&&fs[team]===1){const c=game.actors.find(a=>a.id===now.c[team]);if(!mine&&c===me)toast('You have their flag! Bring it to your base.');else if(!mine)toast(`${c?.name||'A teammate'} has their flag. Cover them!`);else toast('Your flag was taken! Stop the carrier.');play('power');}
    else if(fw[team]===1&&fs[team]===2&&mine)toast('Your flag is down. Touch it to send it home.');
    else if(fw[team]===2&&fs[team]===0&&now.cap[1-team]===was.cap[1-team])toast(mine?'Your flag is back home.':'Their flag went back home.');}}
- // Domination: each point a ring in its owner's color (grey while nobody owns it) with its letter in the middle; a
- // capture fills an arc in the capturing team's color; a contested point flashes red and white.
- function drawDom(){if(game.mode!=='dom'||!game.zones)return;const t=performance.now()/1000,R=DOM.r;
-  game.zones.forEach((z,i)=>{if(!visible(z.x,z.y,R+60))return;const own=z.owner>=0?CTF.colors[z.owner]:'#c9d6e2',flash=z.contested&&Math.sin(t*14)>0,ring=z.contested?(flash?'#ff6b6b':'#ffffff'):own;
-   ctx.save();ctx.globalAlpha=z.owner>=0?.12:.05;ctx.fillStyle=own;ctx.beginPath();ctx.arc(z.x,z.y,R,0,Math.PI*2);ctx.fill();
-   ctx.globalAlpha=.6;ctx.strokeStyle=ring;ctx.lineWidth=z.owner>=0?3:2;ctx.setLineDash([16,10]);ctx.lineDashOffset=-t*(z.owner>=0?20:10)*(i%2?1:-1);ctx.beginPath();ctx.arc(z.x,z.y,R,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-   if(z.progress>0&&z.cap>=0){ctx.globalAlpha=.95;ctx.strokeStyle=CTF.colors[z.cap];ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(z.x,z.y,R,-Math.PI/2,-Math.PI/2+z.progress*Math.PI*2);ctx.stroke();}
-   ctx.globalAlpha=z.owner>=0?.8:.45;ctx.fillStyle=own;ctx.font='700 46px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(DOM.names[i],z.x,z.y+2);ctx.textBaseline='alphabetic';
-   const label=z.contested?'CONTESTED':z.progress>0&&z.cap>=0?Math.floor(z.progress*100)+'%':'';if(label){ctx.globalAlpha=.95;ctx.fillStyle=z.contested?'#ff8d8d':CTF.colors[z.cap];ctx.font='700 14px '+HUD_FONT;ctx.fillText(label,z.x,z.y-R-16);}ctx.restore();});}
+ // Grind: each team's bank (a dashed ring on its side with a big tag in the middle and its name under it) and the loose
+ // tags, each a small tag in its team's color that pops in where it lands, bobs, and blinks for its last 5 s (faint until
+ // it can be taken). A carrier shows how many tags it holds over its name, in the color of the team they belong to.
+ function tagShape(c,x,y,s,col,alpha=1){c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha=alpha;c.lineJoin='round';c.fillStyle='#0b1a28';c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.roundRect(-7.5,-10,15,20,4.5);c.fill();c.stroke();
+  c.fillStyle=col;c.beginPath();c.arc(0,-5.5,1.8,0,TAU);c.fill();c.fillRect(-4,-.5,8,1.6);c.fillRect(-4,3.2,8,1.6);c.restore();}
+ function drawGrindBanks(){if(game.mode!=='grind')return;const t=performance.now()/1000,R=GRIND.bankR;
+  GRIND.banks.forEach((b,team)=>{if(!visible(b.x,b.y,R+40))return;const col=CTF.colors[team];ctx.save();ctx.globalAlpha=.08;ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y,R,0,TAU);ctx.fill();
+   ctx.globalAlpha=.55;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([12,9]);ctx.lineDashOffset=-t*14*(team?-1:1);ctx.beginPath();ctx.arc(b.x,b.y,R,0,TAU);ctx.stroke();ctx.setLineDash([]);
+   ctx.globalAlpha=.75;ctx.fillStyle=col;ctx.font='700 13px '+HUD_FONT;ctx.textAlign='center';ctx.fillText(CTF.names[team]+' BANK',b.x,b.y+R+20);ctx.restore();tagShape(ctx,b.x,b.y,1.7,col,.55);});}
+ function drawTags(){if(game.mode!=='grind'||!game.tags)return;const t=performance.now()/1000;
+  for(const g of game.tags){if(!visible(g.x,g.y,30)||g.until-game.time<5&&Math.sin(t*16)<0)continue;const col=CTF.colors[g.team],age=game.time-g.at,pop=age<.25?.5+2*Math.max(0,age):1,y=g.y+Math.sin(t*3+g.id)*2;
+   ctx.save();ctx.globalAlpha=.3;ctx.drawImage(softSprite(col),g.x-24,y-24,48,48);ctx.restore();ctx.save();ctx.translate(g.x,y);ctx.rotate(Math.sin(g.id*1.7)*.35);tagShape(ctx,0,0,pop,col,game.time<g.at+GRIND.settle?.6:1);ctx.restore();}}
+ function tagBadge(c,x,y,n,team){const col=CTF.colors[team],text='×'+n;c.save();c.font='700 12px '+HUD_FONT;const w=c.measureText(text).width,x0=x-(w+14)/2;c.restore();tagShape(c,x0+5,y,.62,col);
+  c.save();c.fillStyle=col;c.font='700 12px '+HUD_FONT;c.textAlign='left';c.textBaseline='middle';c.fillText(text,x0+13,y+.5);c.restore();}
  // Hold the crown: the crown bobbing where it lies (a ring counts down a dropped crown's return), or above its holder
  // with a gold ring and the current points rate; a gold arrow from your ship points to it.
  function crownShape(x,y,k,col,alpha){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(-22,8);ctx.lineTo(-25,-14);ctx.lineTo(-11,-3);ctx.lineTo(0,-20);ctx.lineTo(11,-3);ctx.lineTo(25,-14);ctx.lineTo(22,8);ctx.closePath();ctx.fill();ctx.fillRect(-22,11,44,5);
@@ -2738,13 +2758,10 @@ function reconcileScrap(previous,next,now){
   ctx.save();ctx.strokeStyle=col;ctx.globalAlpha=.55+.25*Math.sin(t*6);ctx.lineWidth=2.5;ctx.setLineDash([6,6]);ctx.lineDashOffset=-t*20;ctx.beginPath();ctx.arc(a.x,a.y,40,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.restore();
   if(a===me)continue;const text=(ally?'PROTECT · ':'HVT · ')+cashText(a.cash);ctx.save();ctx.font='700 13px '+HUD_FONT;const w=ctx.measureText(text).width,x0=a.x-(w+22)/2;ctx.restore();hvtBadge(ctx,x0+8,a.y+60,8,ally);
   ctx.save();ctx.globalAlpha=.95;ctx.fillStyle=col;ctx.font='700 13px '+HUD_FONT;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,x0+22,a.y+61);ctx.restore();}}
- // Domination: arrows to the points your team does not own (and, pulsing, to your points the enemy is taking), each with
- // its letter in the owner's color, when they are not close.
- function drawDomPointers(){if(game.mode!=='dom'||!game.zones)return;const me=game.human;if(!me.alive)return;const t=performance.now()/1000;
-  game.zones.forEach((z,i)=>{const threatened=z.owner===me.team&&z.progress>0&&z.cap>=0&&z.cap!==me.team;if(z.owner===me.team&&!threatened)return;const dx=z.x-me.x,dy=z.y-me.y;if(hyp(dx,dy)<DOM.r+120)return;
-   const col=z.owner>=0?CTF.colors[z.owner]:'#c9d6e2',ang=Math.atan2(dy,dx),r=96+i*14,alpha=threatened?.55+.4*Math.sin(t*8):.9;
-   ctx.save();ctx.translate(me.x,me.y);ctx.rotate(ang);ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(r+14,0);ctx.lineTo(r,-7);ctx.lineTo(r,7);ctx.closePath();ctx.fill();ctx.restore();
-   const bx=me.x+Math.cos(ang)*(r+30),by=me.y+Math.sin(ang)*(r+30);ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#0b1a28';ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,11,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=col;ctx.font='700 13px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(DOM.names[i],bx,by+1);ctx.restore();});}
+ // Grind: while you carry tags, an arrow home to your bank (with how many you carry) when the bank is not close.
+ function drawGrindPointers(){if(game.mode!=='grind')return;const me=game.human;if(!me.alive||!(me.tags>0))return;const b=GRIND.banks[me.team],dx=b.x-me.x,dy=b.y-me.y;if(hyp(dx,dy)<GRIND.bankR+160)return;
+  const col=CTF.colors[me.team],ang=Math.atan2(dy,dx),r=100,t=performance.now()/1000;ctx.save();ctx.translate(me.x,me.y);ctx.rotate(ang);ctx.fillStyle=col;ctx.globalAlpha=.75+.2*Math.sin(t*6);ctx.beginPath();ctx.moveTo(r+16,0);ctx.lineTo(r,-8);ctx.lineTo(r,8);ctx.closePath();ctx.fill();ctx.restore();
+  tagBadge(ctx,me.x+Math.cos(ang)*(r+40),me.y+Math.sin(ang)*(r+40),me.tags,1-me.team);}
  // Free-for-all bounty: a red crosshair badge and the payout under the bounty pilot, an arrow to them when far, and the
  // badge on the minimap.
  const BOUNTY_COLOR='#ff8a4c';
@@ -2766,9 +2783,8 @@ function reconcileScrap(previous,next,now){
  function modeNotice(a){
   if(game.mode==='ffa'&&game.bountyTarget?.()===a)return `YOU ARE THE BOUNTY · +${game.bountyValue(a)} to whoever knocks you out`;
   if(game.mode==='inflation'){const ot=game.time>=game.duration-INFLATION.overtime;if(game.isHvt(a))return `HIGH VALUE TARGET · ${cashText(a.cash)} · Everyone can see you`;if(ot)return `OVERTIME · Every pickup pays double`;return '';}
-  if(game.mode==='dom'&&game.zones){for(let i=0;i<game.zones.length;i++){const z=game.zones[i],n=DOM.names[i];if(hyp(a.x-z.x,a.y-z.y)>=DOM.r)continue;
-    if(a.shieldUntil>game.time)return 'SPAWN SHIELD · No capturing until it ends';if(z.contested)return `${n} CONTESTED · Clear them out`;if(z.cap===a.team&&z.progress>0)return `CAPTURING ${n} · ${Math.floor(z.progress*100)}%`;
-    if(z.cap>=0&&z.progress>0)return `DEFENDING ${n}`;if(z.owner===a.team)return `HOLDING ${n}`;return '';}return '';}
+  if(game.mode==='grind'){const n=a.tags||0;if(n>0)return `CARRYING ${n} TAG${n===1?'':'S'} · Bring ${n===1?'it':'them'} to the ${CTF.names[a.team]} BANK`;
+   if(hasPower(a,'phase',game.time)&&(game.tags||[]).some(g=>hyp(g.x-a.x,g.y-a.y)<250))return 'PHASED · You can\'t pick up tags';return '';}
   if(game.mode==='crown'&&game.crown){const c=game.crown;if(c.state===1&&c.holder===a.id){const r=crownRate(c,game.time),next=r<CROWN.maxRate?` · ${r+1}× in ${Math.max(1,Math.ceil(r*CROWN.step-(game.time-c.since)))}s`:'';return `YOU HAVE THE CROWN · ${r}× points${next}`;}if(c.state===2)return 'THE CROWN IS DOWN · Grab it';}
   if(game.mode==='orbball'&&game.ball){const b=game.ball,O=ORBBALL,now=game.time;
    if(b.state===1&&b.holder===a.id){const g=O.goals[1-a.team],held=now-b.since;if(!b.armed)return 'YOU HAVE THE BALL · Let go of fire, then fire to kick';if(b.rip>0)return 'MAGNET RIP · Kick it, pass it or pull away';
@@ -2780,7 +2796,7 @@ function reconcileScrap(previous,next,now){
    if(h&&h.team!==a.team&&distance(h,O.goals[a.team])<900)return `${h.name.toUpperCase()} IS ATTACKING · Hit their core to knock the ball loose`;
    if(game.overtime)return 'GOLDEN GOAL · Next goal wins';}
   return '';}
- // Domination and crown messages, worked out from state changes (the same offline and online).
+ // Grind and crown messages, worked out from state changes (the same offline and online).
  // The round these messages belong to. Online the world object is rebuilt from every server update, so the room code
  // and round number identify it there; offline it is the world itself.
  const modeRound=()=>online?online.code+":"+online.round:game;
@@ -2795,9 +2811,15 @@ function reconcileScrap(previous,next,now){
    for(const id of [...now.announced])if(!hvts.has(id))now.announced.delete(id);
    for(const id of hvts)if(id!==me.id&&!now.announced.has(id)&&game.time-now.hvtToastAt>4){const a=game.actors.find(b=>b.id===id);if(a){now.announced.add(id);now.hvtToastAt=game.time;toast(a.team===me.team?`${a.name} is your team's High Value Target. Protect them!`:`${a.name} is the enemy High Value Target (${cashText(a.cash)}). Hunt them down!`);break;}}
    for(const id of was.hvts)if(id!==me.id&&!hvts.has(id)){const a=game.actors.find(b=>b.id===id);if(a&&!a.alive)toast(`${a.name}, a High Value Target, was knocked out. Grab the bounty!`);}return;}
-  if(game.mode==='dom'&&game.zones){const now={world:round,owners:game.zones.map(z=>z.owner),warned:was?.warned||false};modeSeen=now;if(!was)return;const side=t=>CTF.names[t][0]+CTF.names[t].slice(1).toLowerCase();
-   game.zones.forEach((z,i)=>{if(z.owner===was.owners[i]||z.owner<0)return;const ours=z.owner===me.team;toast(ours?`Your team captured ${DOM.names[i]}!`:`${side(z.owner)} took ${DOM.names[i]}${was.owners[i]===me.team?' from you':''}!`);play(ours?'power':'strip');});
-   const sc=game.teamScore,they=1-me.team;if(!now.warned&&sc[they]>=DOM.toWin-50&&sc[they]>sc[me.team]){now.warned=true;toast(`${side(they)} is ${DOM.toWin-sc[they]} points from winning. Take their points!`);}return;}
+  // Grind: your pickups, denies and banks as labels over your ship, a toast when you bank or drop tags, and a warning when
+  // the other team is close to winning.
+  if(game.mode==='grind'){const sc=game.teamScore||[0,0],now={world:round,tags:me.tags||0,caps:me.caps||0,denies:me.denies||0,warned:was?.warned||false};modeSeen=now;if(!was)return;
+   const side=t=>CTF.names[t][0]+CTF.names[t].slice(1).toLowerCase(),they=1-me.team;
+   if(now.caps>was.caps){const n=now.caps-was.caps;game.label(me.x,me.y-46,'BANKED +'+n,CTF.colors[me.team]);toast(n===1?'Tag banked!':`${n} tags banked!`);play('power');}
+   else if(now.tags>was.tags)game.label(me.x,me.y-46,'TAG +'+(now.tags-was.tags),CTF.colors[they]);
+   else if(now.tags<was.tags&&!me.alive)toast(was.tags===1?'You dropped the tag you carried. Get it back!':`You dropped ${was.tags} tags. Get them back!`);
+   if(now.denies>was.denies)game.label(me.x,me.y-30,'DENIED',CTF.colors[me.team]);
+   const left=GRIND.toWin-sc[they];if(!now.warned&&left<=3&&sc[they]>sc[me.team]){now.warned=true;toast(`${side(they)} is ${left} tag${left===1?'':'s'} from winning. Stop their carriers!`);}return;}
   // Hold the crown: who has it, said once per change of hands (a change between teams always; within a team at most
   // every 4 s), and a warning when the other team is close to winning.
   if(game.mode==='crown'&&game.crown){const c=game.crown,holder=c.state===1?c.holder:0,h=holder?game.actors.find(a=>a.id===holder):null,now={world:round,holder,team:h?.team??-1,state:c.state,warned:was?.warned||false,lastToast:was?.lastToast??-99};modeSeen=now;if(!was)return;
@@ -2842,7 +2864,7 @@ function reconcileScrap(previous,next,now){
    else if(now.bounty&&now.bounty!==was.bounty&&game.time-now.toastAt>6){now.toastAt=game.time;toast(now.bounty===me.id?`You're the bounty! Rivals get +${game.bountyValue(b)} for knocking you out.`:`${b.name} is the bounty: +${game.bountyValue(b)} for knocking them out.`);}return;}
   modeSeen=null;}
  function wellsAndCover(){
-  drawCtfBases();drawDom();drawGoals();
+  drawCtfBases();drawGrindBanks();drawGoals();
   const now=performance.now();
   for(const w of game.wells){if(!visible(w.x,w.y,100))continue;const pulse=.5+Math.sin(game.time*2)*.15;ctx.save();
    // Breathing glow (brighter while someone repairs) and arcs turning slowly around the ring.
@@ -3577,7 +3599,7 @@ function reconcileScrap(previous,next,now){
     ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.aim);ctx.fillStyle='#ffdf95';
     ctx.beginPath();ctx.moveTo(23,-4);ctx.lineTo(44,0);ctx.lineTo(23,4);ctx.fill();ctx.restore();
    }
-   ctx.textAlign='center';ctx.font='650 11px '+HUD_FONT;ctx.fillStyle=isYou?'#b8fff4':'#b4c9da';ctx.fillText(a.name.length>13?a.name.slice(0,12)+'…':a.name,a.x,a.y-outer-25);
+   ctx.textAlign='center';ctx.font='650 11px '+HUD_FONT;ctx.fillStyle=isYou?'#b8fff4':'#b4c9da';ctx.fillText(a.name.length>13?a.name.slice(0,12)+'…':a.name,a.x,a.y-outer-25);if(game.mode==='grind'&&a.tags>0)tagBadge(ctx,a.x,a.y-outer-46,a.tags,1-a.team);
    for(let i=0;i<3;i++){ctx.fillStyle=i<a.hp?(a.hp===1?'#ff9d89':a.color):'#233d4e';ctx.fillRect(a.x-15+i*11,a.y-outer-17,8,3);}
    if(isYou){ctx.font='600 9px '+HUD_FONT;ctx.fillStyle='#b1c8d6';ctx.fillText(`${a.pieces.length} SCRAP`,a.x,a.y+outer+23);}
    if(a.repair>0){ctx.strokeStyle='#9bffdf';ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y,25,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,a.repair/REPAIR.time));ctx.stroke();}
@@ -3607,8 +3629,8 @@ function reconcileScrap(previous,next,now){
   {const now=performance.now();for(const [id,p] of mapPings){const age=(now-p.at)/PING_LIFE;if(age>=1){mapPings.delete(id);continue;}if(dark)continue;const x=p.x*sx,y=p.y*sy;
    const rk=(now-p.ring)/PING_RING;if(rk<1){mc.strokeStyle='#ff4d4d';mc.globalAlpha=(1-rk)*.9;mc.lineWidth=1.5;mc.beginPath();mc.arc(x,y,3+rk*10,0,Math.PI*2);mc.stroke();}
    mc.globalAlpha=Math.min(1,(1-age)*1.6);mc.fillStyle='#ff4d4d';mc.beginPath();mc.arc(x,y,3.2,0,Math.PI*2);mc.fill();}mc.globalAlpha=1;}
-  if(game.mode==='dom'&&game.zones){const R=DOM.r*sx;game.zones.forEach((z,i)=>{const own=z.owner>=0?CTF.colors[z.owner]:'#8aa0b4';mc.globalAlpha=.3;mc.fillStyle=own;mc.beginPath();mc.arc(z.x*sx,z.y*sy,R,0,Math.PI*2);mc.fill();mc.globalAlpha=1;mc.strokeStyle=z.contested&&Math.sin(performance.now()/90)>0?'#ff6b6b':own;mc.lineWidth=1.5;mc.stroke();
-   if(z.progress>0&&z.cap>=0){mc.strokeStyle=CTF.colors[z.cap];mc.lineWidth=2.5;mc.beginPath();mc.arc(z.x*sx,z.y*sy,R+1.5,-Math.PI/2,-Math.PI/2+z.progress*Math.PI*2);mc.stroke();}mc.fillStyle='#e8f4ff';mc.font='700 10px '+HUD_FONT;mc.textAlign='center';mc.textBaseline='middle';mc.fillText(DOM.names[i],z.x*sx,z.y*sy+.5);mc.textBaseline='alphabetic';});}
+  if(game.mode==='grind'){GRIND.banks.forEach((b,team)=>{mc.strokeStyle=CTF.colors[team];mc.globalAlpha=.75;mc.lineWidth=1.5;mc.beginPath();mc.arc(b.x*sx,b.y*sy,GRIND.bankR*sx,0,TAU);mc.stroke();});
+   for(const g of game.tags||[]){mc.globalAlpha=g.until-game.time<5?.5:.95;mc.fillStyle=CTF.colors[g.team];mc.fillRect(g.x*sx-1.6,g.y*sy-2,3.2,4);}mc.globalAlpha=1;}
   if(game.mode==='crown'&&game.crown&&game.crown.state>=0){const c=game.crown;mc.fillStyle=CROWN.color;mc.globalAlpha=c.state===1?.6+.4*Math.sin(performance.now()/110):1;mc.beginPath();mc.arc(c.x*sx,c.y*sy,c.state===1?4.2:3.6,0,Math.PI*2);mc.fill();mc.globalAlpha=1;}
   {const b=game.bountyTarget?.();if(b){mc.globalAlpha=.75+.25*Math.sin(performance.now()/110);bountyBadge(mc,b.x*sx,b.y*sy,5);mc.globalAlpha=1;}}
   if(game.mode==='inflation'){for(const d of game.ground)if(d.cash>0){mc.globalAlpha=.85;mc.fillStyle=CASH_COLOR;mc.fillRect(d.x*sx-1.5,d.y*sy-1.5,3,3);}for(const a of game.hvts()){mc.globalAlpha=.75+.25*Math.sin(performance.now()/110);hvtBadge(mc,a.x*sx,a.y*sy,5.5,a.team===game.human.team);}mc.globalAlpha=1;}
@@ -3786,7 +3808,7 @@ function reconcileScrap(previous,next,now){
   if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'start':'power');}
  // The mode's name and goal for the first seconds of a round (not during the guided first run).
  const MODE_GOALS={ffa:()=>'Top score when time runs out',ctf:()=>`Bring their flag home · first to ${CTF.toWin}`,teams:()=>`Every knockout scores · first to ${TEAMS.toWin}`,
-  dom:()=>`Own A, B and C to score · first to ${DOM.toWin}`,crown:()=>`Hold the crown to score · first to ${CROWN.toWin}`,inflation:()=>'Most team cash wins',orbball:()=>`Kick the ball into their goal · first to ${ORBBALL.toWin}`};
+  grind:()=>`Bank enemy tags on your side · first to ${GRIND.toWin}`,crown:()=>`Hold the crown to score · first to ${CROWN.toWin}`,inflation:()=>'Most team cash wins',orbball:()=>`Kick the ball into their goal · first to ${ORBBALL.toWin}`};
  function mapTitle(){if(state!=='playing'||tutorial||!(game.time<4.2))return;const mode=MODE_NAMES[game.mode]?game.mode:'ffa',t=game.time,a=Math.min(1,t/.35,(4.2-t)/.9);if(!(a>0))return;
   const small=width<720,y=height*(small?.3:.26);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#000c';ctx.shadowBlur=14;
   ctx.fillStyle='#e8f6ff';ctx.font='700 '+(small?28:38)+'px Fredoka,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.fillText(MODE_NAMES[mode].toUpperCase(),width/2,y);
@@ -3831,7 +3853,7 @@ function reconcileScrap(previous,next,now){
    if(ballSpot(performance.now())&&visible(BALL_AT.x,BALL_AT.y,60)){ctx.globalAlpha=.7*fade;ctx.drawImage(softSprite(O.color),BALL_AT.x-46,BALL_AT.y-46,92,92);if(game.ball.state!==1){ctx.globalAlpha=fade;ctx.drawImage(pearl(),BALL_AT.x-O.r-3,BALL_AT.y-O.r-3);}}}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawDomPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
