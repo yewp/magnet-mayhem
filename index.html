@@ -1082,7 +1082,8 @@ class MagnetWorld{
   if(bp)this.applyBallPlan(a,bp);
  }
  move(a,dt){const speed=245/(1+a.pieces.length*.012)*(a.magnet?.56:1)*rushFactor(a,this.time)*(a.human?1:this.difficulty==='easy'?.88:1)*(this.crown?.state===1&&this.crown.holder===a.id?CROWN.carry:1)*(this.ball?.state===1&&this.ball.holder===a.id?ORBBALL.carry:1),len=hyp(a.moveX,a.moveY),scale=len>1?1/len:1,f=1-Math.exp(-dt*11);a.vx+=(a.moveX*scale*speed-a.vx)*f;a.vy+=(a.moveY*scale*speed-a.vy)*f;a.x+=a.vx*dt;a.y+=a.vy*dt;const hole=this.arenaEvent;if(hole&&hole.kind==='hole'&&this.time>=hole.start&&this.time<hole.end)this.holeDrift(a,hole,dt);this.bound(a);}
- tradeOrbit(a){const spent=a.pieces.length;a.pieces=[];a.hp=3;a.repair=0;this.burst(a.x,a.y,'#7af2d0',34,240);this.label(a.x,a.y-34,'CORE REPAIRED','#7af2d0');if(a.human)this.event('repair',{spent});}
+ // The well takes the whole orbit for a full core. The page draws the trade itself (the same online and offline).
+ tradeOrbit(a){const spent=a.pieces.length;a.pieces=[];a.hp=3;a.repair=0;if(a.human)this.event('repair',{spent});}
  hitCore(a,owner,cause){
   if(!a.alive||a.shieldUntil>this.time||a.hurtUntil>this.time)return false;if(owner){a.lastAttacker=owner;a.lastAttackedAt=this.time;}a.hp--;a.hitBy=owner||0;a.hurtUntil=this.time+.6;a.lastHurt=this.time;a.flashUntil=this.time+.25;a.repair=0;
   this.burst(a.x,a.y,a.color,20,180);this.label(a.x,a.y-25,'CORE HIT','#ff9e8d');
@@ -2353,7 +2354,7 @@ function reconcileMines(previous,next,now){
  function getAudio(){if(!audio&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return null;if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{audio=new AC();}catch{}}if(audio?.state==='suspended')audio.resume().catch(()=>{});return audio;}
  // Orbball adds kick (a thump that drops like a shot), catch, goal (played twice, the second 0.12 s later), concede and
  // a high post clink; `delay` starts a sound that many seconds later.
- function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death','boom'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,boom:90,kill:490,repair:620,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='boom'?22:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:type==='boom'?.08:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
+ function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death','boom'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,boom:90,kill:490,repair:620,repair2:830,repair3:1040,repairTick:520,repairTick2:690,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='boom'?22:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:type==='boom'?.08:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
  // Sound starts on (browsers only play it after the first tap or click); turning it off is remembered.
  function applySound(){$('soundBtn').classList.toggle('active',sound);$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');$('soundBtn').title=sound?'Turn sound off':'Turn sound on';$('soundWaves').setAttribute('d',sound?'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'m16 9 6 6m0-6-6 6');}
  $('soundBtn').onclick=()=>{sound=!sound;try{localStorage.setItem('orbbitz-sound',sound?'on':'off');}catch{}applySound();if(sound){getAudio();play('start');}};
@@ -2533,7 +2534,7 @@ function reconcileMines(previous,next,now){
     orbball:[[String(game.teamScore?.[mine]??0),'Team goals'],[String(me.caps||0),'Your goals'],[`${me.assists||0} / ${me.saves||0}`,'Assists / saves']]}[game.mode]||[];
    [['resultScore','resultScoreLabel'],['resultKills','resultKillsLabel'],['resultSteals','resultStealsLabel']].forEach(([v,l],i)=>{if(!tiles[i])return;$(v).textContent=tiles[i][0];$(l).textContent=tiles[i][1];});}renderHighlights();show('finished');updateHUD();play('finish');}
  let ringToastFor=-1,holeToastFor=-1;
- function events(){for(const e of game.events){if(e.type==='jackpot'){toast('You cracked the jackpot! +'+e.bonus+' points.');play('kill');}if(e.type==='holeEat'){play('strip');const at=game.arenaEvent?.start??0;if(holeToastFor!==at){holeToastFor=at;toast('The black hole is eating your armor. Pull away before it swallows you!');}}if(e.type==='holeBurst'){play('strip');addShake(6,.3);}if(e.type==='shot')play('shot');if(e.type==='ring'){play('strip');const at=game.arenaEvent?.start??0;if(ringToastFor!==at){ringToastFor=at;toast('Outside the ring! You can\'t collect scrap and your armor is breaking off. Get inside.');}}if(e.type==='collect')play(e.stolen?'steal':'collect');if(e.type==='strip')play('strip');if(e.type==='hit'){play('hurt');buzz('hit');}if(e.type==='hurt'){addShake(7,.22);toast('Core hit! Your orbit blocks shots, and a full orbit can be traded at a repair well for a full core.');play('hurt');buzz('hurt');}if(e.type==='kill'){addShake(4,.16);toast(`You scrapped ${e.name}. +${KNOCKOUT_REWARD} points!`);play('kill');buzz('kill');}if(e.type==='death'){addShake(12,.35);toast(`${e.name} scrapped your core. Rebuilding…`);play('death');buzz('death');}if(e.type==='respawn'){cam.x=game.human.x;cam.y=game.human.y;clearInput();toast('Fresh core. Six armor pieces. Get back in there.');play('start');}if(e.type==='repair'){toast(e.spent?`Orbit traded: ${e.spent} pieces for a full core.`:'Core repaired.');play('repair');buzz('kill');}if(e.type==='power'){toast(POWER_TOASTS[e.kind]||'Power-up!');play('power');}if(e.type==='leech')play('collect');if(e.type==='leeched'){toast('A rival is leeching your armor. Get out of range!');play('strip');}if(e.type==='deflect')play('strip');if(e.type==='cometHit'){toast('A comet knocked your armor loose. Grab it back!');play('strip');}if(e.type==='cometShot')toast('Comet shattered! Grab the stardust for a speed rush.');if(e.type==='kick'){play('kick');buzz('kick');}if(e.type==='ballPost'&&visible(e.x,e.y,240))play('post');}game.events.length=0;}
+ function events(){for(const e of game.events){if(e.type==='jackpot'){toast('You cracked the jackpot! +'+e.bonus+' points.');play('kill');}if(e.type==='holeEat'){play('strip');const at=game.arenaEvent?.start??0;if(holeToastFor!==at){holeToastFor=at;toast('The black hole is eating your armor. Pull away before it swallows you!');}}if(e.type==='holeBurst'){play('strip');addShake(6,.3);}if(e.type==='shot')play('shot');if(e.type==='ring'){play('strip');const at=game.arenaEvent?.start??0;if(ringToastFor!==at){ringToastFor=at;toast('Outside the ring! You can\'t collect scrap and your armor is breaking off. Get inside.');}}if(e.type==='collect')play(e.stolen?'steal':'collect');if(e.type==='strip')play('strip');if(e.type==='hit'){play('hurt');buzz('hit');}if(e.type==='hurt'){addShake(7,.22);toast('Core hit! Your orbit blocks shots, and a full orbit can be traded at a repair well for a full core.');play('hurt');buzz('hurt');}if(e.type==='kill'){addShake(4,.16);toast(`You scrapped ${e.name}. +${KNOCKOUT_REWARD} points!`);play('kill');buzz('kill');}if(e.type==='death'){addShake(12,.35);toast(`${e.name} scrapped your core. Rebuilding…`);play('death');buzz('death');}if(e.type==='respawn'){cam.x=game.human.x;cam.y=game.human.y;clearInput();toast('Fresh core. Six armor pieces. Get back in there.');play('start');}if(e.type==='repair'){toast(e.spent?`Orbit traded: ${e.spent} pieces for a full core.`:'Core repaired.');play('strip');play('repair',.3);play('repair2',.38);play('repair3',.46);buzz('kill');}if(e.type==='power'){toast(POWER_TOASTS[e.kind]||'Power-up!');play('power');}if(e.type==='leech')play('collect');if(e.type==='leeched'){toast('A rival is leeching your armor. Get out of range!');play('strip');}if(e.type==='deflect')play('strip');if(e.type==='cometHit'){toast('A comet knocked your armor loose. Grab it back!');play('strip');}if(e.type==='cometShot')toast('Comet shattered! Grab the stardust for a speed rush.');if(e.type==='kick'){play('kick');buzz('kick');}if(e.type==='ballPost'&&visible(e.x,e.y,240))play('post');}game.events.length=0;}
  // Screen shake on big moments (your core hit, your knockout of a rival, being knocked out, a black hole bursting);
  // none when the device asks for reduced motion.
  const calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;let shake={until:0,amp:0,dur:1};
@@ -3723,7 +3724,10 @@ function reconcileMines(previous,next,now){
   watchShotPings(now);
   for(const a of game.actors){const seen=lastHurtSeen.get(a.id);lastHurtSeen.set(a.id,a.lastHurt);
    if(seen!=null&&a.lastHurt>seen&&game.time-a.lastHurt<.5)glitchAt.set(a.id,now);
-   const was=hpSeen.get(a.id);hpSeen.set(a.id,{hp:a.hp,alive:a.alive});if(was&&was.alive&&a.alive&&a.hp>was.hp)healAt.set(a.id,now);if(was?.alive&&!a.alive)knockoutOnce(a,now);}
+   const was=hpSeen.get(a.id);hpSeen.set(a.id,{hp:a.hp,alive:a.alive,n:a.pieces.length});
+   // A heal that took most of the orbit at once, right after charging at a well, is the trade (drawn big); others show +N.
+   if(was&&was.alive&&a.alive&&a.hp>was.hp){const s=repairOrbit.get(a.id);if(s&&now-s.at<600&&was.n-a.pieces.length>=8)startRepairFx(a,s,now);else healAt.set(a.id,{at:now,gain:a.hp-was.hp});}
+   if(was?.alive&&!a.alive)knockoutOnce(a,now);}
   for(const e of game.feed||[]){const key=e.time.toFixed(2)+'|'+e.killer+'|'+e.victim;if(popsSeen.has(key))continue;popsSeen.add(key);
    if(game.time-e.time>1.5)continue;
    const victim=game.actors.find(a=>a.name===e.victim&&!a.alive)||game.actors.find(a=>a.name===e.victim);if(!victim)continue;
@@ -3753,8 +3757,66 @@ function reconcileMines(previous,next,now){
    if(Math.random()<.5){ctx.fillStyle=Math.random()<.5?'#ff2d6f':'#2df2ff';ctx.globalAlpha=.35*k;ctx.fillRect(x0+shift,by,w,Math.max(1,bh/3));ctx.globalAlpha=1;}}
   ctx.restore();
  }
+ // Repair well (REPAIR in the engine), drawn for every pilot in view, online too (it reads each ship's repair timer, and
+ // sees the trade as its orbit vanishing as its core heals). While a pilot charges (2 s): three beams run from the well's
+ // rim into their core with light flowing along them, motes rise off the well's floor, the orbit takes on the well's glow,
+ // and a ring fills around the core, lighting a mark for each core segment (a rising tick for you at the first two).
+ // When the well takes the orbit: every orbital spirals into the core, which ignites (a flash, turning rays, two
+ // shockwaves and a hex shell), the well flares, the three core segments light one after another and CORE RESTORED pops
+ // up (with a chime and a small shake for you). Only cached sprites and plain strokes: nothing is blurred.
+ const REPAIR_FX_MS=1400,REPAIR_IN_MS=380,REPAIR_IGNITE_MS=330,repairOrbit=new Map(),repairFx=new Map();let repairTicks=0;
+ function nearestWell(a){let best=null,bd=Infinity;for(const w of game.wells){const d=hyp(a.x-w.x,a.y-w.y);if(d<bd){bd=d;best=w;}}return best;}
+ // Each frame a ship charges, drawPilots notes where its orbitals are (relative to the ship) for the trade to start from.
+ function noteRepairOrbit(a,spots,now,isYou){let s=repairOrbit.get(a.id);if(!s){s={pts:new Float32Array(128),kinds:new Uint8Array(64),n:0,at:0};repairOrbit.set(a.id,s);}
+  const n=Math.min(64,a.pieces.length);s.n=n;s.at=now;s.color=a.color;s.skin=a.skin||0;s.you=isYou;for(let k=0;k<n;k++){s.pts[2*k]=spots[2*k]-a.x;s.pts[2*k+1]=spots[2*k+1]-a.y;s.kinds[k]=a.pieces[k].item.kind;}}
+ function startRepairFx(a,s,now){const w=nearestWell(a);repairFx.set(a.id,{at:now,wx:w?w.x:a.x,wy:w?w.y:a.y,wr:w?w.r:65,n:s.n,pts:s.pts.slice(0,2*s.n),kinds:s.kinds.slice(0,s.n),color:s.color,skin:s.skin,you:s.you,popped:false});}
+ // Under the ships: the well flaring, the beams and the motes.
+ function drawRepairUnder(now){const t=now/1000;
+  for(const a of game.actors){if(!a.alive||!(a.repair>0)||!visible(a.x,a.y,220))continue;const w=nearestWell(a);if(!w)continue;
+   const k=Math.min(1,a.repair/REPAIR.time),e=k*k;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+   ctx.globalAlpha=.2+.45*e;ctx.drawImage(softSprite('rgba(80,230,190,1)'),w.x-w.r*1.7,w.y-w.r*1.7,w.r*3.4,w.r*3.4);
+   ctx.strokeStyle='#7af2d0';
+   for(let i=0;i<3;i++){const ang=t*.9+i*TAU/3,sx=w.x+Math.cos(ang)*(w.r-4),sy=w.y+Math.sin(ang)*(w.r-4),dx=a.x-sx,dy=a.y-sy,len=hyp(dx,dy)||1,bend=16*Math.sin(t*5+i*2.1),cx=(sx+a.x)/2-dy/len*bend,cy=(sy+a.y)/2+dx/len*bend;
+    ctx.globalAlpha=.2+.55*e;ctx.lineWidth=1.5+2.5*e;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(cx,cy,a.x,a.y);ctx.stroke();
+    for(let j=0;j<2;j++){const u=(t*1.7+j*.5+i*.33)%1,iu=1-u,px=iu*iu*sx+2*iu*u*cx+u*u*a.x,py=iu*iu*sy+2*iu*u*cy+u*u*a.y;ctx.globalAlpha=(.4+.6*e)*Math.sin(u*Math.PI);ctx.drawImage(softSprite('#bdfff0'),px-8,py-8,16,16);}}
+   for(let i=0;i<14;i++){const u=(t*.8+i*.618)%1,ang=i*2.4+t*.6,r=w.r*.95*(1-u),px=w.x+Math.cos(ang)*r+(a.x-w.x)*u,py=w.y+Math.sin(ang)*r+(a.y-w.y)*u-16*u;
+    ctx.globalAlpha=(.3+.6*e)*Math.sin(u*Math.PI);ctx.drawImage(softSprite('#7af2d0'),px-4.5,py-4.5,9,9);}
+   ctx.restore();}}
+ // Over the ships: the orbit's glow, the charging core and the ring with its three marks.
+ function drawRepairOver(now){const t=now/1000;
+  for(const a of game.actors){if(!a.alive||!(a.repair>0)||!visible(a.x,a.y,200))continue;const k=Math.min(1,a.repair/REPAIR.time),e=k*k;ctx.save();ctx.globalCompositeOperation='lighter';
+   const s=repairOrbit.get(a.id);if(s&&now-s.at<100){ctx.globalAlpha=.1+.45*e;const sp=softSprite('#7af2d0');for(let i=0;i<s.n;i++)ctx.drawImage(sp,a.x+s.pts[2*i]-12,a.y+s.pts[2*i+1]-12,24,24);}
+   const g=24+22*e+3*Math.sin(t*14);ctx.globalAlpha=.25+.6*e;ctx.drawImage(softSprite('rgba(122,242,208,1)'),a.x-g,a.y-g,2*g,2*g);
+   ctx.globalCompositeOperation='source-over';const R=26,top=-Math.PI/2;ctx.lineCap='round';
+   ctx.globalAlpha=.45;ctx.strokeStyle='#1f5a4f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(a.x,a.y,R,0,TAU);ctx.stroke();
+   ctx.globalAlpha=1;ctx.strokeStyle='#9bffdf';ctx.beginPath();ctx.arc(a.x,a.y,R,top,top+TAU*k);ctx.stroke();
+   for(let i=1;i<=3;i++){const ang=top+TAU*i/3,lit=k>=i/3-1e-3;ctx.fillStyle=lit?'#f0fffa':'#2c6f62';ctx.beginPath();ctx.arc(a.x+Math.cos(ang)*R,a.y+Math.sin(ang)*R,lit?4:3,0,TAU);ctx.fill();}
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.9;const hx=a.x+Math.cos(top+TAU*k)*R,hy=a.y+Math.sin(top+TAU*k)*R;ctx.drawImage(softSprite('#dffff7'),hx-13,hy-13,26,26);
+   ctx.restore();
+   if(a===game.human){const third=Math.floor(k*3+1e-6);if(third>repairTicks&&third<3)play(third===1?'repairTick':'repairTick2');repairTicks=third;}}
+  if(!(game.human?.repair>0))repairTicks=0;}
+ // The trade, over the ships.
+ function drawRepairTrade(now){
+  for(const [id,fx] of repairFx){const el=now-fx.at;if(el>=REPAIR_FX_MS){repairFx.delete(id);continue;}
+   const a=game.actors.find(b=>b.id===id);if(!a||!a.alive){repairFx.delete(id);continue;}if(!visible(a.x,a.y,260))continue;
+   ctx.save();ctx.lineCap='round';
+   if(el<REPAIR_IN_MS){const k=el/REPAIR_IN_MS,kk=k*k,sc=1-.7*kk,kt=Math.max(0,kk-.14);
+    for(let i=0;i<fx.n;i++){const x0=fx.pts[2*i],y0=fx.pts[2*i+1],r0=hyp(x0,y0)||1,a0=Math.atan2(y0,x0),r=r0*(1-kk),an=a0+1.7*kk,x=a.x+Math.cos(an)*r,y=a.y+Math.sin(an)*r,rt=r0*(1-kt),at=a0+1.7*kt;
+     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.65;ctx.strokeStyle='#9bffdf';ctx.lineWidth=1+3*(1-kk);ctx.beginPath();ctx.moveTo(a.x+Math.cos(at)*rt,a.y+Math.sin(at)*rt);ctx.lineTo(x,y);ctx.stroke();
+     ctx.globalAlpha=.55*kk;ctx.drawImage(softSprite('#bdfff0'),x-10,y-10,20,20);
+     ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1-kk*.8;ctx.drawImage(orbitSprite(fx.color,fx.kinds[i],fx.you,fx.skin),x-21*sc,y-19*sc,42*sc,38*sc);}}
+   if(el>=REPAIR_IGNITE_MS){const ig=el-REPAIR_IGNITE_MS;ctx.globalCompositeOperation='lighter';
+    if(!fx.popped){fx.popped=true;pops.push({x:a.x,y:a.y-46,text:'CORE RESTORED',color:'#7af2d0',big:fx.you,start:now});if(fx.you)addShake(5,.25);}
+    const f=ig/450;if(f<1){const g=50+190*f;ctx.globalAlpha=1-f;ctx.drawImage(softSprite('#ffffff'),a.x-g*.45,a.y-g*.45,g*.9,g*.9);ctx.globalAlpha=.85*(1-f);ctx.drawImage(softSprite('rgba(122,242,208,1)'),a.x-g,a.y-g,2*g,2*g);}
+    const rq=ig/750;if(rq<1){ctx.strokeStyle='#c8fff1';for(let i=0;i<12;i++){const ang=i*TAU/12+ig/1000*.7,long=i%2===0,l0=20+26*rq,l1=l0+(long?115:60)*(1-.4*rq);ctx.globalAlpha=(1-rq)*(long?.85:.5);ctx.lineWidth=long?2.6:1.6;ctx.beginPath();ctx.moveTo(a.x+Math.cos(ang)*l0,a.y+Math.sin(ang)*l0);ctx.lineTo(a.x+Math.cos(ang)*l1,a.y+Math.sin(ang)*l1);ctx.stroke();}}
+    for(let r=0;r<2;r++){const q=(ig-r*130)/620;if(q<0||q>=1)continue;const eq=1-(1-q)*(1-q);ctx.globalAlpha=(1-q)*(r?.6:1);ctx.strokeStyle='#7af2d0';ctx.lineWidth=(r?3:6)*(1-q)+.6;ctx.beginPath();ctx.arc(a.x,a.y,22+(r?125:175)*eq,0,TAU);ctx.stroke();}
+    const hq=ig/520;if(hq<1){ctx.globalAlpha=1-hq;ctx.strokeStyle='#e4fff8';ctx.lineWidth=2.6;polygon(a.x,a.y,22+55*(1-(1-hq)*(1-hq)),6,a.aim);ctx.stroke();}
+    const wq=ig/800;if(wq<1){ctx.globalAlpha=.5*(1-wq);ctx.drawImage(softSprite('rgba(80,230,190,1)'),fx.wx-fx.wr*2.3,fx.wy-fx.wr*2.3,fx.wr*4.6,fx.wr*4.6);ctx.globalAlpha=.9*(1-wq);ctx.strokeStyle='#7cf2cf';ctx.lineWidth=4*(1-wq)+1;ctx.beginPath();ctx.arc(fx.wx,fx.wy,fx.wr+4+45*wq,0,TAU);ctx.stroke();}
+    const sq=ig/(REPAIR_FX_MS-REPAIR_IGNITE_MS);ctx.strokeStyle='#9bffdf';ctx.lineWidth=2;for(let i=0;i<14;i++){const ang=i/14*TAU+a.id,d=28+sq*(72+24*(i*7%3)),x=a.x+Math.cos(ang)*d,y=a.y+Math.sin(ang)*d-sq*24,z=3.6*(1-sq*.4);ctx.globalAlpha=.9*(1-sq);ctx.beginPath();ctx.moveTo(x-z,y);ctx.lineTo(x+z,y);ctx.moveTo(x,y-z);ctx.lineTo(x,y+z);ctx.stroke();}
+    for(let i=0;i<3;i++){const q=(ig-i*90)/500;if(q<0||q>=1)continue;ctx.globalAlpha=.95*(1-q);ctx.drawImage(softSprite('#bdfff0'),a.x-15+i*11+4-11,a.y-43+1.5-11,22,22);}}
+   ctx.restore();}}
  function drawHeals(now){
-  for(const [id,at] of healAt){const life=(now-at)/HEAL_MS;if(life>=1){healAt.delete(id);continue;}const f=Math.min(1,(now-at)/900);
+  for(const [id,h] of healAt){const at=h.at,life=(now-at)/HEAL_MS;if(life>=1){healAt.delete(id);continue;}const f=Math.min(1,(now-at)/900);
    const a=game.actors.find(b=>b.id===id);if(!a||!a.alive||!visible(a.x,a.y,80))continue;
    ctx.save();ctx.globalCompositeOperation='lighter';
    const flash=Math.max(0,1-f*2);if(flash>0){ctx.globalAlpha=.8*flash;ctx.drawImage(softSprite('rgba(122,242,208,1)'),a.x-30,a.y-30,60,60);}
@@ -3762,9 +3824,9 @@ function reconcileMines(previous,next,now){
    for(let i=0;i<6;i++){const ang=i/6*Math.PI*2+.4+a.id,d=12+f*46,x=a.x+Math.cos(ang)*d,y=a.y+Math.sin(ang)*d-f*8,s=4*(1-f*.3);
     ctx.globalAlpha=1-f;ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x+s,y);ctx.moveTo(x,y-s);ctx.lineTo(x,y+s);ctx.stroke();}
    ctx.restore();
-   // A small +1 rises above the ship and fades.
+   // A small +N (core segments gained) rises above the ship and fades.
    ctx.save();ctx.globalAlpha=Math.min(1,(1-life)/.35);ctx.font='700 14px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';
-   const ty=a.y-30-life*20;ctx.lineWidth=3;ctx.strokeStyle='#07111dcc';ctx.strokeText('+1',a.x,ty);ctx.fillStyle='#7af2d0';ctx.fillText('+1',a.x,ty);ctx.restore();}
+   const ty=a.y-30-life*20,gain='+'+(h.gain||1);ctx.lineWidth=3;ctx.strokeStyle='#07111dcc';ctx.strokeText(gain,a.x,ty);ctx.fillStyle='#7af2d0';ctx.fillText(gain,a.x,ty);ctx.restore();}
  }
  function drawPops(now){
   for(const p of pops){const t=(now-p.start)/1000,size=p.big?28:17;
@@ -3782,6 +3844,7 @@ function reconcileMines(previous,next,now){
    // spoke in one path, and each piece placed with a single combined transform instead of save/translate/rotate/restore.
    const spots=ARMOR_SPOTS;spots.length=0;
    for(const p of a.pieces){const blend=scrapBlend(p,now);spots.push(p.x+(p.blendX||0)*blend,p.y+(p.blendY||0)*blend);}
+   if(a.repair>0)noteRepairOrbit(a,spots,now,isYou);
    ctx.strokeStyle=a.color+'15';ctx.lineWidth=.6;ctx.beginPath();for(let k=0;k<spots.length;k+=2){ctx.moveTo(a.x,a.y);ctx.lineTo(spots[k],spots[k+1]);}ctx.stroke();
    {const m=ctx.getTransform();
     const skin=a.skin||0,aim=a.aim||0,speed=hyp(a.vx||0,a.vy||0),firing=a.fire||game.time-(a.lastShot??-9)<.25,hurt=(a.hurtUntil||0)>game.time;
@@ -3808,7 +3871,6 @@ function reconcileMines(previous,next,now){
    ctx.textAlign='center';ctx.font='650 11px '+HUD_FONT;ctx.fillStyle=isYou?'#b8fff4':'#b4c9da';ctx.fillText(a.name.length>13?a.name.slice(0,12)+'…':a.name,a.x,a.y-outer-25);if(game.mode==='grind'&&a.tags>0)tagBadge(ctx,a.x,a.y-outer-46,a.tags,1-a.team);
    for(let i=0;i<3;i++){ctx.fillStyle=i<a.hp?(a.hp===1?'#ff9d89':a.color):'#233d4e';ctx.fillRect(a.x-15+i*11,a.y-outer-17,8,3);}
    if(isYou){ctx.font='600 9px '+HUD_FONT;ctx.fillStyle='#b1c8d6';ctx.fillText(`${a.pieces.length} SCRAP`,a.x,a.y+outer+23);}
-   if(a.repair>0){ctx.strokeStyle='#9bffdf';ctx.lineWidth=3;ctx.beginPath();ctx.arc(a.x,a.y,25,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,a.repair/REPAIR.time));ctx.stroke();}
    ctx.restore();
    if(glitch)glitchSlices(a,glitch);
   }
@@ -4069,7 +4131,7 @@ function reconcileMines(previous,next,now){
    if(ballSpot(performance.now())&&visible(BALL_AT.x,BALL_AT.y,60)){ctx.globalAlpha=.7*fade;ctx.drawImage(softSprite(O.color),BALL_AT.x-46,BALL_AT.y-46,92,92);if(game.ball.state!==1){ctx.globalAlpha=fade;ctx.drawImage(pearl(),BALL_AT.x-O.r-3,BALL_AT.y-O.r-3);}}}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawRepairUnder(drawNow);drawTails(drawNow);drawPilots();drawRepairOver(drawNow);drawRepairTrade(drawNow);drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
