@@ -175,7 +175,7 @@ body.pad-nav :is(button,a,input,select):focus{outline:3px solid var(--cyan);outl
 <div class="card-foot"><button type="button" class="text-btn" id="menuHelpBtn">How to play</button><button type="button" class="text-btn" id="graphicsBtn">Graphics: Auto</button><button type="button" class="text-btn" id="buzzBtn" hidden>Vibration: On</button><span>Personal best <b id="menuBest">0</b></span></div></form>
 </main><div class="fine" id="menuFine">3-MINUTE ROUNDS · UP TO 10 PLAYERS · BOTS FILL EMPTY SPOTS</div><div class="fine menu-links"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div></div>
 <div class="overlay" id="pauseScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="eyebrow">PAUSED</div><h2 id="pauseTitle">Hold that orbit.</h2><p class="copy" id="pauseCopy">Your core, armor, and round timer are waiting for you.</p><button class="primary" id="resumeBtn">Resume</button><button class="secondary" id="restartBtn">Start a fresh round</button><button class="secondary" id="returnMenuBtn">Change pilot or difficulty</button><button type="button" class="text-btn pause-graphics" id="pauseGraphicsBtn">Graphics: Auto</button><button type="button" class="text-btn pause-graphics" id="pauseBuzzBtn" hidden>Vibration: On</button></section></div>
-<div class="overlay" id="helpScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="eyebrow">HOW TO PLAY</div><h2 id="helpTitle">Keep your core covered.</h2><div class="help-copy"><div class="key-table help-keys"><kbd>Mouse / WASD</kbd><span>Move. With WASD, aim separately using your mouse.</span><kbd>Click / SPACE</kbd><span>Hold to launch pieces of your orbiting armor.</span><kbd>Right click / E</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>1 – 6</kbd><span>Quick emotes (or the speech bubble at the top right).</span><kbd>Controller</kbd><span>Left stick moves, right stick aims (or hold fire to auto-aim). RT fires, LT pulls, Start pauses.</span><kbd>P / Escape</kbd><span>Pause. The online arena keeps running; offline practice pauses completely.</span></div><div class="key-table help-touch"><kbd>Drag</kbd><span>Move. Drag anywhere on the screen.</span><kbd>Launch scrap</kbd><span>Hold to fire pieces of your armor. It aims at the nearest rival for you. In Orbball, while you carry the ball it reads Kick and aims at the goal (or a teammate you point at).</span><kbd>Magnet pull</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>Speech bubble</kbd><span>Top right: quick emotes everyone in the room sees.</span><kbd>Pause</kbd><span>Top right. The online arena keeps running; offline practice pauses completely.</span></div><p><b>Armor absorbs shots.</b> A hit knocks a shield piece loose. Shots that slip through your orbit damage your core. Three core hits scrap you.</p><p><b>Pick up what others lose.</b> Each new piece earns salvage points once per pilot; reclaiming the same piece rebuilds armor without farming points. Copper and gold scrap score more.</p><p><b>Repair at the cyan wells.</b> They trade a full orbit for a full core: with all 30 pieces in orbit and a damaged core, stay inside a + circle without firing for 2 seconds. The well takes your whole orbit and restores all three core segments.</p><p><b>Knocked out?</b> You lose 20% of your score and return after 2.8 seconds with six armor pieces.</p><h3 class="help-head">Modes</h3><div class="help-modes" id="helpModes"></div><p><b>Events and power-ups.</b> About every half minute an event hits the arena: a black hole, a comet shower, a gold rush, a collapsing ring and more. The banner at the top says what to do. Glowing pads give short power-ups, like piercing shots that slip past the first armor piece they hit.</p><p>Online rooms support ten human players, with bots filling the arena. Use Copy link to invite friends. Practice offline runs entirely in your browser. Practice and private rooms can be 5 v 5 or 3 v 3 (10 or 6 pilots), with bots on or off: without bots, empty seats stay empty, and a round with nobody to beat earns no XP.</p></div><button class="primary" id="closeHelpBtn">Got it</button><button class="secondary" id="tutorialBtn" type="button" hidden>Play the tutorial</button></section></div>
+<div class="overlay" id="helpScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="eyebrow">HOW TO PLAY</div><h2 id="helpTitle">Keep your core covered.</h2><div class="help-copy"><div class="key-table help-keys"><kbd>Mouse / WASD</kbd><span>Move. With WASD, aim separately using your mouse.</span><kbd>Click / SPACE</kbd><span>Hold to launch pieces of your orbiting armor.</span><kbd>Right click / E</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>1 – 6</kbd><span>Quick emotes (or the speech bubble at the top right).</span><kbd>Controller</kbd><span>Left stick moves, right stick aims (or hold fire to auto-aim). RT fires, LT pulls, Start pauses.</span><kbd>P / Escape</kbd><span>Pause. The online arena keeps running; offline practice pauses completely.</span></div><div class="key-table help-touch"><kbd>Drag</kbd><span>Move. Drag anywhere on the screen.</span><kbd>Launch scrap</kbd><span>Hold to fire pieces of your armor. It aims at the nearest rival for you. In Orbball, while you carry the ball it reads Kick and aims at the goal (or a teammate you point at).</span><kbd>Magnet pull</kbd><span>Hold to pull loose scrap. You move slower while pulling.</span><kbd>Speech bubble</kbd><span>Top right: quick emotes everyone in the room sees.</span><kbd>Pause</kbd><span>Top right. The online arena keeps running; offline practice pauses completely.</span></div><p><b>Armor absorbs shots.</b> A hit knocks a shield piece loose. Shots that slip through your orbit damage your core. Three core hits scrap you.</p><p><b>Pick up what others lose.</b> Each new piece earns salvage points once per pilot; reclaiming the same piece rebuilds armor without farming points. Copper and gold scrap score more.</p><p><b>Repair at the cyan wells.</b> They trade a full orbit for a full core: with all 30 pieces in orbit and a damaged core, stay inside a + circle without firing for 2 seconds. The well takes your whole orbit and restores all three core segments.</p><p><b>Mind the mines.</b> Every arena has a few red mine bays. A mine blows up when it touches your orbit: it hits your core and throws your nearby armor off hot. Pull one with your magnet or shoot it into a rival, and the knockout is yours. A bay gets a new mine 14 seconds after its last one is gone.</p><p><b>Knocked out?</b> You lose 20% of your score and return after 2.8 seconds with six armor pieces.</p><h3 class="help-head">Modes</h3><div class="help-modes" id="helpModes"></div><p><b>Events and power-ups.</b> About every half minute an event hits the arena: a black hole, a comet shower, a gold rush, a collapsing ring and more. The banner at the top says what to do. Glowing pads give short power-ups, like piercing shots that slip past the first armor piece they hit.</p><p>Online rooms support ten human players, with bots filling the arena. Use Copy link to invite friends. Practice offline runs entirely in your browser. Practice and private rooms can be 5 v 5 or 3 v 3 (10 or 6 pilots), with bots on or off: without bots, empty seats stay empty, and a round with nobody to beat earns no XP.</p></div><button class="primary" id="closeHelpBtn">Got it</button><button class="secondary" id="tutorialBtn" type="button" hidden>Play the tutorial</button></section></div>
 <div class="overlay" id="finishScreen" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="finishTitle"><div class="eyebrow">ROUND OVER</div><h2 id="finishTitle">Round over.</h2><p class="copy" id="finishCopy">The final scrap has settled.</p><div class="finish-rank"><b id="finishRank">#1</b><span id="finishRankText">of 10 pilots</span></div><div class="xp-box"><div class="xp-row"><b id="xpGain">+0 XP</b><span id="xpLevel">Level 1</span></div><div class="level-bar"><i id="xpFill"></i></div><div class="xp-unlock" id="xpUnlock" hidden></div></div><div class="result-grid"><div><strong id="resultScore">0</strong><small id="resultScoreLabel">Final score</small></div><div><strong id="resultKills">0</strong><small id="resultKillsLabel">Rivals scrapped</small></div><div><strong id="resultSteals">0</strong><small id="resultStealsLabel">Pieces stolen</small></div></div><div class="highlights" id="highlights" hidden><div class="hl-head">ROUND HIGHLIGHTS</div><div class="hl-mvp" id="hlMvp"><span class="hl-badge">MVP</span><i class="hl-dot" id="hlMvpDot"></i><span class="hl-who"><b id="hlMvpName"></b><small id="hlMvpWhy"></small></span></div><div class="hl-awards" id="hlAwards"></div></div><div class="finish-actions"><button class="primary" id="againBtn">One more round</button><button class="secondary" id="finishMenuBtn">Change pilot or difficulty</button></div></section></div>
 <div class="overlay menu-overlay" id="customizeScreen" hidden><section class="modal customize" role="dialog" aria-modal="true" aria-labelledby="customizeTitle"><div class="eyebrow">CUSTOMIZE</div><h2 id="customizeTitle">Your ship</h2><p class="copy" id="customizeLevel"></p><div class="cz-bar"><div class="cz-tabs" role="tablist"><button type="button" role="tab" data-tab="skin" aria-selected="true">Orbit</button><button type="button" role="tab" data-tab="core" aria-selected="false">Core</button><button type="button" role="tab" data-tab="tail" aria-selected="false">Tail</button></div><button class="cz-done" type="button" data-done>Done</button></div><div class="cz-section" data-tab="skin"><h3 class="cz-head">Orbit skin</h3><div class="cz-grid" id="skinGrid"></div></div><div class="cz-section" data-tab="core" hidden><h3 class="cz-head">Core style</h3><div class="cz-grid" id="coreGrid"></div></div><div class="cz-section" data-tab="tail" hidden><h3 class="cz-head">Tail</h3><div class="cz-grid tail-grid" id="tailGrid"></div></div><button class="primary" id="customizeDone" type="button">Done</button></section></div>
 <div class="overlay menu-overlay" id="shopScreen" hidden><section class="modal customize" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="eyebrow">SHOP</div><h2 id="shopTitle">Shop</h2><p class="copy">Everything here is free while Orbbitz is in early access. Claim anything to equip it, and switch any time in Customize.</p><div class="cz-bar"><div class="cz-tabs" role="tablist"><button type="button" role="tab" data-tab="skin" aria-selected="true">Orbit</button><button type="button" role="tab" data-tab="core" aria-selected="false">Core</button><button type="button" role="tab" data-tab="tail" aria-selected="false">Tail</button></div><button class="cz-done" type="button" data-done>Done</button></div><div class="cz-section" data-tab="skin"><h3 class="cz-head">Orbit skins</h3><div class="cz-grid shop-grid" id="shopSkinGrid"></div></div><div class="cz-section" data-tab="core" hidden><h3 class="cz-head">Core styles</h3><div class="cz-grid shop-grid" id="shopCoreGrid"></div></div><div class="cz-section" data-tab="tail" hidden><h3 class="cz-head">Tails</h3><div class="cz-grid shop-grid" id="shopGrid"></div></div><button class="primary" id="shopDone" type="button">Done</button></section></div>
@@ -228,23 +228,28 @@ function movingHit(x0,y0,x1,y1,tx0,ty0,tx1,ty1,r){
 const DEFLECT_TRAIL_SECONDS=.35;
 const HOT_SCRAP_SECONDS=6;
 const KNOCKOUT_REWARD=75;
-// Arena layouts: cover, repair wells and power-up pads. Online rooms rotate through them round by
+// Arena layouts: cover, repair wells, power-up pads and mine bays (see MINE). Online rooms rotate through them round by
 // round; practice moves to the next one each run. Scrapyard is the original yard. The other two are mirror images
-// left to right, so neither team side has the better ground.
+// left to right, so neither team side has the better ground. Mine bays come in pairs that match that way (Scrapyard's
+// turn half round about the middle, like its cover) and keep clear of cover, wells, pads, the team bases, the crown
+// spots and the middle.
 const mirrored=list=>list.flatMap(o=>o.x===MM.width/2?[o]:[o,{...o,x:MM.width-o.x}]);
 const MAPS=Object.freeze([
  Object.freeze({name:'Scrapyard',blurb:'The original yard',
   covers:[{x:1010,y:880,r:43},{x:1790,y:1320,r:43},{x:680,y:1580,r:51},{x:2120,y:620,r:51},{x:1720,y:480,r:38},{x:1080,y:1720,r:38},{x:380,y:1050,r:45},{x:2420,y:1150,r:45}],
   wells:[{x:1400,y:1100,r:65},{x:500,y:500,r:65},{x:2300,y:1700,r:65}],
-  pads:[{x:780,y:760},{x:2060,y:960},{x:1420,y:1760}]}),
+  pads:[{x:780,y:760},{x:2060,y:960},{x:1420,y:1760}],
+  bays:[{x:905,y:1605},{x:1895,y:595},{x:905,y:530},{x:1895,y:1670}]}),
  Object.freeze({name:'Foundry',blurb:'Tight lanes, heavy cover',
   covers:mirrored([{x:900,y:500,r:50},{x:600,y:800,r:42},{x:1150,y:900,r:46},{x:1100,y:1450,r:52},{x:550,y:1550,r:46},{x:950,y:1900,r:40},{x:1400,y:300,r:48},{x:1400,y:1850,r:50}]),
   wells:mirrored([{x:1400,y:1100,r:65},{x:500,y:1950,r:65}]),
-  pads:mirrored([{x:1400,y:1480},{x:320,y:620}])}),
+  pads:mirrored([{x:1400,y:1480},{x:320,y:620}]),
+  bays:mirrored([{x:705,y:1580},{x:755,y:580}])}),
  Object.freeze({name:'Open Rift',blurb:'Wide open, nowhere to hide',
   covers:mirrored([{x:700,y:600,r:55},{x:700,y:1650,r:55}]),
   wells:mirrored([{x:1400,y:1750,r:65},{x:300,y:300,r:65}]),
-  pads:mirrored([{x:1400,y:1380},{x:400,y:1950}])})]);
+  pads:mirrored([{x:1400,y:1380},{x:400,y:1950}]),
+  bays:mirrored([{x:905,y:1680},{x:880,y:530}])})]);
 const mapOf=w=>MAPS[w.map]||MAPS[0];
 const MODE_NAMES=Object.freeze({ffa:'Free-for-all',ctf:'Capture the flag',teams:'Team battle',grind:'Grind',inflation:'Inflation',crown:'Hold the crown',orbball:'Orbball'});
 // Play online's mode of the hour, by UTC hour: free-for-all at least every other hour, another mode in between. The matchmaker
@@ -306,7 +311,13 @@ const EVENT=Object.freeze({first:20,gapMin:26,gapMax:34,warn:3,jackpotWarn:5,col
  hole:Object.freeze({pullFrom:300,pullTo:1000,horizonFrom:20,horizonTo:110,shipPull:165,scrapPull:820,eatEvery:.2,spillMax:70,bonus:16,burstRadius:280,burstStrip:2}),
  ring:Object.freeze({radius:560,close:9,open:4,shedEvery:.45,coreEvery:2,grace:.3,shedSpeed:420}),jackpot:Object.freeze({ring:150,unlock:5,decay:.25,steal:1.5,bonus:120,pieces:40}),repel:1100,blackoutAim:2.5});
 const EVENT_WARN=kind=>kind==='jackpot'?EVENT.jackpotWarn:kind==='collapse'?EVENT.collapseWarn:kind==='hole'?EVENT.holeWarn:EVENT.warn;
-// Mines (the MINEFIELD event): proximity orbs that behave like the Orbball ball, dangerous to everyone - the pilot who
+// Mines: proximity orbs that sit in every arena's mine bays (all modes but Orbball), and many more drop in the MINEFIELD
+// event. Each bay holds one mine. The first lands `first` s into the round; once a bay's mine is gone (blown up, or
+// fizzled after strayLife s more than `stray` px from its bay) the next lands `refill` s later, announced EVENT.warn s
+// ahead, though not while a ship is within bayClear px of the bay. The Minefield drops `count` more at spots marked
+// EVENT.warn s ahead (about `spacing` px apart and `clear` px from ships, other mines and bays); those left fizzle when
+// it ends. During Reverse Polarity magnets push mines away, as they do scrap.
+// They behave like the Orbball ball and are dangerous to everyone - the pilot who
 // pulled or shot one included, and their team. Each is slightly magnetic: it drifts toward the nearest ship within
 // driftRange (not a spawn-shielded or phased one) at `drift` px/s². A held magnet pulls it like the ball (`pull` px/s² close
 // in, falling to pullFloor of that at the edge of magnet range), so dragging one in blows it up on you. A scrap shot that
@@ -318,11 +329,13 @@ const EVENT_WARN=kind=>kind==='jackpot'?EVENT.jackpotWarn:kind==='collapse'?EVEN
 // the core of every ship within `blast` px and shoves each of those ships away from it (`knock` px/s close in, half that
 // at the edge; a ship's own steering takes it back within about 0.2 s, so it moves about 80 px). The blast wave also
 // throws loose scrap and other mines within pushR px outward (scrapPush px/s close in, none at the edge); mines it
-// reaches go off `chain` s later. A room where any player's page is too old to show mines never gets the event (noMines).
+// reaches go off `chain` s later. A room where any player's page is too old to show mines has none at all (noMines):
+// its bays stay empty and the Minefield never comes up.
 // Online the arena decides the shove, so on the pilot's own screen it arrives a round trip late and the movement
 // prediction eases it in (motion.test.mjs measures it).
-const MINE=Object.freeze({count:5,r:16,arm:1,drift:110,driftRange:220,pull:900,pullFloor:.3,shotPush:.33,drag:.9,maxSpeed:650,own:3,
- chain:.25,blast:115,knock:900,fling:260,scrapPush:650,pushR:190,eWall:.7,eCover:.6,spacing:320,clear:260,color:'#ff5a66'});
+const MINE=Object.freeze({count:15,r:16,arm:1,drift:110,driftRange:220,pull:900,pullFloor:.3,shotPush:.33,drag:.9,maxSpeed:650,own:3,
+ chain:.25,blast:115,knock:900,fling:260,scrapPush:650,pushR:190,eWall:.7,eCover:.6,spacing:300,clear:260,
+ first:6,refill:14,stray:200,strayLife:20,bayClear:170,color:'#ff5a66'});
 // Bot play styles, spread over the bots: engage = how far they look for a fight, keep = favourite fighting range,
 // fire = farthest they shoot from,
 // reserve = armor kept back, aim = aim error multiplier, loot = how keen on scrap,
@@ -478,7 +491,9 @@ class MagnetWorld{
   this.random=random;this.difficulty=difficulty;const durations={ctf:CTF.duration,teams:TEAMS.duration,grind:GRIND.duration,crown:CROWN.duration,inflation:INFLATION.duration,orbball:ORBBALL.duration};this.duration=duration===MM.duration&&durations[this.mode]?durations[this.mode]:duration;this.time=0;this.nextId=1;this.finished=false;this.ground=[];this.shots=[];this.effects=[];this.labels=[];this.events=[];this.feed=[];
   this.map=MAPS[map]?map:0;const layout=MAPS[this.map];
   this.wells=layout.wells.map(w=>({...w}));
-  this.pads=layout.pads.map(p=>({...p,kind:-1,readyAt:POWER.first}));this.vortices=[];this.stardust=[];this.mines=[];this.arenaEvent=null;this.nextEventAt=EVENT.first;this.lastEvent=null;
+  this.pads=layout.pads.map(p=>({...p,kind:-1,readyAt:POWER.first}));this.vortices=[];this.stardust=[];this.mines=[];
+  // Mine bays (see MINE): mine is the id of the mine a bay holds (0 while empty), readyAt when its next one lands.
+  this.bays=this.mode==='orbball'?[]:(layout.bays||[]).map(b=>({x:b.x,y:b.y,mine:0,readyAt:MINE.first}));this.arenaEvent=null;this.nextEventAt=EVENT.first;this.lastEvent=null;
   // Orbball drops cover that would sit in front of a goal (Scrapyard's two pillars).
   this.covers=layout.covers.filter(c=>this.mode!=='orbball'||ORBBALL.goals.every(g=>distance(c,g)>ORBBALL.coverClear)).map(c=>({...c}));
   if(ctf){this.flags=CTF.bases.map((b,team)=>({team,x:b.x,y:b.y,state:0,carrier:0,droppedAt:0}));this.captures=[0,0];this.winner=-1;}
@@ -889,7 +904,9 @@ class MagnetWorld{
   let m=Infinity;for(const e of this.actors){if(!e.alive||e.team===team||hasPower(e,'phase',now)||distance(e,from)<40)continue;
    const s=limit(((e.x-from.x)*dx+(e.y-from.y)*dy)/L2,0,1),q=1-O.drag*s*L/k,t=q>0?-Math.log(q)/O.drag:9;m=Math.min(m,hyp(e.x-from.x-dx*s,e.y-from.y-dy*s)-OB.laneEnemy-OB.laneReach*t);}
   return m;}
- safeSpawn(actor){let best=this.freePoint(),bestScore=-1;for(let i=0;i<45;i++){const p=this.freePoint();let d=Infinity;for(const a of this.actors)if(a!==actor&&a.alive)d=Math.min(d,distance(a,p));const hole=this.arenaEvent?.kind==='hole'?this.arenaEvent:null;if(hole)d=Math.min(d,distance(hole,p)-this.holePull(hole,this.time+3)*.6);if(d>bestScore){best=p;bestScore=d;}if(d>550)break;}return best;}
+ // Respawn spot: the farthest of up to 45 free points from other ships, mines (counted 100 px closer) and mine bays (60 px).
+ safeSpawn(actor){let best=this.freePoint(),bestScore=-1;for(let i=0;i<45;i++){const p=this.freePoint();let d=Infinity;for(const a of this.actors)if(a!==actor&&a.alive)d=Math.min(d,distance(a,p));
+  for(const m of this.mines)d=Math.min(d,distance(m,p)-100);for(const b of this.bays||[])d=Math.min(d,distance(b,p)-60);const hole=this.arenaEvent?.kind==='hole'?this.arenaEvent:null;if(hole)d=Math.min(d,distance(hole,p)-this.holePull(hole,this.time+3)*.6);if(d>bestScore){best=p;bestScore=d;}if(d>550)break;}return best;}
  spawn(a,initial=false,index=0){
   if(this.mode==='orbball'&&!this.predictInteractions&&this.ball.state===1&&this.ball.holder===a.id)this.releaseBall(a,6);
   // Grind: a ship that changes hands (a player takes a bot's seat) drops the tags it carried where it was.
@@ -1198,7 +1215,7 @@ class MagnetWorld{
   for(const a of this.actors){if(!a.alive)continue;a.prevX=a.x;a.prevY=a.y;for(const p of a.pieces){p.prevX=p.x;p.prevY=p.y;}if(!a.human)this.think(a,dt);if(a.human&&this.humanMovementStep)this.humanMovementStep(a,dt);else this.move(a,dt);}
   for(let i=0;i<this.actors.length;i++){const a=this.actors[i];if(!a.alive)continue;for(let j=i+1;j<this.actors.length;j++){const b=this.actors[j];if(!b.alive)continue;const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);if(d<33){const len=d||1,px=(d?dx/len:1)*(33-d)*.5,py=(d?dy/len:0)*(33-d)*.5;a.x-=px;a.y-=py;b.x+=px;b.y+=py;this.bound(a);this.bound(b);}}}
   for(const a of this.actors)if(a.alive){advanceShield(a,dt,this.time);this.updateOrbits(a);if(a.fire&&!(a.kickHold&&a.human))this.shoot(a);else if(!a.fire&&a.kickHold===1)a.kickHold=0;}
-  this.updateLeech();this.updateOrbball(dt);this.updateMines(dt);this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateGrind();this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
+  this.updateLeech();this.updateOrbball(dt);this.updateBays();this.updateMines(dt);this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateGrind();this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
   for(const a of this.actors){if(!a.alive){if(!a.parked&&this.time>=a.respawnAt)this.spawn(a);continue;}
    // Online only the room makes the trade; a client shows the progress and waits for it.
    const canRepair=a.hp<3&&a.pieces.length>=armorCapacity(a)&&this.time-a.lastHurt>REPAIR.calm&&this.time-a.lastShot>REPAIR.noFire&&inWell(this,a);
@@ -1473,21 +1490,35 @@ class MagnetWorld{
   for(const pad of this.pads)if(pad.kind<0)pad.readyAt=Math.max(pad.readyAt,this.time+POWER.recharge*.5);}
  // Minefield (see MINE). Online, only the room drops mines, lights fuses and blows them up; clients move them between
  // updates with the same pulls, pushes and bounces, so they look smooth.
- startMinefield(e){e.fired=true;if(this.predictInteractions)return;this.mines=e.drops.map(d=>({id:this.nextId++,x:d.x,y:d.y,prevX:d.x,prevY:d.y,vx:0,vy:0,owner:0,ownUntil:0,fuseAt:0,armAt:this.time+MINE.arm}));}
- endMinefield(){if(!this.predictInteractions)this.mines=[];}
- updateMines(dt){const list=this.mines;if(!list?.length)return;const M=MINE,now=this.time,room=!this.predictInteractions,range=magnetRange(),f=Math.exp(-M.drag*dt);
+ startMinefield(e){e.fired=true;if(this.predictInteractions)return;this.mines=[...this.mines,...e.drops.map(d=>this.newMine(d.x,d.y,0,e.end))];}
+ // The Minefield's own mines go when it ends; the bays keep theirs.
+ endMinefield(){if(!this.predictInteractions)this.mines=this.mines.filter(m=>m.bay);}
+ // bay: 1-based index of the bay it belongs to (0 for the Minefield's own); endAt: when it fizzles if nothing sets it off.
+ newMine(x,y,bay=0,endAt=0){return {id:this.nextId++,x,y,prevX:x,prevY:y,vx:0,vy:0,owner:0,ownUntil:0,fuseAt:0,armAt:this.time+MINE.arm,bay,endAt};}
+ // Mine bays (see MINE). Only the room (or an offline game) lands their mines. While noMines is set (a page in the room
+ // too old to show mines, or the tutorial) there are none at all; the bays' come back with the usual warning after.
+ updateBays(){const bays=this.bays;if(!bays?.length||this.predictInteractions)return;const now=this.time,M=MINE;
+  if(this.noMines){this.mines=[];for(const b of bays){b.mine=0;b.readyAt=Math.max(b.readyAt,now+EVENT.warn);}return;}
+  for(let i=0;i<bays.length;i++){const b=bays[i];
+   if(b.mine&&!this.mines.some(m=>m.id===b.mine)){b.mine=0;b.readyAt=now+M.refill;}
+   if(b.mine||now<b.readyAt||this.actors.some(a=>a.alive&&distance(a,b)<M.bayClear))continue;
+   const m=this.newMine(b.x,b.y,i+1);this.mines.push(m);b.mine=m.id;}}
+ updateMines(dt){const list=this.mines;if(!list?.length)return;const M=MINE,now=this.time,room=!this.predictInteractions,range=magnetRange(),f=Math.exp(-M.drag*dt),sign=this.eventActive('polarity')?-1:1;
   for(const m of list){m.prevX=m.x;m.prevY=m.y;
    if(!m.fuseAt){let near=null,nd=M.driftRange;
     for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now))continue;const d=distance(a,m);if(d<nd){nd=d;near=a;}}
     if(near&&nd>1){m.vx+=(near.x-m.x)/nd*M.drift*dt;m.vy+=(near.y-m.y)/nd*M.drift*dt;}
     let puller=null,most=0;for(const a of this.actors){if(!a.alive||!a.magnet||hasPower(a,'phase',now))continue;const d=distance(a,m);if(d>range||d<1)continue;
-     const p=M.pull*(M.pullFloor+(1-M.pullFloor)*(1-d/range));m.vx+=(a.x-m.x)/d*p*dt;m.vy+=(a.y-m.y)/d*p*dt;if(p>most){most=p;puller=a;}}
+     const p=M.pull*(M.pullFloor+(1-M.pullFloor)*(1-d/range))*sign;m.vx+=(a.x-m.x)/d*p*dt;m.vy+=(a.y-m.y)/d*p*dt;if(Math.abs(p)>most){most=Math.abs(p);puller=a;}}
     if(puller&&room){m.owner=puller.id;m.ownUntil=now+M.own;}}
    m.vx*=f;m.vy*=f;const s=hyp(m.vx,m.vy);if(s>M.maxSpeed){m.vx*=M.maxSpeed/s;m.vy*=M.maxSpeed/s;}m.x+=m.vx*dt;m.y+=m.vy*dt;
    if(m.x<M.r){m.x=M.r;m.vx=Math.abs(m.vx)*M.eWall;}else if(m.x>MM.width-M.r){m.x=MM.width-M.r;m.vx=-Math.abs(m.vx)*M.eWall;}
    if(m.y<M.r){m.y=M.r;m.vy=Math.abs(m.vy)*M.eWall;}else if(m.y>MM.height-M.r){m.y=MM.height-M.r;m.vy=-Math.abs(m.vy)*M.eWall;}
    for(const c of this.covers){const dx=m.x-c.x,dy=m.y-c.y,d=hyp(dx,dy),R=c.r+M.r;if(d>=R||d<1e-6)continue;const nx=dx/d,ny=dy/d,vn=m.vx*nx+m.vy*ny;m.x=c.x+nx*R;m.y=c.y+ny*R;if(vn<0){m.vx-=(1+M.eCover)*vn*nx;m.vy-=(1+M.eCover)*vn*ny;}}}
   if(!room)return;
+  // A bay's mine left more than `stray` px from its bay fizzles strayLife s later, unless it is back by then.
+  for(const m of list){if(m.dead||!m.bay||m.fuseAt)continue;const b=this.bays[m.bay-1];if(!b)continue;
+   if(distance(m,b)<=M.stray)m.endAt=0;else if(!m.endAt)m.endAt=now+M.strayLife;else if(now>=m.endAt)m.dead=true;}
   for(const m of list){if(m.dead)continue;if(m.fuseAt){if(now>=m.fuseAt)this.blastMine(m);continue;}if(now<m.armAt)continue;
    for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now))continue;if(distance(a,m)<this.mineReach(a)){this.blastMine(m);break;}}}
   if(list.some(m=>m.dead))this.mines=list.filter(m=>!m.dead);}
@@ -1528,9 +1559,11 @@ class MagnetWorld{
     // Orbball: never near a goal (the +1 covers the rounding below).
     if(this.mode==='orbball'&&ORBBALL.goals.some(g=>distance(g,q)<ORBBALL.itemClear+1))gap=-1;if(gap>best){p=q;best=gap;}if(gap>EVENT.items.spacing)break;}
    next.drops.push({x:Math.round(limit(p.x,90,MM.width-90)),y:Math.round(limit(p.y,90,MM.height-90)),t:start});}
-  // Minefield: spots spread apart, away from ships (as they are when it is announced), wells and pads (the best of 40 tries).
+  // Minefield: spots spread apart, away from ships (as they are when it is announced), the mines already out, the mine
+  // bays, wells and pads (the best of 40 tries).
   if(kind==='mines')for(let i=0;i<MINE.count;i++){let p=null,best=-1;
    for(let k=0;k<40;k++){const q=this.freePoint(60);let s=2;for(const o of next.drops)s=Math.min(s,distance(o,q)/MINE.spacing);
+    for(const o of this.mines)s=Math.min(s,distance(o,q)/MINE.spacing);for(const o of this.bays||[])s=Math.min(s,distance(o,q)/MINE.spacing);
     for(const a of this.actors)if(a.alive)s=Math.min(s,distance(a,q)/MINE.clear);for(const o of [...this.wells,...this.pads])s=Math.min(s,distance(o,q)/150);if(s>best){best=s;p=q;}if(s>=1)break;}
    next.drops.push({x:Math.round(limit(p.x,90,MM.width-90)),y:Math.round(limit(p.y,90,MM.height-90)),t:start});}
   return next;}
@@ -1564,10 +1597,16 @@ const WIRE_ORBBALL_FIELDS=['assists','saves'],WIRE_ACTOR_FIELDS_OB=[...WIRE_ACTO
 const WIRE_GRIND_FIELDS=['tags','denies'],WIRE_ACTOR_FIELDS_GD=[...WIRE_ACTOR_FIELDS,...WIRE_GRIND_FIELDS];
 const wireDust=(w,visible)=>(w.stardust||[]).filter(visible).map(m=>[m.id,Math.round(m.x),Math.round(m.y)]);
 const unwireDust=list=>(list||[]).map(([id,x,y])=>({id,x,y}));
-// Mines (the Minefield event): [id, x, y, vx, vy, owner id, owned until, fuse runs out at (0 unlit), armed at]; windows that
-// ended are sent as zero and trailing zeros are dropped. Sent whole every update while there are any (absent otherwise).
-const wireMines=w=>(w.mines||[]).filter(m=>!m.dead).map(m=>{const own=m.ownUntil>w.time;return wireTrim([m.id,wireDigits(m.x,1),wireDigits(m.y,1),wireDigits(m.vx,1),wireDigits(m.vy,1),own?m.owner:0,own?r2(m.ownUntil):0,m.fuseAt?r2(m.fuseAt):0,m.armAt>w.time?r2(m.armAt):0]);});
-const unwireMines=list=>(list||[]).map(([id,x,y,vx=0,vy=0,owner=0,ownUntil=0,fuseAt=0,armAt=0])=>({id,x,y,prevX:x,prevY:y,vx,vy,owner,ownUntil,fuseAt,armAt}));
+// Mines: [id, x, y, vx, vy, owner id, owned until, fuse runs out at (0 unlit), armed at, bay (1-based; 0 for the
+// Minefield's own), fizzles at (a bay's mine left far from its bay, the Minefield's own when it ends; 0 none)]; windows
+// that ended are sent as zero and trailing zeros are dropped. Sent whole every update while there are any (absent otherwise).
+const wireMines=w=>(w.mines||[]).filter(m=>!m.dead).map(m=>{const own=m.ownUntil>w.time;return wireTrim([m.id,wireDigits(m.x,1),wireDigits(m.y,1),wireDigits(m.vx,1),wireDigits(m.vy,1),own?m.owner:0,own?r2(m.ownUntil):0,m.fuseAt?r2(m.fuseAt):0,m.armAt>w.time?r2(m.armAt):0,m.bay||0,m.endAt?r2(m.endAt):0]);});
+const unwireMines=list=>(list||[]).map(([id,x,y,vx=0,vy=0,owner=0,ownUntil=0,fuseAt=0,armAt=0,bay=0,endAt=0])=>({id,x,y,prevX:x,prevY:y,vx,vy,owner,ownUntil,fuseAt,armAt,bay,endAt}));
+// Mine bays: where they are (by: [[x, y], ...], with the map) and, every update, when each one's next mine lands (mq: 0
+// while it holds one). Both absent where there are none (Orbball) or no mines may show (a page in the room is too old).
+const wireBays=w=>w.bays?.length?w.bays.map(b=>[b.x,b.y]):undefined;
+const wireBayWait=w=>w.bays?.length&&!w.noMines?w.bays.map(b=>b.mine?0:r2(b.readyAt)):undefined;
+const unwireBays=(by,mq)=>by&&mq?by.map(([x,y],i)=>({x,y,mine:mq[i]?0:1,readyAt:mq[i]||0})):[];
 // Power-up pads: [x, y, kind (-1 while charging), readyAt].
 const wirePads=w=>(w.pads||[]).map(p=>[p.x,p.y,p.kind,Math.round(p.readyAt*10)/10]);
 const unwirePads=list=>(list||[]).map(([x,y,kind,readyAt])=>({x,y,kind,readyAt}));
@@ -1622,14 +1661,14 @@ function encodeWireWorld(w,selfId,view){
  const visible=wireVisibility(w,selfId,view);
  return {wire:2,time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),gd:wireGrind(w),gt:wireTags(w),cr:wireCrown(w),ic:wireInflation(w),ob:wireOrbball(w),
   a:w.actors.filter(a=>!a.parked).map(a=>[(w.mode==='orbball'?WIRE_ACTOR_FIELDS_OB:w.mode==='grind'?WIRE_ACTOR_FIELDS_GD:WIRE_ACTOR_FIELDS).map(k=>a[k]??0),a.pieces.map(p=>[p.slot,p.item.id,p.item.kind])]),
-  mn:w.mines?.length?wireMines(w):undefined,sd:wireDust(w,visible),g:w.ground.filter(visible).map(p=>[p.id,wireRound(p.x),wireRound(p.y),p.kind,wireRound(p.vx),wireRound(p.vy),p.pickupAt,p.ignoreId,p.ignoreUntil,p.expiresAt,...(p.cash>0?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin||0,p.cash]:p.origin?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin]:p.repelUntil>w.time?[Number(Boolean(p.hot)),r2(p.repelUntil)]:p.hot?[1]:[])]),
+  mn:w.mines?.length?wireMines(w):undefined,by:wireBays(w),mq:wireBayWait(w),sd:wireDust(w,visible),g:w.ground.filter(visible).map(p=>[p.id,wireRound(p.x),wireRound(p.y),p.kind,wireRound(p.vx),wireRound(p.vy),p.pickupAt,p.ignoreId,p.ignoreUntil,p.expiresAt,...(p.cash>0?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin||0,p.cash]:p.origin?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin]:p.repelUntil>w.time?[Number(Boolean(p.hot)),r2(p.repelUntil)]:p.hot?[1]:[])]),
   s:w.shots.filter(visible).map(s=>[s.item.id,s.item.kind,s.owner,wireRound(s.x),wireRound(s.y),wireRound(s.vx),wireRound(s.vy),s.life,s.bounces,...(s.pierce?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil||0),1,...(s.passId?[s.passId]:[])]:s.deflectTrailUntil>w.time?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil)]:s.seek?[1]:[])])};
 }
 function decodeWireWorld(w){
  if(w?.wire!==2)return w;
  return {time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt),effects:[],labels:[],
   actors:w.a.map(([values,pieces])=>{const a=Object.fromEntries((w.ob?WIRE_ACTOR_FIELDS_OB:w.gd?WIRE_ACTOR_FIELDS_GD:WIRE_ACTOR_FIELDS).map((k,i)=>[k,values[i]]));a.pieces=pieces.map(([slot,id,kind])=>({slot,item:{id,kind,color:WIRE_METALS[kind]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0}));return a;}),
-  stardust:unwireDust(w.sd),mines:unwireMines(w.mn),ground:w.g.map(([id,x,y,kind,vx,vy,pickupAt,ignoreId=0,ignoreUntil=0,expiresAt=Infinity,hot=0,repelUntil=0,origin=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,...(cash?{cash}:{})})),
+  stardust:unwireDust(w.sd),mines:unwireMines(w.mn),bays:unwireBays(w.by,w.mq),ground:w.g.map(([id,x,y,kind,vx,vy,pickupAt,ignoreId=0,ignoreUntil=0,expiresAt=Infinity,hot=0,repelUntil=0,origin=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,...(cash?{cash}:{})})),
   shots:w.s.map(([id,kind,owner,x,y,vx,vy,life,bounces,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
 }
 
@@ -1663,7 +1702,8 @@ class WireSender{
   // Grind's loose tags change only when one drops, is taken or fades: between keyframes a change-only client gets the
   // list only when it changed (the receiver keeps the last one).
   const tags=wireTags(w);if(tags){const text=JSON.stringify(tags);if(!delta||key||text!==this.tagText){out.gt=tags;this.tagText=text;}}
-  if(key)Object.assign(out,{key:1,duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers});
+  if(key)Object.assign(out,{key:1,duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,by:wireBays(w)});
+  out.mq=wireBayWait(w);
   const feed=JSON.stringify(w.feed);if(key||feed!==this.feed){out.feed=w.feed;this.feed=feed;}
   // Empty seats (a room without bots) are left out: clients only ever see the pilots in play.
   const actors=w.actors.filter(a=>!a.parked);
@@ -1706,7 +1746,7 @@ class WireReceiver{
  // Returns null when a message refers to state this receiver never got; the next keyframe recovers.
  decode(w){
   if(w?.wire!==3)return decodeWireWorld(w);
-  if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.pieces.clear();this.values.clear();this.ground.clear();this.tags=null;}
+  if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.bayAt=w.by;this.pieces.clear();this.values.clear();this.ground.clear();this.tags=null;}
   if(!this.statics)return null;
   if(w.n!=null){if(!w.key&&w.n!==this.n+1)return this.lost();this.n=w.n;}
   if(w.feed)this.feed=w.feed;
@@ -1726,7 +1766,7 @@ class WireReceiver{
    actors.push(a);
   }
   return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt??this.tags),effects:[],labels:[],actors,
-   stardust:unwireDust(w.sd),mines:unwireMines(w.mn),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
+   stardust:unwireDust(w.sd),mines:unwireMines(w.mn),bays:unwireBays(this.bayAt,w.mq),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
    shots:w.s.map(([id,kind,owner,x,y,vx=0,vy=0,life=0,bounces=0,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
  }
  // After any gap, ignore updates until the next keyframe rather than building on stale state.
@@ -2252,10 +2292,11 @@ function reconcileMines(previous,next,now){
  function tutorialDone(){if(xp>0)return true;try{return localStorage.getItem('orbbitz-tutorial')==='done';}catch{return true;}}
  // then: 'quick' when a first-timer pressed Play online. The tutorial comes first, then (or on Skip) they go online.
  function startTutorial(then=null){const keep=[$('gameMode').value,$('difficulty').value];$('gameMode').value='ffa';$('difficulty').value='easy';start(0,{size:5,bots:true});$('gameMode').value=keep[0];$('difficulty').value=keep[1];modeChanged();save();
-  const me=game.human;game.calmUntil=45;tutorial={world:game,step:0,stepAt:game.time,lastT:game.time,dist:0,pull:0,shots:0,lastShot:me.lastShot,x:me.x,y:me.y,pieces:me.pieces.length,doneAt:0,then};showCoach();
+  // No mines (bays or Minefield) until the tutorial is over; the bays' mines then land with the usual warning.
+  const me=game.human;game.calmUntil=45;game.noMines=true;tutorial={world:game,step:0,stepAt:game.time,lastT:game.time,dist:0,pull:0,shots:0,lastShot:me.lastShot,x:me.x,y:me.y,pieces:me.pieces.length,doneAt:0,then};showCoach();
   if(then)toast('First, a one-minute tutorial. Then you go online.');}
  function tutorialThen(){const then=tutorial?.then;finishTutorial();if(then){toast('Finding your arena…');connectOnline(then);}return then;}
- function finishTutorial(){try{localStorage.setItem('orbbitz-tutorial','done');}catch{}tutorial=null;$('coach').hidden=true;}
+ function finishTutorial(){try{localStorage.setItem('orbbitz-tutorial','done');}catch{}if(tutorial?.world)tutorial.world.noMines=false;tutorial=null;$('coach').hidden=true;}
  function showCoach(){if(!tutorial)return;const s=TUTORIAL_STEPS[tutorial.step];$('coachStep').textContent=s?`TUTORIAL · STEP ${tutorial.step+1} OF ${TUTORIAL_STEPS.length}`:'TUTORIAL · ALL SET';
   $('coachText').textContent=s?(touchMode||coarsePointer?s.touch:s.desk):tutorial.then?'You\'re ready! Taking you online…':'You\'re ready! Finish the round, or try other modes and online play from the menu.';$('coachSkip').hidden=!s;}
  function watchTutorial(){if(!tutorial){$('coach').hidden=true;return;}if(tutorial.world!==game){tutorial=null;$('coach').hidden=true;return;}$('coach').hidden=state!=='playing';if(state!=='playing')return;
@@ -2838,7 +2879,7 @@ function reconcileMines(previous,next,now){
  // Target (the richest ship on the team, seen by both teams).
  const CASH_COLOR='#5ef08a',cashText=moneyText;
  // Money notes (Inflation): dropped cash as a green note with its amount, bobbing; it blinks in its last 5 s.
- // Mines (the Minefield event; MINE in the engine): proximity orbs - a dark orb with a red core and a dashed ring of three
+ // Mines (in every arena's mine bays and the Minefield event; MINE in the engine): proximity orbs - a dark orb with a red core and a dashed ring of three
  // chevrons that turns; as a ship's armor nears one the ring closes in, the chevrons turn to point at the core and it
  // flickers (it blows on touch); one caught in another blast flashes for its short fuse. Faint
  // field arcs show it is slightly magnetic; a magnet pulling it shows the Orbball tether in the puller's color, and a fast
@@ -2858,7 +2899,7 @@ function reconcileMines(previous,next,now){
  function drawMines(){const list=game.mines||[],now=performance.now(),t=now/1000,R=MINE.r,round=modeRound(),teams=game.teamPlay();
   if(mineRound!==round){mineRound=round;mineSeen=new Map();}
   const seen=new Map();
-  for(const m of list){const lit=m.fuseAt>0,blend=scrapBlend(m,now),mx=m.x+(m.blendX||0)*blend,my=m.y+(m.blendY||0)*blend;seen.set(m.id,{x:mx,y:my,lit});if(!visible(mx,my,140))continue;
+  for(const m of list){const lit=m.fuseAt>0,blend=scrapBlend(m,now),mx=m.x+(m.blendX||0)*blend,my=m.y+(m.blendY||0)*blend;seen.set(m.id,{x:mx,y:my,lit,bay:m.bay||0,endAt:m.endAt||0});if(!visible(mx,my,140))continue;
    const fuse=lit?limit(1-(m.fuseAt-game.time)/MINE.chain,0,1):0,arming=m.armAt>game.time?limit(1-(m.armAt-game.time)/MINE.arm,0,1):1,speed=hyp(m.vx||0,m.vy||0);
    const owner=m.ownUntil>game.time&&m.owner?actorById(m.owner):null,ownCol=owner?(teams&&owner.team!=null?CTF.colors[owner.team]:owner.color):'#9fb0c2';
    ctx.save();
@@ -2872,12 +2913,19 @@ function reconcileMines(previous,next,now){
    ctx.restore();
    // Danger: as a ship's armor nears the mine, its ring closes in and its core flickers faster (it blows on touch).
    let warn=0;if(!lit&&arming>=1)for(const a of game.actors){if(!a.alive||a.shieldUntil>game.time)continue;const k=1-limit((hyp(a.x-mx,a.y-my)-game.mineReach(a))/90,0,1);if(k>warn)warn=k;}
-   mineOrb(mx,my+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*(.56+2*warn)+m.id,lit?1:warn,lit?(Math.sin(t*40)>0?1:.4):warn>.3?(Math.sin(t*(12+30*warn))>0?warn:0):0,.35+.65*arming);}
-  // Mines only vanish by blowing up or when the event ends, so one gone while it runs blew (only chained ones show a fuse).
+   // A bay's mine left far from its bay fades over its last 3 s before it fizzles.
+   const fade=m.bay&&m.endAt&&!lit?.3+.7*limit((m.endAt-game.time)/3,0,1):1;
+   mineOrb(mx,my+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*(.56+2*warn)+m.id,lit?1:warn,lit?(Math.sin(t*40)>0?1:.4):warn>.3?(Math.sin(t*(12+30*warn))>0?warn:0):0,(.35+.65*arming)*fade);}
+  // A mine that vanishes blew up (only chained ones show a fuse), unless it was due to fizzle: a bay's mine left far from
+  // its bay (its endAt), or the Minefield's own when it ends.
   const ev=game.arenaEvent,running=ev?.kind==='mines'&&game.time<ev.end-.25;
-  for(const [id,s] of mineSeen)if(!seen.has(id)){const blew=s.lit||running;mineBooms.push({x:s.x,y:s.y,at:now,lit:blew,seed:id});
+  for(const [id,s] of mineSeen)if(!seen.has(id)){const blew=s.lit||(s.bay?!(s.endAt&&game.time>=s.endAt-.3):running);mineBooms.push({x:s.x,y:s.y,at:now,lit:blew,seed:id});
    if(blew){const d=hyp(s.x-game.human.x,s.y-game.human.y);if(d<900){addShake(d<250?10:5,.3);play('boom');}}}
-  mineSeen=seen;}
+  mineSeen=seen;
+  // The first time a mine comes near (once per browser), say what it does.
+  if(!mineTipSeen&&state==='playing'&&!tutorial&&game.human?.alive)for(const m of list){if(m.armAt>game.time||hyp(m.x-game.human.x,m.y-game.human.y)>480)continue;
+   mineTipSeen=true;try{localStorage.setItem('orbbitz-mine-tip','seen');}catch{}toast('Mine! It blows up when it touches your orbit. Pull it with your magnet or shoot it at a rival.');break;}}
+ let mineTipSeen=(()=>{try{return localStorage.getItem('orbbitz-mine-tip')==='seen';}catch{return true;}})();
  // The blast (0.7 s): smoke, a hot glow, a white core, a shockwave ring out to the blast's reach and sparks; an unlit mine
  // just puffs out (0.4 s).
  function drawMineBooms(){const now=performance.now();for(let i=mineBooms.length-1;i>=0;i--){const b=mineBooms[i],life=b.lit?700:400,k=(now-b.at)/life;if(k>=1){mineBooms.splice(i,1);continue;}if(!visible(b.x,b.y,200))continue;
@@ -3040,6 +3088,19 @@ function reconcileMines(previous,next,now){
     ctx.fillStyle='#7fa3b8b0';ctx.font='600 9px '+HUD_FONT;ctx.textAlign='center';ctx.fillText(Math.ceil(left)+'s',pad.x,pad.y+46);}
    ctx.restore();}
  }
+ // Mine bays (MINE in the engine): a floor marking where a mine sits - a faint red disc ringed by six short red dashes
+ // (unlike cover, a solid hexagon). Empty, it shows how long until its next mine (a red arc filling up and the seconds);
+ // in the last 3 s the Minefield's landing marker closes in on it.
+ function bays(){const list=game.bays||[];if(!list.length)return;const t=performance.now()/1000;
+  for(const b of list){if(!visible(b.x,b.y,90))continue;const left=b.mine?0:Math.max(0,b.readyAt-game.time);ctx.save();
+   ctx.globalAlpha=b.mine?.55:.9;ctx.fillStyle='rgba(255,90,102,.08)';ctx.beginPath();ctx.arc(b.x,b.y,32,0,TAU);ctx.fill();
+   ctx.strokeStyle='rgba(255,90,102,.6)';ctx.lineWidth=2.5;ctx.lineCap='round';for(let i=0;i<6;i++){const a=(i+.5)*TAU/6;ctx.beginPath();ctx.arc(b.x,b.y,32,a-.22,a+.22);ctx.stroke();}
+   ctx.globalAlpha=1;
+   if(!b.mine){const charge=1-Math.min(1,left/MINE.refill);ctx.strokeStyle='rgba(255,111,122,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,14,-Math.PI/2,-Math.PI/2+charge*TAU);ctx.stroke();
+    if(left>EVENT.warn){ctx.fillStyle='rgba(255,150,158,.75)';ctx.font='600 9px '+HUD_FONT;ctx.textAlign='center';ctx.fillText(Math.ceil(left)+'s',b.x,b.y+44);}
+    else{const k=1-left/EVENT.warn;ctx.globalAlpha=.4+.3*Math.sin(t*8);ctx.strokeStyle=MINE.color;ctx.lineWidth=2;ctx.setLineDash(MINE_DASH);ctx.beginPath();ctx.arc(b.x,b.y,MINE.r+10+40*(1-k),0,TAU);ctx.stroke();ctx.setLineDash(NO_DASH);
+     ctx.globalAlpha=.25+.35*k;ctx.fillStyle=MINE.color;ctx.beginPath();ctx.arc(b.x,b.y,MINE.r*.5*k+2,0,TAU);ctx.fill();}}
+   ctx.restore();}}
  const POWER_HINTS={rapid:'Double fire rate',leech:'Latched on: stealing their armor',deflector:'Shots bounce off your armor',seeker:'Shots curve toward enemies',phase:'Untouchable, cannot fire',scatter:'Three pieces per shot',vortex:'Scrap swirls to the pad',pierce:'Shots slip past one orbital'};
  const POWER_TOASTS={rapid:'RAPID RAIL: fire twice as fast.',leech:'LEECH: latch onto a nearby rival and pull their armor down the tether.',deflector:'DEFLECTOR: shots that hit your armor bounce back.',seeker:'SEEKER ROUNDS: your shots curve toward enemies.',phase:'PHASE: shots pass through you, but you cannot fire.',scatter:'SCATTER SHOT: every shot fires three pieces.',pierce:'PIERCING SHOT: your shots slip past the first orbital they hit and break the next one.',vortex:'SCRAP VORTEX: loose scrap is swirling into the pad. Go claim it!'};
  function powerAuras(){
@@ -3777,8 +3838,10 @@ function reconcileMines(previous,next,now){
   if(game.mode==='grind'){GRIND.banks.forEach((b,team)=>{mc.strokeStyle=CTF.colors[team];mc.globalAlpha=.75;mc.lineWidth=1.5;mc.beginPath();mc.arc(b.x*sx,b.y*sy,GRIND.bankR*sx,0,TAU);mc.stroke();});
    for(const g of game.tags||[]){mc.globalAlpha=g.until-game.time<5?.5:.95;mc.fillStyle=CTF.colors[g.team];mc.fillRect(g.x*sx-1.6,g.y*sy-2,3.2,4);}mc.globalAlpha=1;}
   if(game.mode==='crown'&&game.crown&&game.crown.state>=0){const c=game.crown;mc.fillStyle=CROWN.color;mc.globalAlpha=c.state===1?.6+.4*Math.sin(performance.now()/110):1;mc.beginPath();mc.arc(c.x*sx,c.y*sy,c.state===1?4.2:3.6,0,Math.PI*2);mc.fill();mc.globalAlpha=1;}
-  // Mines: red dots (a lit one blinks); before a Minefield starts, rings where they will land.
-  {const e=game.arenaEvent,blink=Math.sin(performance.now()/90)>0;mc.fillStyle=MINE.color;for(const m of game.mines||[]){mc.globalAlpha=m.fuseAt>0&&!blink?.35:1;mc.beginPath();mc.arc(m.x*sx,m.y*sy,3,0,TAU);mc.fill();}
+  // Mines: red dots (a lit one blinks) and faint red rings on the mine bays; before a Minefield starts, rings where they
+  // will land.
+  {const e=game.arenaEvent,blink=Math.sin(performance.now()/90)>0;mc.strokeStyle=MINE.color;mc.lineWidth=1;for(const b of game.bays||[]){mc.globalAlpha=b.mine?.3:.55;mc.beginPath();mc.arc(b.x*sx,b.y*sy,4.5,0,TAU);mc.stroke();}
+   mc.fillStyle=MINE.color;for(const m of game.mines||[]){mc.globalAlpha=m.fuseAt>0&&!blink?.35:1;mc.beginPath();mc.arc(m.x*sx,m.y*sy,3,0,TAU);mc.fill();}
    if(e?.kind==='mines'&&game.time<e.start){mc.strokeStyle=MINE.color;mc.lineWidth=1.2;mc.globalAlpha=.7;for(const d of e.drops){mc.beginPath();mc.arc(d.x*sx,d.y*sy,4,0,TAU);mc.stroke();}}mc.globalAlpha=1;}
   {const b=game.bountyTarget?.();if(b){mc.globalAlpha=.75+.25*Math.sin(performance.now()/110);bountyBadge(mc,b.x*sx,b.y*sy,5);mc.globalAlpha=1;}}
   if(game.mode==='inflation'){for(const d of game.ground)if(d.cash>0){mc.globalAlpha=.85;mc.fillStyle=CASH_COLOR;mc.fillRect(d.x*sx-1.5,d.y*sy-1.5,3,3);}for(const a of game.hvts()){mc.globalAlpha=.75+.25*Math.sin(performance.now()/110);hvtBadge(mc,a.x*sx,a.y*sy,5.5,a.team===game.human.team);}mc.globalAlpha=1;}
@@ -4006,7 +4069,7 @@ function reconcileMines(previous,next,now){
    if(ballSpot(performance.now())&&visible(BALL_AT.x,BALL_AT.y,60)){ctx.globalAlpha=.7*fade;ctx.drawImage(softSprite(O.color),BALL_AT.x-46,BALL_AT.y-46,92,92);if(game.ball.state!==1){ctx.globalAlpha=fade;ctx.drawImage(pearl(),BALL_AT.x-O.r-3,BALL_AT.y-O.r-3);}}}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
