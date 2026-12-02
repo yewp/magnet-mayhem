@@ -296,15 +296,28 @@ const POWER=Object.freeze({first:20,recharge:25,radius:34,
 //            (up to 70) plus 16 rich pieces fly out, and ships right next to it lose 2 pieces.
 //  items     20 s Item Rush: 8 extra power-up pads appear at spots marked 3 s ahead, every pad is loaded,
 //            and a taken pad reloads after 2.5 s. When it ends the extra pads vanish.
-const EVENTS=['rain','jackpot','blackout','polarity','comet','collapse','hole','items'];
-const EVENT_LABELS={rain:'GOLD RUSH',jackpot:'JACKPOT DROP',blackout:'BLACKOUT',polarity:'REVERSE POLARITY',comet:'COMET SHOWER',collapse:'COLLAPSE',hole:'BLACK HOLE',items:'ITEM RUSH'};
-const EVENT_COLORS={rain:'#ffd34d',jackpot:'#5ef0a0',blackout:'#9aa7ff',polarity:'#ff5c5c',comet:'#eef3ff',collapse:'#ff8a3d',hole:'#b48cff',items:'#f27bff'};
+//  mines     MINEFIELD, 30 s: proximity mines drop at spots marked 3 s ahead (see MINE); those left fizzle at the end.
+const EVENTS=['rain','jackpot','blackout','polarity','comet','collapse','hole','items','mines'];
+const EVENT_LABELS={rain:'GOLD RUSH',jackpot:'JACKPOT DROP',blackout:'BLACKOUT',polarity:'REVERSE POLARITY',comet:'COMET SHOWER',collapse:'COLLAPSE',hole:'BLACK HOLE',items:'ITEM RUSH',mines:'MINEFIELD'};
+const EVENT_COLORS={rain:'#ffd34d',jackpot:'#5ef0a0',blackout:'#9aa7ff',polarity:'#ff5c5c',comet:'#eef3ff',collapse:'#ff8a3d',hole:'#b48cff',items:'#f27bff',mines:'#ff5a66'};
 const EVENT=Object.freeze({first:20,gapMin:26,gapMax:34,warn:3,jackpotWarn:5,collapseWarn:5,holeWarn:5,
- length:Object.freeze({rain:12,jackpot:20,blackout:12,polarity:22,comet:17.2,collapse:40,hole:25,items:20}),
+ length:Object.freeze({rain:12,jackpot:20,blackout:12,polarity:22,comet:17.2,collapse:40,hole:25,items:20,mines:30}),
  items:Object.freeze({pads:8,refill:2.5,spacing:230}),
  hole:Object.freeze({pullFrom:300,pullTo:1000,horizonFrom:20,horizonTo:110,shipPull:165,scrapPull:820,eatEvery:.2,spillMax:70,bonus:16,burstRadius:280,burstStrip:2}),
  ring:Object.freeze({radius:560,close:9,open:4,shedEvery:.45,coreEvery:2,grace:.3,shedSpeed:420}),jackpot:Object.freeze({ring:150,unlock:5,decay:.25,steal:1.5,bonus:120,pieces:40}),repel:1100,blackoutAim:2.5});
 const EVENT_WARN=kind=>kind==='jackpot'?EVENT.jackpotWarn:kind==='collapse'?EVENT.collapseWarn:kind==='hole'?EVENT.holeWarn:EVENT.warn;
+// Mines (the MINEFIELD event): proximity orbs that behave like the Orbball ball. Each is slightly magnetic: it drifts
+// toward the nearest ship within driftRange (not a spawn-shielded or phased one) at `drift` px/s². A held magnet pulls it
+// like the ball (`pull` px/s² close in, falling to pullFloor of that at the edge of magnet range). A scrap shot that hits
+// it pushes it by shotPush of the shot's velocity and stops there. Whoever last pulled or shot it owns it for `own` s: a
+// knockout by its blast is theirs, and in team modes it cannot hurt (or be set off by) their team. It cannot go off for
+// `arm` s after it lands. A mine someone sent flying (owned, faster than `impact` px/s) blows up the moment it touches a
+// ship's armor (its core, with none); any other touch lights the fuse; `fuse` s later it blows where it
+// is: ships within `blast` px lose `strip` armor pieces (half as many in the outer 40%); one with fewer pieces than that
+// (its armor could not soak up the blast) or with its core within `core` px also takes a core hit, and other mines in the blast light their fuses. A lit mine still rolls (a shot can send it away), but nothing
+// pulls it any more. A room where any player's page is too old to show mines never gets the event (noMines).
+const MINE=Object.freeze({count:5,r:16,arm:1,drift:110,driftRange:220,pull:900,pullFloor:.3,shotPush:.33,drag:.9,maxSpeed:650,own:3,impact:180,
+ fuse:.4,blast:115,core:70,strip:6,eWall:.7,eCover:.6,spacing:320,clear:260,color:'#ff5a66'});
 // Bot play styles, spread over the bots: engage = how far they look for a fight, keep = favourite fighting range,
 // fire = farthest they shoot from,
 // reserve = armor kept back, aim = aim error multiplier, loot = how keen on scrap,
@@ -402,7 +415,7 @@ const ORBBALL=Object.freeze({
  kickoff:Object.freeze([Object.freeze({x:1240,y:1100}),Object.freeze({x:1560,y:1100})]),     // kickoff[t] = spot when team t conceded
  startArmor:12,spawnClear:330,itemClear:370,coverClear:450,
  goalPoints:150,assistPoints:50,savePoints:25,passWindow:3,assistWindow:10,saveLook:1.5,
- color:'#eef4ff',rim:'#cfd8e3',noEvents:Object.freeze(['collapse','jackpot','polarity','hole'])});
+ color:'#eef4ff',rim:'#cfd8e3',noEvents:Object.freeze(['collapse','jackpot','polarity','hole','mines'])});
 // Orbball bot tuning (used by the bot plan; reflex = how soon bots near a kick think again, by difficulty).
 const ORBBALL_BOT=Object.freeze({arrive:450,close:260,laneEnemy:55,laneReach:120,press:0,passMin:140,passMax:800,passBest:550,
  passHeld:6,panicHeld:8,ripPass:.3,chaseMagnet:280,receiveMagnet:300,secondMagnet:160,pokeEdge:.35,pokeRange:520,finishLine:500,finishRange:600,
@@ -460,7 +473,7 @@ class MagnetWorld{
   this.random=random;this.difficulty=difficulty;const durations={ctf:CTF.duration,teams:TEAMS.duration,grind:GRIND.duration,crown:CROWN.duration,inflation:INFLATION.duration,orbball:ORBBALL.duration};this.duration=duration===MM.duration&&durations[this.mode]?durations[this.mode]:duration;this.time=0;this.nextId=1;this.finished=false;this.ground=[];this.shots=[];this.effects=[];this.labels=[];this.events=[];this.feed=[];
   this.map=MAPS[map]?map:0;const layout=MAPS[this.map];
   this.wells=layout.wells.map(w=>({...w}));
-  this.pads=layout.pads.map(p=>({...p,kind:-1,readyAt:POWER.first}));this.vortices=[];this.stardust=[];this.arenaEvent=null;this.nextEventAt=EVENT.first;this.lastEvent=null;
+  this.pads=layout.pads.map(p=>({...p,kind:-1,readyAt:POWER.first}));this.vortices=[];this.stardust=[];this.mines=[];this.arenaEvent=null;this.nextEventAt=EVENT.first;this.lastEvent=null;
   // Orbball drops cover that would sit in front of a goal (Scrapyard's two pillars).
   this.covers=layout.covers.filter(c=>this.mode!=='orbball'||ORBBALL.goals.every(g=>distance(c,g)>ORBBALL.coverClear)).map(c=>({...c}));
   if(ctf){this.flags=CTF.bases.map((b,team)=>({team,x:b.x,y:b.y,state:0,carrier:0,droppedAt:0}));this.captures=[0,0];this.winner=-1;}
@@ -1019,6 +1032,14 @@ class MagnetWorld{
   else if(enemy&&!shy){tx=enemy.x;ty=enemy.y;}
   // Team battle: with nothing else to do, head for the nearest enemy anywhere instead of drifting.
   else if((this.mode==='teams'||grind||cashMode)&&!shy){let far=null,fd=Infinity;for(const b of this.actors)if(b.alive&&!ally(b)&&b!==a){const d=distance(a,b);if(d<fd){fd=d;far=b;}}if(far){tx=far.x;ty=far.y;}}
+  // Mines: keep clear of them (lit ones most), never hold the magnet with one in range, and shoot one that lines up with
+  // an enemy beyond it (the mine within 480 px, the enemy within 420 px past it).
+  let mineShot=null;if(this.mines?.length&&!bp){const mrange=magnetRange();let bestMs=-Infinity;
+   for(const m of this.mines){if(m.dead||this.mineSafe(m,a))continue;const dx=a.x-m.x,dy=a.y-m.y,d=hyp(dx,dy)||1;
+    if(d<210){const w=(210-d)/210*(m.fuseAt?2.2:1);tx+=dx/d*w*300;ty+=dy/d*w*300;}
+    if(d<mrange+80)a.magnet=false;
+    if(d>90&&d<480&&a.pieces.length>reserve&&!phase)for(const b of this.actors){if(b===a||!b.alive||ally(b)||b.shieldUntil>now)continue;const ex=b.x-m.x,ey=b.y-m.y,ed=hyp(ex,ey);if(ed>420||ed<40)continue;
+     const cos=(-dx*ex-dy*ey)/(d*ed);if(cos>.9){const ms=cos-ed/1000-d/1500;if(ms>bestMs){bestMs=ms;mineShot=m;}}}}}
   const hole=this.arenaEvent?.kind==='hole'&&now>=this.arenaEvent.start-EVENT.holeWarn&&now<this.arenaEvent.end?this.arenaEvent:null;
   if(hole){const H=EVENT.hole,h=this.holeHorizon(hole,now+1.5),danger=h+.3*(this.holePull(hole,now+1.5)-h)+40,hd=distance(a,hole);
    // Near the end, healthy bots wait just outside the burst for the payout; otherwise targets stay out of the strong pull.
@@ -1033,6 +1054,7 @@ class MagnetWorld{
   if(enemy){const vx=enemy.vx||0,vy=enemy.vy||0,seen=a.aimSeen;const juke=seen&&seen.id===enemy.id?Math.min(1.2,hyp(vx-seen.vx,vy-seen.vy)/250):.6;a.aimSeen={id:enemy.id,vx,vy};
    const lead=Math.min(.55,enemyDist/MM.shotSpeed),base=BOT_AIM[skill]*st.aim*(.35+2.4*juke)*(.8+.4*Math.min(1,enemyDist/650))*(this.eventActive('blackout')?EVENT.blackoutAim:1);
    a.aimErr=(a.aimErr||0)*.5+(this.random()-.5)*base*1.6;a.aim=Math.atan2(enemy.y+vy*lead-a.y,enemy.x+vx*lead-a.x)+a.aimErr;}
+  if(mineShot){const lead=hyp(mineShot.x-a.x,mineShot.y-a.y)/MM.shotSpeed;a.aim=Math.atan2(mineShot.y+mineShot.vy*lead-a.y,mineShot.x+mineShot.vx*lead-a.x)+(a.aimErr||0)*.6;a.fire=!a.magnet&&now>a.shieldUntil;}
   if(bp)this.applyBallPlan(a,bp);
  }
  move(a,dt){const speed=245/(1+a.pieces.length*.012)*(a.magnet?.56:1)*rushFactor(a,this.time)*(a.human?1:this.difficulty==='easy'?.88:1)*(this.crown?.state===1&&this.crown.holder===a.id?CROWN.carry:1)*(this.ball?.state===1&&this.ball.holder===a.id?ORBBALL.carry:1),len=hyp(a.moveX,a.moveY),scale=len>1?1/len:1,f=1-Math.exp(-dt*11);a.vx+=(a.moveX*scale*speed-a.vx)*f;a.vy+=(a.moveY*scale*speed-a.vy)*f;a.x+=a.vx*dt;a.y+=a.vy*dt;const hole=this.arenaEvent;if(hole&&hole.kind==='hole'&&this.time>=hole.start&&this.time<hole.end)this.holeDrift(a,hole,dt);this.bound(a);}
@@ -1098,6 +1120,8 @@ class MagnetWorld{
    for(const c of this.covers){const t=movingHit(s.prevX,s.prevY,s.x,s.y,c.x,c.y,c.x,c.y,c.r+4);if(t!=null)test(t,{kind:'cover',c});}
    // Orbball: a loose ball (moved earlier this step) stops a shot; a held ball does not.
    if(this.mode==='orbball'&&this.ball.state===0&&!this.ball.latch){const b=this.ball,t=movingHit(s.prevX,s.prevY,s.x,s.y,b.prevX,b.prevY,b.x,b.y,ORBBALL.r+4);if(t!=null)test(t,BALL_HIT);}
+   // Mines (moved earlier this step) stop a shot and are pushed by it.
+   for(const m of this.mines||[])if(!m.dead){const t=movingHit(s.prevX,s.prevY,s.x,s.y,m.prevX,m.prevY,m.x,m.y,MINE.r+4);if(t!=null)test(t,{kind:'mine',m});}
    const shotStep=hyp(s.x-s.prevX,s.y-s.prevY);
    const ownerTeam=this.teamOf(s.owner);
    for(let i=0;i<this.actors.length;i++){const a=this.actors[i];if(!a.alive||a.id===s.owner||ownerTeam!=null&&a.team===ownerTeam||a.shieldUntil>this.time||hasPower(a,'phase',this.time))continue;
@@ -1123,6 +1147,7 @@ class MagnetWorld{
     else if(hit.kind==='core')this.hitCore(hit.a,s.owner);
     else if(hit.kind==='cover'){coverHitSink?.(hit.c,s.x,s.y,s.item.id);this.burst(s.x,s.y,'#9bb3c8',5,70);}
     else if(hit.kind==='ball'){this.pushBall(s);this.burst(s.x,s.y,ORBBALL.color,6,90);}
+    else if(hit.kind==='mine'){this.pushMine(hit.m,s);this.burst(s.x,s.y,MINE.color,6,90);}
     else this.burst(s.x,s.y,'#9bb3c8',5,70);
     const ignoreId=hit.kind==='armor'?0:(hit.a?.id??s.owner);
     this.drop(s.item,s.x,s.y,-s.vx*.12,-s.vy*.12,ignoreId,hit.a?HOT_SCRAP_SECONDS:.45,Boolean(hit.a));s.dead=true;break;
@@ -1166,7 +1191,7 @@ class MagnetWorld{
   for(const a of this.actors){if(!a.alive)continue;a.prevX=a.x;a.prevY=a.y;for(const p of a.pieces){p.prevX=p.x;p.prevY=p.y;}if(!a.human)this.think(a,dt);if(a.human&&this.humanMovementStep)this.humanMovementStep(a,dt);else this.move(a,dt);}
   for(let i=0;i<this.actors.length;i++){const a=this.actors[i];if(!a.alive)continue;for(let j=i+1;j<this.actors.length;j++){const b=this.actors[j];if(!b.alive)continue;const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy);if(d<33){const len=d||1,px=(d?dx/len:1)*(33-d)*.5,py=(d?dy/len:0)*(33-d)*.5;a.x-=px;a.y-=py;b.x+=px;b.y+=py;this.bound(a);this.bound(b);}}}
   for(const a of this.actors)if(a.alive){advanceShield(a,dt,this.time);this.updateOrbits(a);if(a.fire&&!(a.kickHold&&a.human))this.shoot(a);else if(!a.fire&&a.kickHold===1)a.kickHold=0;}
-  this.updateLeech();this.updateOrbball(dt);this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateGrind();this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
+  this.updateLeech();this.updateOrbball(dt);this.updateMines(dt);this.updateShots(dt);this.updateScrap(dt);this.updateStardust(dt);this.updatePads();this.updateEvents();this.updateCollapse();this.updateHole();this.updateFlags();this.updateGrind();this.updateCrown(dt);this.vortices=(this.vortices||[]).filter(v=>v.until>this.time);
   for(const a of this.actors){if(!a.alive){if(!a.parked&&this.time>=a.respawnAt)this.spawn(a);continue;}
    // Online only the room makes the trade; a client shows the progress and waits for it.
    const canRepair=a.hp<3&&a.pieces.length>=armorCapacity(a)&&this.time-a.lastHurt>REPAIR.calm&&this.time-a.lastShot>REPAIR.noFire&&inWell(this,a);
@@ -1421,13 +1446,14 @@ class MagnetWorld{
   if(!e){
    if(this.nextEventAt==null)this.nextEventAt=EVENT.first;
    if(this.time<this.nextEventAt)return;
-   const options=EVENTS.filter(k=>k!==this.lastEvent&&!(this.mode==='ctf'&&CTF.noEvents.includes(k))&&!(this.mode==='grind'&&GRIND.noEvents.includes(k))&&!(this.mode==='crown'&&CROWN.noEvents.includes(k))&&!(this.mode==='orbball'&&ORBBALL.noEvents.includes(k))),kind=options[Math.floor(this.random()*options.length)];
+   const options=EVENTS.filter(k=>k!==this.lastEvent&&!(k==='mines'&&this.noMines)&&!(this.mode==='ctf'&&CTF.noEvents.includes(k))&&!(this.mode==='grind'&&GRIND.noEvents.includes(k))&&!(this.mode==='crown'&&CROWN.noEvents.includes(k))&&!(this.mode==='orbball'&&ORBBALL.noEvents.includes(k))),kind=options[Math.floor(this.random()*options.length)];
    const start=this.time+EVENT_WARN(kind),end=start+EVENT.length[kind];
    if(end>this.duration-2){this.nextEventAt=Infinity;return;}
    this.arenaEvent=this.makeEvent(kind);this.lastEvent=kind;return;
   }
   if(this.time<e.start)return;
   if(e.kind==='items'&&!e.fired)this.startItemRush(e);
+  if(e.kind==='mines'&&!e.fired)this.startMinefield(e);
   // Gold Rush: every loose piece is gold while it lasts (pieces already gold stay gold afterwards).
   if(e.kind==='rain')for(const item of this.ground)if(!item.dead&&item.kind!==2){item.kind=2;item.color=METAL[2];}
   if(e.kind==='jackpot')this.updateJackpot(e);
@@ -1438,6 +1464,40 @@ class MagnetWorld{
   for(const d of e.drops){this.pads.push({x:d.x,y:d.y,kind:Math.floor(this.random()*POWERS.length),readyAt:e.start,temp:true});this.burst(d.x,d.y,EVENT_COLORS.items,14,150);}}
  endItemRush(){if(this.predictInteractions)return;this.pads=this.pads.filter(p=>!p.temp&&mapOf(this).pads.some(s=>s.x===p.x&&s.y===p.y));
   for(const pad of this.pads)if(pad.kind<0)pad.readyAt=Math.max(pad.readyAt,this.time+POWER.recharge*.5);}
+ // Minefield (see MINE). Online, only the room drops mines, lights fuses and blows them up; clients move them between
+ // updates with the same pulls, pushes and bounces, so they look smooth.
+ startMinefield(e){e.fired=true;if(this.predictInteractions)return;this.mines=e.drops.map(d=>({id:this.nextId++,x:d.x,y:d.y,prevX:d.x,prevY:d.y,vx:0,vy:0,owner:0,ownUntil:0,fuseAt:0,armAt:this.time+MINE.arm}));}
+ endMinefield(){if(!this.predictInteractions)this.mines=[];}
+ updateMines(dt){const list=this.mines;if(!list?.length)return;const M=MINE,now=this.time,room=!this.predictInteractions,range=magnetRange(),f=Math.exp(-M.drag*dt);
+  for(const m of list){m.prevX=m.x;m.prevY=m.y;
+   if(!m.fuseAt){let near=null,nd=M.driftRange;
+    for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now))continue;const d=distance(a,m);if(d<nd){nd=d;near=a;}}
+    if(near&&nd>1){m.vx+=(near.x-m.x)/nd*M.drift*dt;m.vy+=(near.y-m.y)/nd*M.drift*dt;}
+    let puller=null,most=0;for(const a of this.actors){if(!a.alive||!a.magnet||hasPower(a,'phase',now))continue;const d=distance(a,m);if(d>range||d<1)continue;
+     const p=M.pull*(M.pullFloor+(1-M.pullFloor)*(1-d/range));m.vx+=(a.x-m.x)/d*p*dt;m.vy+=(a.y-m.y)/d*p*dt;if(p>most){most=p;puller=a;}}
+    if(puller&&room){m.owner=puller.id;m.ownUntil=now+M.own;}}
+   m.vx*=f;m.vy*=f;const s=hyp(m.vx,m.vy);if(s>M.maxSpeed){m.vx*=M.maxSpeed/s;m.vy*=M.maxSpeed/s;}m.x+=m.vx*dt;m.y+=m.vy*dt;
+   if(m.x<M.r){m.x=M.r;m.vx=Math.abs(m.vx)*M.eWall;}else if(m.x>MM.width-M.r){m.x=MM.width-M.r;m.vx=-Math.abs(m.vx)*M.eWall;}
+   if(m.y<M.r){m.y=M.r;m.vy=Math.abs(m.vy)*M.eWall;}else if(m.y>MM.height-M.r){m.y=MM.height-M.r;m.vy=-Math.abs(m.vy)*M.eWall;}
+   for(const c of this.covers){const dx=m.x-c.x,dy=m.y-c.y,d=hyp(dx,dy),R=c.r+M.r;if(d>=R||d<1e-6)continue;const nx=dx/d,ny=dy/d,vn=m.vx*nx+m.vy*ny;m.x=c.x+nx*R;m.y=c.y+ny*R;if(vn<0){m.vx-=(1+M.eCover)*vn*nx;m.vy-=(1+M.eCover)*vn*ny;}}}
+  if(!room)return;
+  for(const m of list){if(m.dead)continue;if(m.fuseAt){if(now>=m.fuseAt)this.blastMine(m);continue;}if(now<m.armAt)continue;
+   for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now)||this.mineSafe(m,a))continue;if(distance(a,m)<this.mineReach(a)){if(now<m.ownUntil&&hyp(m.vx,m.vy)>M.impact)this.blastMine(m);else m.fuseAt=now+M.fuse;break;}}}
+  if(list.some(m=>m.dead))this.mines=list.filter(m=>!m.dead);}
+ // How close a mine gets before it touches a ship: its outermost armor piece (the orbit pulls in with the magnet), or its core.
+ mineReach(a){let r=MM.coreRadius;for(const p of a.pieces){const d=hyp(p.x-a.x,p.y-a.y)+7;if(d>r)r=d;}return r+MINE.r;}
+ // Team modes: while a pilot owns a mine it cannot hurt their team.
+ mineSafe(m,a){if(!m.owner||this.time>=m.ownUntil||!this.teamPlay())return false;const o=this.actors.find(b=>b.id===m.owner);return Boolean(o)&&o.team===a.team;}
+ pushMine(m,s){m.vx+=s.vx*MINE.shotPush;m.vy+=s.vy*MINE.shotPush;const v=hyp(m.vx,m.vy);if(v>MINE.maxSpeed){m.vx*=MINE.maxSpeed/v;m.vy*=MINE.maxSpeed/v;}
+  if(!this.predictInteractions){m.owner=s.owner;m.ownUntil=this.time+MINE.own;}}
+ blastMine(m){const M=MINE,now=this.time,owner=now<m.ownUntil?m.owner:0;m.dead=true;this.burst(m.x,m.y,M.color,34,280);
+  for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now)||this.mineSafe(m,a))continue;const d=distance(a,m);if(d>M.blast)continue;
+   const want=d<M.blast*.6?M.strip:Math.ceil(M.strip/2),n=Math.min(a.pieces.length,want);
+   if(n){const near=[...a.pieces].sort((p,q)=>hyp(p.x-m.x,p.y-m.y)-hyp(q.x-m.x,q.y-m.y)).slice(0,n);
+    for(const p of near){a.pieces.splice(a.pieces.indexOf(p),1);const ang=Math.atan2(p.y-m.y,p.x-m.x),sp=220+this.random()*140;this.drop(p.item,p.x,p.y,Math.cos(ang)*sp,Math.sin(ang)*sp,0,HOT_SCRAP_SECONDS,true);}}
+   if(owner&&owner!==a.id){a.lastAttacker=owner;a.lastAttackedAt=now;}
+   if(d<M.core||n<want)this.hitCore(a,owner!==a.id?owner:0,'A mine');}
+  for(const o of this.mines)if(!o.dead&&!o.fuseAt&&distance(o,m)<M.blast)o.fuseAt=now+M.fuse;}
  // Builds an event announced now (shared by the automatic schedule and the admin controls).
  makeEvent(kind){const start=this.time+EVENT_WARN(kind),end=start+EVENT.length[kind];
   const next={kind,start,end,x:0,y:0,drops:[],fired:false};
@@ -1451,10 +1511,15 @@ class MagnetWorld{
     // Orbball: never near a goal (the +1 covers the rounding below).
     if(this.mode==='orbball'&&ORBBALL.goals.some(g=>distance(g,q)<ORBBALL.itemClear+1))gap=-1;if(gap>best){p=q;best=gap;}if(gap>EVENT.items.spacing)break;}
    next.drops.push({x:Math.round(limit(p.x,90,MM.width-90)),y:Math.round(limit(p.y,90,MM.height-90)),t:start});}
+  // Minefield: spots spread apart, away from ships (as they are when it is announced), wells and pads (the best of 40 tries).
+  if(kind==='mines')for(let i=0;i<MINE.count;i++){let p=null,best=-1;
+   for(let k=0;k<40;k++){const q=this.freePoint(60);let s=2;for(const o of next.drops)s=Math.min(s,distance(o,q)/MINE.spacing);
+    for(const a of this.actors)if(a.alive)s=Math.min(s,distance(a,q)/MINE.clear);for(const o of [...this.wells,...this.pads])s=Math.min(s,distance(o,q)/150);if(s>best){best=s;p=q;}if(s>=1)break;}
+   next.drops.push({x:Math.round(limit(p.x,90,MM.width-90)),y:Math.round(limit(p.y,90,MM.height-90)),t:start});}
   return next;}
  // Finishes the current event as if its time ran out (an event that has not started yet just stops).
  endEvent(){const e=this.arenaEvent;if(!e)return false;
-  if(this.time>=e.start){if(e.kind==='items')this.endItemRush();if(e.kind==='hole')this.holeBurst(e);if(e.kind==='jackpot'&&!e.cracked)this.spillCrate(e);}
+  if(this.time>=e.start){if(e.kind==='items')this.endItemRush();if(e.kind==='mines')this.endMinefield();if(e.kind==='hole')this.holeBurst(e);if(e.kind==='jackpot'&&!e.cracked)this.spillCrate(e);}
   this.arenaEvent=null;this.nextEventAt=this.time+EVENT.gapMin+this.random()*(EVENT.gapMax-EVENT.gapMin);return true;}
  // Admin: announce a chosen event now (with its usual warning), ending any current one first.
  forceEvent(kind){if(!EVENTS.includes(kind))return false;if(this.arenaEvent)this.endEvent();this.arenaEvent=this.makeEvent(kind);this.lastEvent=kind;return true;}
@@ -1482,6 +1547,10 @@ const WIRE_ORBBALL_FIELDS=['assists','saves'],WIRE_ACTOR_FIELDS_OB=[...WIRE_ACTO
 const WIRE_GRIND_FIELDS=['tags','denies'],WIRE_ACTOR_FIELDS_GD=[...WIRE_ACTOR_FIELDS,...WIRE_GRIND_FIELDS];
 const wireDust=(w,visible)=>(w.stardust||[]).filter(visible).map(m=>[m.id,Math.round(m.x),Math.round(m.y)]);
 const unwireDust=list=>(list||[]).map(([id,x,y])=>({id,x,y}));
+// Mines (the Minefield event): [id, x, y, vx, vy, owner id, owned until, fuse runs out at (0 unlit), armed at]; windows that
+// ended are sent as zero and trailing zeros are dropped. Sent whole every update while there are any (absent otherwise).
+const wireMines=w=>(w.mines||[]).filter(m=>!m.dead).map(m=>{const own=m.ownUntil>w.time;return wireTrim([m.id,wireDigits(m.x,1),wireDigits(m.y,1),wireDigits(m.vx,1),wireDigits(m.vy,1),own?m.owner:0,own?r2(m.ownUntil):0,m.fuseAt?r2(m.fuseAt):0,m.armAt>w.time?r2(m.armAt):0]);});
+const unwireMines=list=>(list||[]).map(([id,x,y,vx=0,vy=0,owner=0,ownUntil=0,fuseAt=0,armAt=0])=>({id,x,y,prevX:x,prevY:y,vx,vy,owner,ownUntil,fuseAt,armAt}));
 // Power-up pads: [x, y, kind (-1 while charging), readyAt].
 const wirePads=w=>(w.pads||[]).map(p=>[p.x,p.y,p.kind,Math.round(p.readyAt*10)/10]);
 const unwirePads=list=>(list||[]).map(([x,y,kind,readyAt])=>({x,y,kind,readyAt}));
@@ -1536,14 +1605,14 @@ function encodeWireWorld(w,selfId,view){
  const visible=wireVisibility(w,selfId,view);
  return {wire:2,time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:wirePads(w),vx:wireVortices(w),cm:wireComets(w),ev:wireEvent(w),cf:wireCtf(w),tb:wireTeams(w),gd:wireGrind(w),gt:wireTags(w),cr:wireCrown(w),ic:wireInflation(w),ob:wireOrbball(w),
   a:w.actors.filter(a=>!a.parked).map(a=>[(w.mode==='orbball'?WIRE_ACTOR_FIELDS_OB:w.mode==='grind'?WIRE_ACTOR_FIELDS_GD:WIRE_ACTOR_FIELDS).map(k=>a[k]??0),a.pieces.map(p=>[p.slot,p.item.id,p.item.kind])]),
-  sd:wireDust(w,visible),g:w.ground.filter(visible).map(p=>[p.id,wireRound(p.x),wireRound(p.y),p.kind,wireRound(p.vx),wireRound(p.vy),p.pickupAt,p.ignoreId,p.ignoreUntil,p.expiresAt,...(p.cash>0?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin||0,p.cash]:p.origin?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin]:p.repelUntil>w.time?[Number(Boolean(p.hot)),r2(p.repelUntil)]:p.hot?[1]:[])]),
+  mn:w.mines?.length?wireMines(w):undefined,sd:wireDust(w,visible),g:w.ground.filter(visible).map(p=>[p.id,wireRound(p.x),wireRound(p.y),p.kind,wireRound(p.vx),wireRound(p.vy),p.pickupAt,p.ignoreId,p.ignoreUntil,p.expiresAt,...(p.cash>0?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin||0,p.cash]:p.origin?[Number(Boolean(p.hot)),p.repelUntil>w.time?r2(p.repelUntil):0,p.origin]:p.repelUntil>w.time?[Number(Boolean(p.hot)),r2(p.repelUntil)]:p.hot?[1]:[])]),
   s:w.shots.filter(visible).map(s=>[s.item.id,s.item.kind,s.owner,wireRound(s.x),wireRound(s.y),wireRound(s.vx),wireRound(s.vy),s.life,s.bounces,...(s.pierce?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil||0),1,...(s.passId?[s.passId]:[])]:s.deflectTrailUntil>w.time?[Number(Boolean(s.seek)),r2(s.deflectTrailUntil)]:s.seek?[1]:[])])};
 }
 function decodeWireWorld(w){
  if(w?.wire!==2)return w;
  return {time:w.time,duration:w.duration,finished:w.finished,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,feed:w.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt),effects:[],labels:[],
   actors:w.a.map(([values,pieces])=>{const a=Object.fromEntries((w.ob?WIRE_ACTOR_FIELDS_OB:w.gd?WIRE_ACTOR_FIELDS_GD:WIRE_ACTOR_FIELDS).map((k,i)=>[k,values[i]]));a.pieces=pieces.map(([slot,id,kind])=>({slot,item:{id,kind,color:WIRE_METALS[kind]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0}));return a;}),
-  stardust:unwireDust(w.sd),ground:w.g.map(([id,x,y,kind,vx,vy,pickupAt,ignoreId=0,ignoreUntil=0,expiresAt=Infinity,hot=0,repelUntil=0,origin=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,...(cash?{cash}:{})})),
+  stardust:unwireDust(w.sd),mines:unwireMines(w.mn),ground:w.g.map(([id,x,y,kind,vx,vy,pickupAt,ignoreId=0,ignoreUntil=0,expiresAt=Infinity,hot=0,repelUntil=0,origin=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,...(cash?{cash}:{})})),
   shots:w.s.map(([id,kind,owner,x,y,vx,vy,life,bounces,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
 }
 
@@ -1602,7 +1671,7 @@ class WireSender{
   // Loose scrap: between keyframes only new or changed pieces are sent (g), plus the ids
   // of pieces that left view or were collected (gx). Still scrap costs nothing.
   // Pickup and ignore windows that already ended are sent as zero.
-  out.sd=wireDust(w,visible);out.g=[];const seen=new Set();
+  out.sd=wireDust(w,visible);if(w.mines?.length)out.mn=wireMines(w);out.g=[];const seen=new Set();
   for(const p of w.ground){if(!visible(p))continue;
    const ignoring=p.ignoreUntil>t,entry=wireTrim([p.id,wireDigits(p.x,1),wireDigits(p.y,1),p.kind,wireDigits(p.expiresAt,1),
     wireDigits(p.vx,1),wireDigits(p.vy,1),p.pickupAt>t?wireDigits(p.pickupAt,2):0,ignoring?p.ignoreId:0,ignoring?wireDigits(p.ignoreUntil,2):0,p.hot?1:0,p.repelUntil>t?r2(p.repelUntil):0,p.origin||0,...(p.leechTo&&p.leechUntil>t?[p.leechTo,r2(p.leechUntil)]:p.cash>0?[0,0]:[]),...(p.cash>0?[p.cash]:[])]),text=entry.join(',');
@@ -1640,7 +1709,7 @@ class WireReceiver{
    actors.push(a);
   }
   return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt??this.tags),effects:[],labels:[],actors,
-   stardust:unwireDust(w.sd),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
+   stardust:unwireDust(w.sd),mines:unwireMines(w.mn),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
    shots:w.s.map(([id,kind,owner,x,y,vx=0,vy=0,life=0,bounces=0,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
  }
  // After any gap, ignore updates until the next keyframe rather than building on stale state.
@@ -1873,7 +1942,7 @@ function reconcileScrap(previous,next,now){
   if(!link.configured){lobbyStatus.classList.add('error');lobbyStatus.textContent='Online play is not configured for this build.';return;}
   disconnectOnline();lobbyBusy(true);lobbyStatus.classList.remove('error');lobbyStatus.textContent=action==='create'?'Creating your room…':'Finding your arena…';
   try{
-   const body={action,code,protocol:2,wire:2,orbball:1,grind:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',...(action==='create'?practiceChoices():{}),skin:look.skin,core:look.core,tail:look.tail,token:resume?.token};let data;
+   const body={action,code,protocol:2,wire:2,orbball:1,grind:1,mines:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',...(action==='create'?practiceChoices():{}),skin:look.skin,core:look.core,tail:look.tail,token:resume?.token};let data;
    // A code the Steam version cannot find among player-hosted rooms may be an arena room (shared from the web version).
    try{data=await socketLobby(link,body,AbortSignal.timeout(12000));}catch(error){if(!error.notHosted)throw error;link=webLink;data=await socketLobby(link,body,AbortSignal.timeout(12000));}
    const session={link,code:data.code,token:data.token,seq:Math.max(resume?.seq||0,data.ack||0),shot:Math.max(resume?.shot||0,data.shotAck||0),round:0,version:0,lastSnapshot:performance.now(),timer:null,sentMove:0,sentPrediction:null,failures:0,prediction:null,playback:new SnapshotPlayback()};online=session;
@@ -2216,7 +2285,7 @@ function reconcileScrap(previous,next,now){
  function getAudio(){if(!audio&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return null;if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{audio=new AC();}catch{}}if(audio?.state==='suspended')audio.resume().catch(()=>{});return audio;}
  // Orbball adds kick (a thump that drops like a shot), catch, goal (played twice, the second 0.12 s later), concede and
  // a high post clink; `delay` starts a sound that many seconds later.
- function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,kill:490,repair:620,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
+ function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death','boom'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,boom:90,kill:490,repair:620,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='boom'?22:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:type==='boom'?.08:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
  // Sound starts on (browsers only play it after the first tap or click); turning it off is remembered.
  function applySound(){$('soundBtn').classList.toggle('active',sound);$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');$('soundBtn').title=sound?'Turn sound off':'Turn sound on';$('soundWaves').setAttribute('d',sound?'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'m16 9 6 6m0-6-6 6');}
  $('soundBtn').onclick=()=>{sound=!sound;try{localStorage.setItem('orbbitz-sound',sound?'on':'off');}catch{}applySound();if(sound){getAudio();play('start');}};
@@ -2742,6 +2811,56 @@ function reconcileScrap(previous,next,now){
  // Target (the richest ship on the team, seen by both teams).
  const CASH_COLOR='#5ef08a',cashText=moneyText;
  // Money notes (Inflation): dropped cash as a green note with its amount, bobbing; it blinks in its last 5 s.
+ // Mines (the Minefield event; MINE in the engine): proximity orbs - a dark orb with a red core and a dashed ring of three
+ // chevrons that turns; while the fuse burns the ring closes in, the chevrons point at the core and the orb flashes. Faint
+ // field arcs show it is slightly magnetic; a magnet pulling it shows the Orbball tether in the puller's color, and a fast
+ // one trails ghosts in its owner's color (whose knockout it would be). A new mine fades in while it arms. A mine that
+ // vanishes while the event runs blew up: a blast plays where it was (with a shake and a thud when it is near you); those
+ // left when it ends puff out.
+ const MINE_DASH=[4,5],mineBooms=[];let mineSeen=new Map(),mineRound=null;
+ function mineOrb(x,y,R,spin,armed,flash,alpha){ctx.save();ctx.translate(x,y);ctx.globalAlpha=alpha;
+  const body=ctx.createRadialGradient(-R*.38,-R*.42,R*.1,0,0,R);body.addColorStop(0,'#4d5a6b');body.addColorStop(.55,'#1c2530');body.addColorStop(1,'#090e14');
+  ctx.fillStyle=body;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();ctx.strokeStyle='#05080d';ctx.lineWidth=1.4;ctx.stroke();
+  const heat=.75+.25*flash,core=ctx.createRadialGradient(0,0,0,0,0,R*.62);core.addColorStop(0,`rgba(255,190,190,${heat})`);core.addColorStop(.45,`rgba(255,59,77,${heat})`);core.addColorStop(1,'rgba(255,59,77,0)');
+  ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,R*.62,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(-R*.35,-R*.45,R*.32,R*.17,-.6,0,TAU);ctx.fill();
+  const rr=R+9-5*armed;ctx.rotate(spin);ctx.strokeStyle=`rgba(255,111,122,${.5+.4*armed})`;ctx.lineWidth=1.3;ctx.setLineDash(MINE_DASH);ctx.beginPath();ctx.arc(0,0,rr,0,TAU);ctx.stroke();ctx.setLineDash(NO_DASH);
+  ctx.fillStyle='#ff6f7a';for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.translate(rr,0);if(armed>.5)ctx.rotate(Math.PI);ctx.beginPath();ctx.moveTo(4.5,0);ctx.lineTo(-2.5,-4.5);ctx.lineTo(-.5,0);ctx.lineTo(-2.5,4.5);ctx.closePath();ctx.fill();ctx.restore();}
+  if(flash>0){ctx.rotate(-spin);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*flash*.45;ctx.fillStyle='#ffd8cc';ctx.beginPath();ctx.arc(0,0,R+1,0,TAU);ctx.fill();}
+  ctx.restore();}
+ function drawMines(){const list=game.mines||[],now=performance.now(),t=now/1000,R=MINE.r,range=magnetRange(),round=modeRound(),teams=game.teamPlay();
+  if(mineRound!==round){mineRound=round;mineSeen=new Map();}
+  const seen=new Map();
+  for(const m of list){const lit=m.fuseAt>0;seen.set(m.id,{x:m.x,y:m.y,lit});if(!visible(m.x,m.y,140))continue;
+   const fuse=lit?limit(1-(m.fuseAt-game.time)/MINE.fuse,0,1):0,arming=m.armAt>game.time?limit(1-(m.armAt-game.time)/MINE.arm,0,1):1,speed=hyp(m.vx||0,m.vy||0);
+   const owner=m.ownUntil>game.time&&m.owner?actorById(m.owner):null,ownCol=owner?(teams&&owner.team!=null?CTF.colors[owner.team]:owner.color):'#9fb0c2';
+   ctx.save();
+   if(!lit){ctx.globalCompositeOperation='lighter';ctx.strokeStyle=MINE.color;ctx.lineCap='round';
+    for(let k=0;k<3;k++){const r=R+13+k*8,a0=(k%2?-1:1)*t*(.8+k*.25)+k*2.1;ctx.globalAlpha=(.22-k*.05)*arming;ctx.lineWidth=1.4-k*.3;for(let j=0;j<3;j++){const a=a0+j*TAU/3;ctx.beginPath();ctx.arc(m.x,m.y,r,a,a+.55);ctx.stroke();}}
+    ctx.globalCompositeOperation='source-over';ctx.lineWidth=2;ctx.setLineDash(DASH_TETHER);ctx.lineDashOffset=-t*40;
+    for(const a of game.actors){if(!a.alive||!a.magnet||hasPower(a,'phase',game.time))continue;const d=hyp(a.x-m.x,a.y-m.y);if(d>range||d<1)continue;
+     ctx.globalAlpha=.15+.6*(MINE.pullFloor+(1-MINE.pullFloor)*(1-d/range));ctx.strokeStyle=teams&&a.team!=null?CTF.colors[a.team]:a.color;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(a.x,a.y);ctx.stroke();}
+    ctx.setLineDash(NO_DASH);ctx.lineDashOffset=0;}
+   if(speed>200){const ux=m.vx/speed,uy=m.vy/speed,k=Math.min(1,(speed-200)/250);ctx.fillStyle=ownCol;for(let i=1;i<=5;i++){ctx.globalAlpha=.3*(1-i/6)*k;ctx.beginPath();ctx.arc(m.x-ux*i*14,m.y-uy*i*14,R*(1-i*.09),0,TAU);ctx.fill();}}
+   if(lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.4*fuse;ctx.drawImage(softSprite('#ff3b4d'),m.x-70,m.y-70,140,140);ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=.9;ctx.strokeStyle='#ffe9e0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(m.x,m.y,R+6+46*(1-fuse),0,TAU);ctx.stroke();}
+   else{ctx.globalAlpha=.3*arming;ctx.drawImage(softSprite('#ff3b4d'),m.x-34,m.y-34,68,68);}
+   ctx.restore();
+   mineOrb(m.x,m.y+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*.56+m.id,lit?1:0,lit?(Math.sin(t*40)>0?1:.4):0,.35+.65*arming);}
+  // Mines only vanish by blowing up or when the event ends, so one gone while it runs blew (an impact never shows a fuse).
+  const ev=game.arenaEvent,running=ev?.kind==='mines'&&game.time<ev.end-.25;
+  for(const [id,s] of mineSeen)if(!seen.has(id)){const blew=s.lit||running;mineBooms.push({x:s.x,y:s.y,at:now,lit:blew,seed:id});
+   if(blew){const d=hyp(s.x-game.human.x,s.y-game.human.y);if(d<900){addShake(d<250?10:5,.3);play('boom');}}}
+  mineSeen=seen;}
+ // The blast (0.7 s): smoke, a hot glow, a white core, a shockwave ring out to the blast's reach and sparks; an unlit mine
+ // just puffs out (0.4 s).
+ function drawMineBooms(){const now=performance.now();for(let i=mineBooms.length-1;i>=0;i--){const b=mineBooms[i],life=b.lit?700:400,k=(now-b.at)/life;if(k>=1){mineBooms.splice(i,1);continue;}if(!visible(b.x,b.y,200))continue;
+  let s=b.seed>>>0;const rnd=()=>((s=(s*1664525+1013904223)>>>0)/4294967296),e=1-(1-k)*(1-k);ctx.save();
+  if(!b.lit){ctx.globalAlpha=.5*(1-k);ctx.fillStyle='#5b6676';for(let j=0;j<5;j++){const a=rnd()*TAU,r=8+20*e;ctx.beginPath();ctx.arc(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,6+8*e,0,TAU);ctx.fill();}ctx.restore();continue;}
+  ctx.globalAlpha=.5*(1-k);ctx.fillStyle='#3a3f48';for(let j=0;j<7;j++){const a=rnd()*TAU,r=30+60*e*rnd();ctx.beginPath();ctx.arc(b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,14+18*e,0,TAU);ctx.fill();}
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1-k;const g=120*e+30;ctx.drawImage(softSprite('#ffb36b'),b.x-g,b.y-g,2*g,2*g);ctx.globalAlpha=.9*(1-k);ctx.drawImage(softSprite('#ffffff'),b.x-36,b.y-36,72,72);
+  ctx.strokeStyle='#ffe2c2';ctx.lineWidth=4*(1-k)+1;ctx.beginPath();ctx.arc(b.x,b.y,30+(MINE.blast-30)*e,0,TAU);ctx.stroke();
+  ctx.strokeStyle='#ffcf7a';ctx.lineWidth=2;for(let j=0;j<16;j++){const a=rnd()*TAU,r0=18+70*e*rnd(),l=10+14*rnd();ctx.globalAlpha=(1-k)*(.5+.5*rnd());ctx.beginPath();ctx.moveTo(b.x+Math.cos(a)*r0,b.y+Math.sin(a)*r0);ctx.lineTo(b.x+Math.cos(a)*(r0+l),b.y+Math.sin(a)*(r0+l));ctx.stroke();}
+  ctx.restore();}}
  function drawMoney(){if(game.mode!=='inflation')return;const now=performance.now(),t=now/1000;for(const d of game.ground){if(!(d.cash>0))continue;const blend=scrapBlend(d,now),x=d.x+(d.blendX||0)*blend,y=d.y+(d.blendY||0)*blend;
   if(!visible(x,y,40)||d.expiresAt-game.time<5&&Math.sin(t*16)<0)continue;
   ctx.save();ctx.translate(x,y+Math.sin(t*3+d.id)*2);ctx.globalAlpha=game.time<d.pickupAt?.55:.3;ctx.drawImage(softSprite(CASH_COLOR),-28,-28,56,56);ctx.globalAlpha=game.time<d.pickupAt?.7:1;ctx.fillStyle='#174a2c';ctx.strokeStyle=CASH_COLOR;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-13,-8,26,16,3);ctx.fill();ctx.stroke();
@@ -3631,6 +3750,9 @@ function reconcileScrap(previous,next,now){
   if(game.mode==='grind'){GRIND.banks.forEach((b,team)=>{mc.strokeStyle=CTF.colors[team];mc.globalAlpha=.75;mc.lineWidth=1.5;mc.beginPath();mc.arc(b.x*sx,b.y*sy,GRIND.bankR*sx,0,TAU);mc.stroke();});
    for(const g of game.tags||[]){mc.globalAlpha=g.until-game.time<5?.5:.95;mc.fillStyle=CTF.colors[g.team];mc.fillRect(g.x*sx-1.6,g.y*sy-2,3.2,4);}mc.globalAlpha=1;}
   if(game.mode==='crown'&&game.crown&&game.crown.state>=0){const c=game.crown;mc.fillStyle=CROWN.color;mc.globalAlpha=c.state===1?.6+.4*Math.sin(performance.now()/110):1;mc.beginPath();mc.arc(c.x*sx,c.y*sy,c.state===1?4.2:3.6,0,Math.PI*2);mc.fill();mc.globalAlpha=1;}
+  // Mines: red dots (a lit one blinks); before a Minefield starts, rings where they will land.
+  {const e=game.arenaEvent,blink=Math.sin(performance.now()/90)>0;mc.fillStyle=MINE.color;for(const m of game.mines||[]){mc.globalAlpha=m.fuseAt>0&&!blink?.35:1;mc.beginPath();mc.arc(m.x*sx,m.y*sy,3,0,TAU);mc.fill();}
+   if(e?.kind==='mines'&&game.time<e.start){mc.strokeStyle=MINE.color;mc.lineWidth=1.2;mc.globalAlpha=.7;for(const d of e.drops){mc.beginPath();mc.arc(d.x*sx,d.y*sy,4,0,TAU);mc.stroke();}}mc.globalAlpha=1;}
   {const b=game.bountyTarget?.();if(b){mc.globalAlpha=.75+.25*Math.sin(performance.now()/110);bountyBadge(mc,b.x*sx,b.y*sy,5);mc.globalAlpha=1;}}
   if(game.mode==='inflation'){for(const d of game.ground)if(d.cash>0){mc.globalAlpha=.85;mc.fillStyle=CASH_COLOR;mc.fillRect(d.x*sx-1.5,d.y*sy-1.5,3,3);}for(const a of game.hvts()){mc.globalAlpha=.75+.25*Math.sin(performance.now()/110);hvtBadge(mc,a.x*sx,a.y*sy,5.5,a.team===game.human.team);}mc.globalAlpha=1;}
   if(game.mode==='orbball'&&game.ball){const O=ORBBALL,b=game.ball,pulse=.6+.4*Math.sin(performance.now()/110);mc.globalAlpha=1;for(let team=0;team<2;team++){mc.fillStyle=CTF.colors[team];mc.fillRect(team?w-3:0,(O.centre.y-O.half)*sy,3,2*O.half*sy);}
@@ -3648,7 +3770,7 @@ function reconcileScrap(previous,next,now){
   const label=EVENT_LABELS[e.kind];
   if(game.time<e.start)return label+' in '+Math.ceil(e.start-game.time)+'s';
   const me=game.human.id,pct=Math.floor((e.progress||0)*100),jackpotHint=e.contested?'Contested · clear the ring':e.owner===me?'Cracking · '+pct+'%':e.owner?'Being cracked · '+pct+'% · get in there':'Hold the ring alone to crack it';
-  const hints={rain:'Every loose piece is gold · grab them',jackpot:jackpotHint,comet:'Follow the glowing scrap trail',blackout:'Visibility reduced',polarity:'Magnets repel scrap',collapse:'Get inside · scrap outside is hot',hole:'Keep clear · it bursts at the end',items:'Power-ups everywhere · grab one'};
+  const hints={rain:'Every loose piece is gold · grab them',jackpot:jackpotHint,comet:'Follow the glowing scrap trail',blackout:'Visibility reduced',polarity:'Magnets repel scrap',collapse:'Get inside · scrap outside is hot',hole:'Keep clear · it bursts at the end',items:'Power-ups everywhere · grab one',mines:'Magnets pull them · shoot them at rivals'};
   return label+' · '+hints[e.kind];
  }
  // Comets: a spinning four-point star head, a thin twinkling tail, and a shower of sparks
@@ -3788,6 +3910,11 @@ function reconcileScrap(previous,next,now){
     ctx.beginPath();ctx.moveTo(64,0);ctx.lineTo(48,-8);ctx.lineTo(48,8);ctx.closePath();ctx.fill();ctx.restore();}
   }
   if(e.kind==='comet' && e.launched==null && !e.shower)drawScrapComet(e);
+  // Minefield: where each mine will land, a red ring closing in on a faint orb as the start nears.
+  if(e.kind==='mines'&&game.time<e.start){const k=1-Math.min(1,(e.start-game.time)/EVENT.warn),t=performance.now()/1000;ctx.save();
+   for(const d of e.drops){if(!visible(d.x,d.y,80))continue;ctx.globalAlpha=.4+.3*Math.sin(t*8);ctx.strokeStyle=MINE.color;ctx.lineWidth=2;ctx.setLineDash(MINE_DASH);ctx.beginPath();ctx.arc(d.x,d.y,MINE.r+10+40*(1-k),0,TAU);ctx.stroke();ctx.setLineDash(NO_DASH);
+    ctx.globalAlpha=.25+.35*k;ctx.fillStyle=MINE.color;ctx.beginPath();ctx.arc(d.x,d.y,MINE.r*.5*k+2,0,TAU);ctx.fill();}
+   ctx.restore();}
   // Item Rush: pulsing markers where the extra power-up pads will appear, closing in as the start nears.
   if(e.kind==='items'&&game.time<e.start){const left=e.start-game.time,t=performance.now()/1000,col=EVENT_COLORS.items;ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;
    for(const d of e.drops){if(!visible(d.x,d.y,80))continue;ctx.globalAlpha=.35+.3*Math.sin(t*8);ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.lineDashOffset=-t*20;ctx.beginPath();ctx.arc(d.x,d.y,30+left*12,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
@@ -3852,7 +3979,7 @@ function reconcileScrap(previous,next,now){
    if(ballSpot(performance.now())&&visible(BALL_AT.x,BALL_AT.y,60)){ctx.globalAlpha=.7*fade;ctx.drawImage(softSprite(O.color),BALL_AT.x-46,BALL_AT.y-46,92,92);if(game.ball.state!==1){ctx.globalAlpha=fade;ctx.drawImage(pearl(),BALL_AT.x-O.r-3,BALL_AT.y-O.r-3);}}}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle='#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawTails(drawNow);drawPilots();drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
