@@ -1910,6 +1910,14 @@ function reconcileScrap(previous,next,now){
  for(const item of next.ground)restore(item.id,item);
  for(const actor of next.actors)for(const p of actor.pieces)restore(p.item.id,p);
 }
+// Minefield: the page moves mines every frame (updateMines, look-only), and when a room update lands each mine keeps the
+// spot it was drawn at and eases the room's correction in, as scrap does, so it glides instead of hopping 20 times a second.
+function reconcileMines(previous,next,now){
+ if(!previous.mines?.length||!next.mines?.length)return;
+ const drawn=new Map();
+ for(const m of previous.mines){const blend=scrapBlend(m,now);drawn.set(m.id,[m.x+(m.blendX||0)*blend,m.y+(m.blendY||0)*blend]);}
+ for(const m of next.mines){const old=drawn.get(m.id);if(old)carryScrapPosition(m,old[0],old[1],now);}
+}
 
 
 (()=>{
@@ -2043,7 +2051,7 @@ function reconcileScrap(previous,next,now){
    online.nextTriggerFlash=receivedAt+1000*(kicked?ORBBALL.kickCooldown:MM.fireDelay*(rapidRail(next.human,next.time)?.5:1));
   }
   online.playback.present(next,next.human.id,0);for(const a of next.actors)next.updateOrbits(a,true);
-  if(sameRound)reconcileScrap(previous,next,receivedAt);
+  if(sameRound){reconcileScrap(previous,next,receivedAt);reconcileMines(previous,next,receivedAt);}
   if(next.ball)reconcileBall(sameRound?previous:null,next,receivedAt);
   game=next;online.version=data.version;online.round=data.round;online.humans=data.humans;online.maxPlayers=data.maxPlayers;online.queued=data.motion.queued||0;online.dropped=data.motion.dropped||0;online.updateGap=sameRound?((online.updateGap||receivedAt-online.lastSnapshot)*.8+(receivedAt-online.lastSnapshot)*.2):0;online.lastSnapshot=receivedAt;online.failures=0;updateRoomStrip();
   if(!initial&&!sameRound){cam.x=game.human.x;cam.y=game.human.y;show('playing');toast(`Fresh round on ${(MAPS[game.map]||MAPS[0]).name}.`);}
@@ -2146,6 +2154,8 @@ function reconcileScrap(previous,next,now){
     const step=Math.min(remaining,1/60);
     // Orbball: the loose ball rolls (look-only latch and goal-line hitch), a held one follows its drawn holder.
     game.updateOrbball(step);
+    // Minefield: mines drift, get pulled and get pushed by shots between updates (look-only: only the room blows them up).
+    game.updateMines(step);
     game.updateShots(step);
     game.updateScrap(step,false);
     remaining-=step;
@@ -2839,24 +2849,24 @@ function reconcileScrap(previous,next,now){
  function drawMines(){const list=game.mines||[],now=performance.now(),t=now/1000,R=MINE.r,range=magnetRange(),round=modeRound(),teams=game.teamPlay();
   if(mineRound!==round){mineRound=round;mineSeen=new Map();}
   const seen=new Map();
-  for(const m of list){const lit=m.fuseAt>0;seen.set(m.id,{x:m.x,y:m.y,lit});if(!visible(m.x,m.y,140))continue;
+  for(const m of list){const lit=m.fuseAt>0,blend=scrapBlend(m,now),mx=m.x+(m.blendX||0)*blend,my=m.y+(m.blendY||0)*blend;seen.set(m.id,{x:mx,y:my,lit});if(!visible(mx,my,140))continue;
    const fuse=lit?limit(1-(m.fuseAt-game.time)/MINE.chain,0,1):0,arming=m.armAt>game.time?limit(1-(m.armAt-game.time)/MINE.arm,0,1):1,speed=hyp(m.vx||0,m.vy||0);
    const owner=m.ownUntil>game.time&&m.owner?actorById(m.owner):null,ownCol=owner?(teams&&owner.team!=null?CTF.colors[owner.team]:owner.color):'#9fb0c2';
    ctx.save();
    if(!lit){ctx.globalCompositeOperation='lighter';ctx.strokeStyle=MINE.color;ctx.lineCap='round';
-    for(let k=0;k<3;k++){const r=R+13+k*8,a0=(k%2?-1:1)*t*(.8+k*.25)+k*2.1;ctx.globalAlpha=(.22-k*.05)*arming;ctx.lineWidth=1.4-k*.3;for(let j=0;j<3;j++){const a=a0+j*TAU/3;ctx.beginPath();ctx.arc(m.x,m.y,r,a,a+.55);ctx.stroke();}}
+    for(let k=0;k<3;k++){const r=R+13+k*8,a0=(k%2?-1:1)*t*(.8+k*.25)+k*2.1;ctx.globalAlpha=(.22-k*.05)*arming;ctx.lineWidth=1.4-k*.3;for(let j=0;j<3;j++){const a=a0+j*TAU/3;ctx.beginPath();ctx.arc(mx,my,r,a,a+.55);ctx.stroke();}}
     ctx.globalCompositeOperation='source-over';ctx.lineWidth=2;ctx.setLineDash(DASH_TETHER);ctx.lineDashOffset=-t*40;
-    for(const a of game.actors){if(!a.alive||!a.magnet||hasPower(a,'phase',game.time))continue;const d=hyp(a.x-m.x,a.y-m.y);if(d>range||d<1)continue;
-     ctx.globalAlpha=.15+.6*(MINE.pullFloor+(1-MINE.pullFloor)*(1-d/range));ctx.strokeStyle=teams&&a.team!=null?CTF.colors[a.team]:a.color;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(a.x,a.y);ctx.stroke();}
+    for(const a of game.actors){if(!a.alive||!a.magnet||hasPower(a,'phase',game.time))continue;const d=hyp(a.x-mx,a.y-my);if(d>range||d<1)continue;
+     ctx.globalAlpha=.15+.6*(MINE.pullFloor+(1-MINE.pullFloor)*(1-d/range));ctx.strokeStyle=teams&&a.team!=null?CTF.colors[a.team]:a.color;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(a.x,a.y);ctx.stroke();}
     ctx.setLineDash(NO_DASH);ctx.lineDashOffset=0;}
-   if(speed>200){const ux=m.vx/speed,uy=m.vy/speed,k=Math.min(1,(speed-200)/250);ctx.fillStyle=ownCol;for(let i=1;i<=5;i++){ctx.globalAlpha=.3*(1-i/6)*k;ctx.beginPath();ctx.arc(m.x-ux*i*14,m.y-uy*i*14,R*(1-i*.09),0,TAU);ctx.fill();}}
-   if(lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.4*fuse;ctx.drawImage(softSprite('#ff3b4d'),m.x-70,m.y-70,140,140);ctx.globalCompositeOperation='source-over';
-    ctx.globalAlpha=.9;ctx.strokeStyle='#ffe9e0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(m.x,m.y,R+6+46*(1-fuse),0,TAU);ctx.stroke();}
-   else{ctx.globalAlpha=.3*arming;ctx.drawImage(softSprite('#ff3b4d'),m.x-34,m.y-34,68,68);}
+   if(speed>200){const ux=m.vx/speed,uy=m.vy/speed,k=Math.min(1,(speed-200)/250);ctx.fillStyle=ownCol;for(let i=1;i<=5;i++){ctx.globalAlpha=.3*(1-i/6)*k;ctx.beginPath();ctx.arc(mx-ux*i*14,my-uy*i*14,R*(1-i*.09),0,TAU);ctx.fill();}}
+   if(lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.4*fuse;ctx.drawImage(softSprite('#ff3b4d'),mx-70,my-70,140,140);ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=.9;ctx.strokeStyle='#ffe9e0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(mx,my,R+6+46*(1-fuse),0,TAU);ctx.stroke();}
+   else{ctx.globalAlpha=.3*arming;ctx.drawImage(softSprite('#ff3b4d'),mx-34,my-34,68,68);}
    ctx.restore();
    // Danger: as a ship's armor nears the mine, its ring closes in and its core flickers faster (it blows on touch).
-   let warn=0;if(!lit&&arming>=1)for(const a of game.actors){if(!a.alive||a.shieldUntil>game.time)continue;const k=1-limit((hyp(a.x-m.x,a.y-m.y)-game.mineReach(a))/90,0,1);if(k>warn)warn=k;}
-   mineOrb(m.x,m.y+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*(.56+2*warn)+m.id,lit?1:warn,lit?(Math.sin(t*40)>0?1:.4):warn>.3?(Math.sin(t*(12+30*warn))>0?warn:0):0,.35+.65*arming);}
+   let warn=0;if(!lit&&arming>=1)for(const a of game.actors){if(!a.alive||a.shieldUntil>game.time)continue;const k=1-limit((hyp(a.x-mx,a.y-my)-game.mineReach(a))/90,0,1);if(k>warn)warn=k;}
+   mineOrb(mx,my+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*(.56+2*warn)+m.id,lit?1:warn,lit?(Math.sin(t*40)>0?1:.4):warn>.3?(Math.sin(t*(12+30*warn))>0?warn:0):0,.35+.65*arming);}
   // Mines only vanish by blowing up or when the event ends, so one gone while it runs blew (only chained ones show a fuse).
   const ev=game.arenaEvent,running=ev?.kind==='mines'&&game.time<ev.end-.25;
   for(const [id,s] of mineSeen)if(!seen.has(id)){const blew=s.lit||running;mineBooms.push({x:s.x,y:s.y,at:now,lit:blew,seed:id});
