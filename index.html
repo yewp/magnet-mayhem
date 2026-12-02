@@ -313,7 +313,8 @@ const EVENT_WARN=kind=>kind==='jackpot'?EVENT.jackpotWarn:kind==='collapse'?EVEN
 // hits it pushes it by shotPush of the shot's velocity and stops there. Whoever last pulled or shot it owns it for `own`
 // s: knocking out a rival with its blast is theirs (a pilot's own mine, or a teammate's, scores for nobody). It cannot go
 // off for `arm` s after it lands; after that it blows up the moment it touches a ship's armor (its core, with none). The
-// blast destroys every orbital (armor piece) within `blast` px of it - they shatter, nothing is left to collect - and hits
+// blast throws every orbital (armor piece) within `blast` px of it off as hot scrap - nobody can pull or collect it for
+// HOT_SCRAP_SECONDS - sprayed out from the ship at about `fling` px/s and a little harder away from the blast, and hits
 // the core of every ship within `blast` px and shoves each of those ships away from it (`knock` px/s close in, half that
 // at the edge; a ship's own steering takes it back within about 0.2 s, so it moves about 80 px). The blast wave also
 // throws loose scrap and other mines within pushR px outward (scrapPush px/s close in, none at the edge); mines it
@@ -321,7 +322,7 @@ const EVENT_WARN=kind=>kind==='jackpot'?EVENT.jackpotWarn:kind==='collapse'?EVEN
 // Online the arena decides the shove, so on the pilot's own screen it arrives a round trip late and the movement
 // prediction eases it in (motion.test.mjs measures it).
 const MINE=Object.freeze({count:5,r:16,arm:1,drift:110,driftRange:220,pull:900,pullFloor:.3,shotPush:.33,drag:.9,maxSpeed:650,own:3,
- chain:.25,blast:115,knock:900,scrapPush:650,pushR:190,eWall:.7,eCover:.6,spacing:320,clear:260,color:'#ff5a66'});
+ chain:.25,blast:115,knock:900,fling:260,scrapPush:650,pushR:190,eWall:.7,eCover:.6,spacing:320,clear:260,color:'#ff5a66'});
 // Bot play styles, spread over the bots: engage = how far they look for a fight, keep = favourite fighting range,
 // fire = farthest they shoot from,
 // reserve = armor kept back, aim = aim error multiplier, loot = how keen on scrap,
@@ -929,7 +930,9 @@ class MagnetWorld{
   if(credit&&!a.seen.has(item.id)){a.seen.add(item.id);const value=[6,10,18][item.kind];a.score+=value;if(this.mode==='inflation'&&!this.predictInteractions){a.cash=(a.cash||0)+(item.cash?Math.round(item.cash*overtimeRate(this,this.time)):full?Math.round(INFLATION.values[item.kind]*inflationRate(this,this.time)):0);item.cash=0;}if(a.human){const stolen=item.origin!==a.id;if(stolen)a.steals++;this.event('collect',{stolen,value});if(full){a.fullSalvage=(a.fullSalvage||0)+value;if(a===this.human&&this.mode!=='inflation')this.showSalvageTotal(value);}else if(stolen&&this.mode!=='inflation')this.label(item.x,item.y,`STOLEN +${value}`,'#ffda79');this.burst(item.x,item.y,item.color,3,45);}}
   return true;
  }
- drop(item,x,y,vx=0,vy=0,ignoreId=0,grace=.55,hot=false){item.x=limit(x,8,MM.width-8);item.y=limit(y,8,MM.height-8);item.vx=vx;item.vy=vy;item.dead=false;item.pickupAt=this.time+.14;item.hot=hot;item.ignoreId=ignoreId;item.ignoreUntil=this.time+grace;item.expiresAt=this.time+45;this.ground.push(item);}
+ // A dropped piece starts fresh: a Leech flight that brought it into an orbit ended there, so it never flies back to that
+ // pilot on its own (updateLeech starts a new flight after dropping a drained piece).
+ drop(item,x,y,vx=0,vy=0,ignoreId=0,grace=.55,hot=false){item.x=limit(x,8,MM.width-8);item.y=limit(y,8,MM.height-8);item.vx=vx;item.vy=vy;item.dead=false;item.pickupAt=this.time+.14;item.hot=hot;item.ignoreId=ignoreId;item.ignoreUntil=this.time+grace;item.expiresAt=this.time+45;item.leechTo=0;this.ground.push(item);}
  shoot(a){
   // Orbball: while you hold the ball, fire kicks it (even with no armor) and never fires scrap.
   if(this.mode==='orbball'&&this.ball.state===1&&this.ball.holder===a.id)return this.kickBall(a);
@@ -1492,19 +1495,25 @@ class MagnetWorld{
  mineReach(a){let r=MM.coreRadius;for(const p of a.pieces){const d=hyp(p.x-a.x,p.y-a.y)+7;if(d>r)r=d;}return r+MINE.r;}
  pushMine(m,s){m.vx+=s.vx*MINE.shotPush;m.vy+=s.vy*MINE.shotPush;const v=hyp(m.vx,m.vy);if(v>MINE.maxSpeed){m.vx*=MINE.maxSpeed/v;m.vy*=MINE.maxSpeed/v;}
   if(!this.predictInteractions){m.owner=s.owner;m.ownUntil=this.time+MINE.own;}}
- blastMine(m){const M=MINE,now=this.time,o=now<m.ownUntil&&m.owner?this.actors.find(b=>b.id===m.owner):null;m.dead=true;this.burst(m.x,m.y,M.color,34,280);
+ blastMine(m){const M=MINE,now=this.time,o=now<m.ownUntil&&m.owner?this.actors.find(b=>b.id===m.owner):null,thrown=new Set();m.dead=true;this.burst(m.x,m.y,M.color,34,280);
   for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now))continue;const d=distance(a,m);if(d>M.blast+130)continue;
-   // Every orbital the blast reaches is destroyed (sparks, no scrap); a ship whose core is out of reach keeps the rest.
-   const kept=[];for(const p of a.pieces){if(hyp(p.x-m.x,p.y-m.y)<M.blast)this.burst(p.x,p.y,p.item.color,4,170);else kept.push(p);}const lost=a.pieces.length-kept.length;a.pieces=kept;
+   // Every orbital the blast reaches is torn off as hot scrap (nobody can pull or collect it for HOT_SCRAP_SECONDS), sprayed
+   // out from the ship (fling px/s, give or take a quarter) and pushed a little harder away from the blast, on top of the
+   // ship's own speed. A ship whose core is out of reach keeps the rest.
+   const kept=[];for(const p of a.pieces){const b=hyp(p.x-m.x,p.y-m.y);if(b>=M.blast){kept.push(p);continue;}
+    const r=hyp(p.x-a.x,p.y-a.y)||1,s=M.fling*(.75+.5*this.random()),away=M.fling*.6/(b||1);
+    this.drop(p.item,p.x,p.y,a.vx+(p.x-a.x)/r*s+(p.x-m.x)*away,a.vy+(p.y-a.y)/r*s+(p.y-m.y)*away,0,HOT_SCRAP_SECONDS,true);thrown.add(p.item);}
+   const lost=a.pieces.length-kept.length;a.pieces=kept;
    if(d>M.blast&&!lost)continue;
    // Credit only for a rival: your own mine, or a teammate's, scores for nobody.
    const credit=o&&o!==a&&!(this.teamPlay()&&o.team===a.team)?o.id:0;if(credit){a.lastAttacker=credit;a.lastAttackedAt=now;}
    if(d<=M.blast){this.hitCore(a,credit,'A mine');
     // Shoved away from the blast (a random way if it went off right on the core).
     const k=M.knock*(1-.5*d/M.blast),ang=d>1?Math.atan2(a.y-m.y,a.x-m.x):this.random()*Math.PI*2;a.vx+=Math.cos(ang)*k;a.vy+=Math.sin(ang)*k;}}
-  // The blast wave: loose scrap and other mines nearby fly outward; mines it reaches go off a moment later.
+  // The blast wave: loose scrap (not the orbitals it just threw) and other mines nearby fly outward, hardest close in;
+  // mines it reaches go off a moment later.
   const wave=(o,k)=>{const dx=o.x-m.x,dy=o.y-m.y,d=hyp(dx,dy);if(d>=M.pushR)return false;const v=k*(1-d/M.pushR),ang=d>.5?Math.atan2(dy,dx):this.random()*Math.PI*2;o.vx+=Math.cos(ang)*v;o.vy+=Math.sin(ang)*v;return true;};
-  for(const item of this.ground)if(!item.dead)wave(item,M.scrapPush);
+  for(const item of this.ground)if(!item.dead&&!thrown.has(item))wave(item,M.scrapPush);
   for(const x of this.mines)if(!x.dead&&x!==m&&wave(x,M.scrapPush*.6)&&!x.fuseAt&&distance(x,m)<M.blast)x.fuseAt=now+M.chain;}
  // Builds an event announced now (shared by the automatic schedule and the admin controls).
  makeEvent(kind){const start=this.time+EVENT_WARN(kind),end=start+EVENT.length[kind];
@@ -2846,7 +2855,7 @@ function reconcileMines(previous,next,now){
   ctx.fillStyle='#ff6f7a';for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.translate(rr,0);if(armed>.5)ctx.rotate(Math.PI);ctx.beginPath();ctx.moveTo(4.5,0);ctx.lineTo(-2.5,-4.5);ctx.lineTo(-.5,0);ctx.lineTo(-2.5,4.5);ctx.closePath();ctx.fill();ctx.restore();}
   if(flash>0){ctx.rotate(-spin);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha*flash*.45;ctx.fillStyle='#ffd8cc';ctx.beginPath();ctx.arc(0,0,R+1,0,TAU);ctx.fill();}
   ctx.restore();}
- function drawMines(){const list=game.mines||[],now=performance.now(),t=now/1000,R=MINE.r,range=magnetRange(),round=modeRound(),teams=game.teamPlay();
+ function drawMines(){const list=game.mines||[],now=performance.now(),t=now/1000,R=MINE.r,round=modeRound(),teams=game.teamPlay();
   if(mineRound!==round){mineRound=round;mineSeen=new Map();}
   const seen=new Map();
   for(const m of list){const lit=m.fuseAt>0,blend=scrapBlend(m,now),mx=m.x+(m.blendX||0)*blend,my=m.y+(m.blendY||0)*blend;seen.set(m.id,{x:mx,y:my,lit});if(!visible(mx,my,140))continue;
@@ -2855,10 +2864,7 @@ function reconcileMines(previous,next,now){
    ctx.save();
    if(!lit){ctx.globalCompositeOperation='lighter';ctx.strokeStyle=MINE.color;ctx.lineCap='round';
     for(let k=0;k<3;k++){const r=R+13+k*8,a0=(k%2?-1:1)*t*(.8+k*.25)+k*2.1;ctx.globalAlpha=(.22-k*.05)*arming;ctx.lineWidth=1.4-k*.3;for(let j=0;j<3;j++){const a=a0+j*TAU/3;ctx.beginPath();ctx.arc(mx,my,r,a,a+.55);ctx.stroke();}}
-    ctx.globalCompositeOperation='source-over';ctx.lineWidth=2;ctx.setLineDash(DASH_TETHER);ctx.lineDashOffset=-t*40;
-    for(const a of game.actors){if(!a.alive||!a.magnet||hasPower(a,'phase',game.time))continue;const d=hyp(a.x-mx,a.y-my);if(d>range||d<1)continue;
-     ctx.globalAlpha=.15+.6*(MINE.pullFloor+(1-MINE.pullFloor)*(1-d/range));ctx.strokeStyle=teams&&a.team!=null?CTF.colors[a.team]:a.color;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(a.x,a.y);ctx.stroke();}
-    ctx.setLineDash(NO_DASH);ctx.lineDashOffset=0;}
+    ctx.globalCompositeOperation='source-over';}
    if(speed>200){const ux=m.vx/speed,uy=m.vy/speed,k=Math.min(1,(speed-200)/250);ctx.fillStyle=ownCol;for(let i=1;i<=5;i++){ctx.globalAlpha=.3*(1-i/6)*k;ctx.beginPath();ctx.arc(mx-ux*i*14,my-uy*i*14,R*(1-i*.09),0,TAU);ctx.fill();}}
    if(lit){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.4*fuse;ctx.drawImage(softSprite('#ff3b4d'),mx-70,my-70,140,140);ctx.globalCompositeOperation='source-over';
     ctx.globalAlpha=.9;ctx.strokeStyle='#ffe9e0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(mx,my,R+6+46*(1-fuse),0,TAU);ctx.stroke();}
