@@ -306,18 +306,22 @@ const EVENT=Object.freeze({first:20,gapMin:26,gapMax:34,warn:3,jackpotWarn:5,col
  hole:Object.freeze({pullFrom:300,pullTo:1000,horizonFrom:20,horizonTo:110,shipPull:165,scrapPull:820,eatEvery:.2,spillMax:70,bonus:16,burstRadius:280,burstStrip:2}),
  ring:Object.freeze({radius:560,close:9,open:4,shedEvery:.45,coreEvery:2,grace:.3,shedSpeed:420}),jackpot:Object.freeze({ring:150,unlock:5,decay:.25,steal:1.5,bonus:120,pieces:40}),repel:1100,blackoutAim:2.5});
 const EVENT_WARN=kind=>kind==='jackpot'?EVENT.jackpotWarn:kind==='collapse'?EVENT.collapseWarn:kind==='hole'?EVENT.holeWarn:EVENT.warn;
-// Mines (the MINEFIELD event): proximity orbs that behave like the Orbball ball. Each is slightly magnetic: it drifts
-// toward the nearest ship within driftRange (not a spawn-shielded or phased one) at `drift` px/s². A held magnet pulls it
-// like the ball (`pull` px/s² close in, falling to pullFloor of that at the edge of magnet range). A scrap shot that hits
-// it pushes it by shotPush of the shot's velocity and stops there. Whoever last pulled or shot it owns it for `own` s: a
-// knockout by its blast is theirs, and in team modes it cannot hurt (or be set off by) their team. It cannot go off for
-// `arm` s after it lands. A mine someone sent flying (owned, faster than `impact` px/s) blows up the moment it touches a
-// ship's armor (its core, with none); any other touch lights the fuse; `fuse` s later it blows where it
-// is: ships within `blast` px lose `strip` armor pieces (half as many in the outer 40%); one with fewer pieces than that
-// (its armor could not soak up the blast) or with its core within `core` px also takes a core hit, and other mines in the blast light their fuses. A lit mine still rolls (a shot can send it away), but nothing
-// pulls it any more. A room where any player's page is too old to show mines never gets the event (noMines).
-const MINE=Object.freeze({count:5,r:16,arm:1,drift:110,driftRange:220,pull:900,pullFloor:.3,shotPush:.33,drag:.9,maxSpeed:650,own:3,impact:180,
- fuse:.4,blast:115,core:70,strip:6,eWall:.7,eCover:.6,spacing:320,clear:260,color:'#ff5a66'});
+// Mines (the MINEFIELD event): proximity orbs that behave like the Orbball ball, dangerous to everyone - the pilot who
+// pulled or shot one included, and their team. Each is slightly magnetic: it drifts toward the nearest ship within
+// driftRange (not a spawn-shielded or phased one) at `drift` px/s². A held magnet pulls it like the ball (`pull` px/s² close
+// in, falling to pullFloor of that at the edge of magnet range), so dragging one in blows it up on you. A scrap shot that
+// hits it pushes it by shotPush of the shot's velocity and stops there. Whoever last pulled or shot it owns it for `own`
+// s: knocking out a rival with its blast is theirs (a pilot's own mine, or a teammate's, scores for nobody). It cannot go
+// off for `arm` s after it lands; after that it blows up the moment it touches a ship's armor (its core, with none). The
+// blast destroys every orbital (armor piece) within `blast` px of it - they shatter, nothing is left to collect - and hits
+// the core of every ship within `blast` px and shoves each of those ships away from it (`knock` px/s close in, half that
+// at the edge; a ship's own steering takes it back within about 0.2 s, so it moves about 80 px). The blast wave also
+// throws loose scrap and other mines within pushR px outward (scrapPush px/s close in, none at the edge); mines it
+// reaches go off `chain` s later. A room where any player's page is too old to show mines never gets the event (noMines).
+// Online the arena decides the shove, so on the pilot's own screen it arrives a round trip late and the movement
+// prediction eases it in (motion.test.mjs measures it).
+const MINE=Object.freeze({count:5,r:16,arm:1,drift:110,driftRange:220,pull:900,pullFloor:.3,shotPush:.33,drag:.9,maxSpeed:650,own:3,
+ chain:.25,blast:115,knock:900,scrapPush:650,pushR:190,eWall:.7,eCover:.6,spacing:320,clear:260,color:'#ff5a66'});
 // Bot play styles, spread over the bots: engage = how far they look for a fight, keep = favourite fighting range,
 // fire = farthest they shoot from,
 // reserve = armor kept back, aim = aim error multiplier, loot = how keen on scrap,
@@ -1035,7 +1039,7 @@ class MagnetWorld{
   // Mines: keep clear of them (lit ones most), never hold the magnet with one in range, and shoot one that lines up with
   // an enemy beyond it (the mine within 480 px, the enemy within 420 px past it).
   let mineShot=null;if(this.mines?.length&&!bp){const mrange=magnetRange();let bestMs=-Infinity;
-   for(const m of this.mines){if(m.dead||this.mineSafe(m,a))continue;const dx=a.x-m.x,dy=a.y-m.y,d=hyp(dx,dy)||1;
+   for(const m of this.mines){if(m.dead)continue;const dx=a.x-m.x,dy=a.y-m.y,d=hyp(dx,dy)||1;
     if(d<210){const w=(210-d)/210*(m.fuseAt?2.2:1);tx+=dx/d*w*300;ty+=dy/d*w*300;}
     if(d<mrange+80)a.magnet=false;
     if(d>90&&d<480&&a.pieces.length>reserve&&!phase)for(const b of this.actors){if(b===a||!b.alive||ally(b)||b.shieldUntil>now)continue;const ex=b.x-m.x,ey=b.y-m.y,ed=hyp(ex,ey);if(ed>420||ed<40)continue;
@@ -1482,22 +1486,26 @@ class MagnetWorld{
    for(const c of this.covers){const dx=m.x-c.x,dy=m.y-c.y,d=hyp(dx,dy),R=c.r+M.r;if(d>=R||d<1e-6)continue;const nx=dx/d,ny=dy/d,vn=m.vx*nx+m.vy*ny;m.x=c.x+nx*R;m.y=c.y+ny*R;if(vn<0){m.vx-=(1+M.eCover)*vn*nx;m.vy-=(1+M.eCover)*vn*ny;}}}
   if(!room)return;
   for(const m of list){if(m.dead)continue;if(m.fuseAt){if(now>=m.fuseAt)this.blastMine(m);continue;}if(now<m.armAt)continue;
-   for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now)||this.mineSafe(m,a))continue;if(distance(a,m)<this.mineReach(a)){if(now<m.ownUntil&&hyp(m.vx,m.vy)>M.impact)this.blastMine(m);else m.fuseAt=now+M.fuse;break;}}}
+   for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now))continue;if(distance(a,m)<this.mineReach(a)){this.blastMine(m);break;}}}
   if(list.some(m=>m.dead))this.mines=list.filter(m=>!m.dead);}
  // How close a mine gets before it touches a ship: its outermost armor piece (the orbit pulls in with the magnet), or its core.
  mineReach(a){let r=MM.coreRadius;for(const p of a.pieces){const d=hyp(p.x-a.x,p.y-a.y)+7;if(d>r)r=d;}return r+MINE.r;}
- // Team modes: while a pilot owns a mine it cannot hurt their team.
- mineSafe(m,a){if(!m.owner||this.time>=m.ownUntil||!this.teamPlay())return false;const o=this.actors.find(b=>b.id===m.owner);return Boolean(o)&&o.team===a.team;}
  pushMine(m,s){m.vx+=s.vx*MINE.shotPush;m.vy+=s.vy*MINE.shotPush;const v=hyp(m.vx,m.vy);if(v>MINE.maxSpeed){m.vx*=MINE.maxSpeed/v;m.vy*=MINE.maxSpeed/v;}
   if(!this.predictInteractions){m.owner=s.owner;m.ownUntil=this.time+MINE.own;}}
- blastMine(m){const M=MINE,now=this.time,owner=now<m.ownUntil?m.owner:0;m.dead=true;this.burst(m.x,m.y,M.color,34,280);
-  for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now)||this.mineSafe(m,a))continue;const d=distance(a,m);if(d>M.blast)continue;
-   const want=d<M.blast*.6?M.strip:Math.ceil(M.strip/2),n=Math.min(a.pieces.length,want);
-   if(n){const near=[...a.pieces].sort((p,q)=>hyp(p.x-m.x,p.y-m.y)-hyp(q.x-m.x,q.y-m.y)).slice(0,n);
-    for(const p of near){a.pieces.splice(a.pieces.indexOf(p),1);const ang=Math.atan2(p.y-m.y,p.x-m.x),sp=220+this.random()*140;this.drop(p.item,p.x,p.y,Math.cos(ang)*sp,Math.sin(ang)*sp,0,HOT_SCRAP_SECONDS,true);}}
-   if(owner&&owner!==a.id){a.lastAttacker=owner;a.lastAttackedAt=now;}
-   if(d<M.core||n<want)this.hitCore(a,owner!==a.id?owner:0,'A mine');}
-  for(const o of this.mines)if(!o.dead&&!o.fuseAt&&distance(o,m)<M.blast)o.fuseAt=now+M.fuse;}
+ blastMine(m){const M=MINE,now=this.time,o=now<m.ownUntil&&m.owner?this.actors.find(b=>b.id===m.owner):null;m.dead=true;this.burst(m.x,m.y,M.color,34,280);
+  for(const a of this.actors){if(!a.alive||a.shieldUntil>now||hasPower(a,'phase',now))continue;const d=distance(a,m);if(d>M.blast+130)continue;
+   // Every orbital the blast reaches is destroyed (sparks, no scrap); a ship whose core is out of reach keeps the rest.
+   const kept=[];for(const p of a.pieces){if(hyp(p.x-m.x,p.y-m.y)<M.blast)this.burst(p.x,p.y,p.item.color,4,170);else kept.push(p);}const lost=a.pieces.length-kept.length;a.pieces=kept;
+   if(d>M.blast&&!lost)continue;
+   // Credit only for a rival: your own mine, or a teammate's, scores for nobody.
+   const credit=o&&o!==a&&!(this.teamPlay()&&o.team===a.team)?o.id:0;if(credit){a.lastAttacker=credit;a.lastAttackedAt=now;}
+   if(d<=M.blast){this.hitCore(a,credit,'A mine');
+    // Shoved away from the blast (a random way if it went off right on the core).
+    const k=M.knock*(1-.5*d/M.blast),ang=d>1?Math.atan2(a.y-m.y,a.x-m.x):this.random()*Math.PI*2;a.vx+=Math.cos(ang)*k;a.vy+=Math.sin(ang)*k;}}
+  // The blast wave: loose scrap and other mines nearby fly outward; mines it reaches go off a moment later.
+  const wave=(o,k)=>{const dx=o.x-m.x,dy=o.y-m.y,d=hyp(dx,dy);if(d>=M.pushR)return false;const v=k*(1-d/M.pushR),ang=d>.5?Math.atan2(dy,dx):this.random()*Math.PI*2;o.vx+=Math.cos(ang)*v;o.vy+=Math.sin(ang)*v;return true;};
+  for(const item of this.ground)if(!item.dead)wave(item,M.scrapPush);
+  for(const x of this.mines)if(!x.dead&&x!==m&&wave(x,M.scrapPush*.6)&&!x.fuseAt&&distance(x,m)<M.blast)x.fuseAt=now+M.chain;}
  // Builds an event announced now (shared by the automatic schedule and the admin controls).
  makeEvent(kind){const start=this.time+EVENT_WARN(kind),end=start+EVENT.length[kind];
   const next={kind,start,end,x:0,y:0,drops:[],fired:false};
@@ -2812,7 +2820,8 @@ function reconcileScrap(previous,next,now){
  const CASH_COLOR='#5ef08a',cashText=moneyText;
  // Money notes (Inflation): dropped cash as a green note with its amount, bobbing; it blinks in its last 5 s.
  // Mines (the Minefield event; MINE in the engine): proximity orbs - a dark orb with a red core and a dashed ring of three
- // chevrons that turns; while the fuse burns the ring closes in, the chevrons point at the core and the orb flashes. Faint
+ // chevrons that turns; as a ship's armor nears one the ring closes in, the chevrons turn to point at the core and it
+ // flickers (it blows on touch); one caught in another blast flashes for its short fuse. Faint
  // field arcs show it is slightly magnetic; a magnet pulling it shows the Orbball tether in the puller's color, and a fast
  // one trails ghosts in its owner's color (whose knockout it would be). A new mine fades in while it arms. A mine that
  // vanishes while the event runs blew up: a blast plays where it was (with a shake and a thud when it is near you); those
@@ -2831,7 +2840,7 @@ function reconcileScrap(previous,next,now){
   if(mineRound!==round){mineRound=round;mineSeen=new Map();}
   const seen=new Map();
   for(const m of list){const lit=m.fuseAt>0;seen.set(m.id,{x:m.x,y:m.y,lit});if(!visible(m.x,m.y,140))continue;
-   const fuse=lit?limit(1-(m.fuseAt-game.time)/MINE.fuse,0,1):0,arming=m.armAt>game.time?limit(1-(m.armAt-game.time)/MINE.arm,0,1):1,speed=hyp(m.vx||0,m.vy||0);
+   const fuse=lit?limit(1-(m.fuseAt-game.time)/MINE.chain,0,1):0,arming=m.armAt>game.time?limit(1-(m.armAt-game.time)/MINE.arm,0,1):1,speed=hyp(m.vx||0,m.vy||0);
    const owner=m.ownUntil>game.time&&m.owner?actorById(m.owner):null,ownCol=owner?(teams&&owner.team!=null?CTF.colors[owner.team]:owner.color):'#9fb0c2';
    ctx.save();
    if(!lit){ctx.globalCompositeOperation='lighter';ctx.strokeStyle=MINE.color;ctx.lineCap='round';
@@ -2845,8 +2854,10 @@ function reconcileScrap(previous,next,now){
     ctx.globalAlpha=.9;ctx.strokeStyle='#ffe9e0';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(m.x,m.y,R+6+46*(1-fuse),0,TAU);ctx.stroke();}
    else{ctx.globalAlpha=.3*arming;ctx.drawImage(softSprite('#ff3b4d'),m.x-34,m.y-34,68,68);}
    ctx.restore();
-   mineOrb(m.x,m.y+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*.56+m.id,lit?1:0,lit?(Math.sin(t*40)>0?1:.4):0,.35+.65*arming);}
-  // Mines only vanish by blowing up or when the event ends, so one gone while it runs blew (an impact never shows a fuse).
+   // Danger: as a ship's armor nears the mine, its ring closes in and its core flickers faster (it blows on touch).
+   let warn=0;if(!lit&&arming>=1)for(const a of game.actors){if(!a.alive||a.shieldUntil>game.time)continue;const k=1-limit((hyp(a.x-m.x,a.y-m.y)-game.mineReach(a))/90,0,1);if(k>warn)warn=k;}
+   mineOrb(m.x,m.y+(lit?0:Math.sin(t*2.2+m.id)*1.2),R*(.6+.4*arming),t*(.56+2*warn)+m.id,lit?1:warn,lit?(Math.sin(t*40)>0?1:.4):warn>.3?(Math.sin(t*(12+30*warn))>0?warn:0):0,.35+.65*arming);}
+  // Mines only vanish by blowing up or when the event ends, so one gone while it runs blew (only chained ones show a fuse).
   const ev=game.arenaEvent,running=ev?.kind==='mines'&&game.time<ev.end-.25;
   for(const [id,s] of mineSeen)if(!seen.has(id)){const blew=s.lit||running;mineBooms.push({x:s.x,y:s.y,at:now,lit:blew,seed:id});
    if(blew){const d=hyp(s.x-game.human.x,s.y-game.human.y);if(d<900){addShake(d<250?10:5,.3);play('boom');}}}
