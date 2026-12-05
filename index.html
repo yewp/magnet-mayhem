@@ -2263,9 +2263,10 @@ function reconcileMines(previous,next,now){
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
  for(const id of ['graphicsBtn','pauseGraphicsBtn'])$(id).onclick=nextGraphicsMode;showGraphicsMode();
  // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default), Neon (a violet arena with a
- // glowing grid) or Thunderhead (the arena floats above a storm lit by lightning). Drawing only: play and online are the
- // same in all three.
- const ARENA_STYLES=['classic','neon','storm'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // glowing grid), or one of the generated skies under a see-through floor (SKIES): Thunderhead (a storm lit by lightning),
+ // Ion Storm (charged nebula clouds with electric arcs) and Meteor Shower (meteors over a cloud deck). Drawing only: play
+ // and online are the same in all of them.
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -2572,10 +2573,11 @@ function reconcileMines(previous,next,now){
  const wrap=(v,size)=>((v%size)+size)%size;
  // Screen-space layers behind the arena, moving slower than the camera.
  function parallax(now){
-  if(arenaStyle==='storm'){stormSky(now);return;}
+  const sky=SKIES[arenaStyle];if(sky&&!sky.stars){skyDraw(now);return;}
   starLayers??=[{tile:starTile(7,150,.4,.9,.6),depth:.1},{tile:starTile(29,60,.7,1.7,.8),depth:.25}];
   for(const layer of starLayers){const ox=-wrap(cam.x*layer.depth*cam.zoom,STAR_TILE),oy=-wrap(cam.y*layer.depth*cam.zoom,STAR_TILE);
    for(let x=ox;x<width;x+=STAR_TILE)for(let y=oy;y<height;y+=STAR_TILE)ctx.drawImage(layer.tile,x,y);}
+  if(sky){skyDraw(now);return;}
   if(!DUST.length){const rnd=seeded(91),colors=['rgba(42,120,150,1)','rgba(96,70,160,1)','rgba(30,130,115,1)'];
    for(let i=0;i<22;i++)DUST.push({x:rnd()*4000,y:rnd()*4000,r:70+rnd()*150,vx:(rnd()-.5)*7,vy:(rnd()-.5)*7,color:colors[i%3],neon:NEON_DUST[i%3],alpha:.05+rnd()*.07});}
   const t=now/1000,fw=width+500,fh=height+500;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -2732,14 +2734,14 @@ function reconcileMines(previous,next,now){
   const n=Math.max(2,Math.ceil(Math.abs(s1-s0)/8)),g=ctx.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba('+rgb+','+a0+')');g.addColorStop(.85,'rgba('+rgb+','+a1+')');g.addColorStop(1,'rgba('+rgb+',0)');
   ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=width;ctx.lineCap='butt';ctx.beginPath();for(let i=0;i<=n;i++){const [x,y]=perimeterPoint(s0+(s1-s0)*i/n);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();}
  const MAP_FLOORS=['rgba(12,27,42,.84)','rgba(29,24,35,.84)','rgba(9,32,39,.84)'];
- function background(){const neon=arenaStyle==='neon',stormy=arenaStyle==='storm',floors=neon?NEON_FLOORS:stormy?STORM_FLOORS:MAP_FLOORS;
-  ctx.fillStyle=floors[game.map]||floors[0];ctx.fillRect(0,0,MM.width,MM.height);if(stormy)stormOutside();
+ function background(){const neon=arenaStyle==='neon',sky=SKIES[arenaStyle],stormy=!!sky,floors=neon?NEON_FLOORS:sky?sky.floors:MAP_FLOORS;
+  ctx.fillStyle=floors[game.map]||floors[0];ctx.fillRect(0,0,MM.width,MM.height);if(stormy)skyOutside();
   const left=Math.max(0,cam.x-width/(2*cam.zoom)),right=Math.min(MM.width,cam.x+width/(2*cam.zoom)),top=Math.max(0,cam.y-height/(2*cam.zoom)),bottom=Math.min(MM.height,cam.y+height/(2*cam.zoom));
   const src=warpSources(performance.now());
   if(neon)neonFloor(left,right,top,bottom,src);
-  else{ctx.strokeStyle=stormy?'rgba(169,184,255,.07)':'#20374b66';ctx.lineWidth=1/cam.zoom;warpedGrid(70,left,right,top,bottom,src);
-  ctx.strokeStyle=stormy?'rgba(169,184,255,.11)':'#2a4b6240';warpedGrid(350,left,right,top,bottom,src);}
-  ctx.fillStyle=neon?'#8b6cff70':stormy?'#a9b8ff66':'#45607866';ctx.font='600 13px '+HUD_FONT;ctx.textAlign='left';for(let x=Math.floor(left/700)*700;x<=right;x+=700)for(let y=Math.floor(top/550)*550;y<=bottom;y+=550)ctx.fillText(String.fromCharCode(65+x/700)+(1+y/550),x+15,y+28);
+  else{ctx.strokeStyle=stormy?sky.grid[0]:'#20374b66';ctx.lineWidth=1/cam.zoom;warpedGrid(70,left,right,top,bottom,src);
+  ctx.strokeStyle=stormy?sky.grid[1]:'#2a4b6240';warpedGrid(350,left,right,top,bottom,src);}
+  ctx.fillStyle=neon?'#8b6cff70':stormy?sky.grid[2]:'#45607866';ctx.font='600 13px '+HUD_FONT;ctx.textAlign='left';for(let x=Math.floor(left/700)*700;x<=right;x+=700)for(let y=Math.floor(top/550)*550;y<=bottom;y+=550)ctx.fillText(String.fromCharCode(65+x/700)+(1+y/550),x+15,y+28);
   arenaEdge(performance.now());
  }
  // Neon arena floor: a violet grid with a glowing cyan line every 350 px (both bend like the classic grid) and a pool of
@@ -2755,59 +2757,105 @@ function reconcileMines(previous,next,now){
    const g=c.getContext('2d'),grad=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.42,c.width/2,c.height/2,hyp(c.width,c.height)/2);
    grad.addColorStop(0,'rgba(255,63,180,0)');grad.addColorStop(1,'rgba(255,63,180,.14)');g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);neonHazeCache={c,w:width,h:height};}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(neonHazeCache.c,0,0,width,height);ctx.restore();}
- // Thunderhead arena: storm clouds far below a see-through floor, lit from inside by lightning every few seconds.
- // The clouds are one seamless tile (STORM.tile px, drawn at 2x, moving at STORM.depth of the camera's speed), made a few
- // rows per frame the first time they are needed, from tileable value noise: a large warped shape plus small round bumps,
- // whose relief catches light from the top left. A second tile holds how much flash light each spot takes (dense cloud
- // more than the gaps); a flash adds it through a soft round mask. With reduced motion the flashes are rarer, softer and
- // single, with no bolt. Team-coloured labels on the floor get a dark halo here (labelHalo), as the clouds can be bright.
- const STORM={tile:512,period:4,depth:.3,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',STORM_FLOORS=['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'];
+ // Generated skies under a see-through floor: Thunderhead (storm clouds lit by lightning), Ion Storm (charged nebula
+ // clouds with electric arcs between them) and Meteor Shower (a cloud deck far below, meteors, now and then a fireball
+ // that lights the clouds). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's
+ // speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile holds how much
+ // light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask. Reduced motion
+ // makes the events rarer, softer and steadier. Team-coloured labels on the floor get a dark halo in them (labelHalo).
+ const STORM={tile:512,period:4,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',SKY_DEPTH=.3;
+ const ION={tile:512,period:3,flash:[200,185,255]},METEOR={tile:512,period:4,cloud:[[5,7,14],[24,28,46],[36,40,58]],flash:[220,235,200],dir:2.45};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
- let storm=null;
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
   a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
  function stormFbm(x,y,oct,p){let s=0,a=.5,n=0;for(let i=0;i<oct;i++){s+=a*stormNoise(x,y,p);n+=a;a*=.5;x*=2;y*=2;p*=2;}return s/n;}
  const stormHeight=(x,y,qx,qy,p)=>.74*stormFbm(x+1.2*qx,y+1.2*qy,5,p)+.26*Math.abs(2*stormFbm(x*3+9,y*3+4,4,p*3)-1);
- // Fills cloud rows until budget ms have passed; true once both tiles are made.
- function stormStep(budget){const T=STORM.tile,p=STORM.period,k=p/T,t0=performance.now(),[c0,c1,c2]=STORM.cloud,[fr,fg,fb]=STORM.flash,B=storm.base.data,L=storm.light.data;
-  while(storm.row<T&&performance.now()-t0<budget){const y=storm.row++,Y=y*k;
-   for(let x=0;x<T;x++){const X=x*k,qx=stormFbm(X,Y,3,p),qy=stormFbm(X+5.2,Y+1.3,3,p),n=stormHeight(X,Y,qx,qy,p),d=Math.min(1,Math.max(0,(n-.31)/.36)),
-    rel=Math.min(1,Math.max(0,(n-stormHeight(X-.035,Y-.035,qx,qy,p))*11))*d,i=(y*T+x)*4;
-    for(let j=0;j<3;j++)B[i+j]=c0[j]+c1[j]*d+c2[j]*rel;B[i+3]=255;L[i]=fr;L[i+1]=fg;L[i+2]=fb;L[i+3]=255*(.2+.8*d);}}
-  if(storm.row<T)return false;
-  for(const key of ['base','light']){const c=document.createElement('canvas');c.width=c.height=T;c.getContext('2d').putImageData(storm[key],0,0);storm[key+'Tile']=c;storm[key]=null;}
+ // Per-pixel recipes: write r, g, b, the tile's own alpha and the light tile's alpha into o, and return the density (0-1).
+ // Storm clouds: a large warped shape plus small round bumps, whose relief catches light from the top left.
+ function cloudPixel(def,X,Y,cut,o){const p=def.period,qx=stormFbm(X,Y,3,p),qy=stormFbm(X+5.2,Y+1.3,3,p),n=stormHeight(X,Y,qx,qy,p),d=Math.min(1,Math.max(0,(n-cut)/.36)),
+  rel=Math.min(1,Math.max(0,(n-stormHeight(X-.035,Y-.035,qx,qy,p))*11))*d,[c0,c1,c2]=def.cloud;for(let j=0;j<3;j++)o[j]=c0[j]+c1[j]*d+c2[j]*rel;o[3]=255;o[4]=255*(.2+.8*d);return d;}
+ function stormPixel(x,y,o){const k=STORM.period/STORM.tile;return cloudPixel(STORM,x*k,y*k,.31,o);}
+ // Meteor Shower's deck: darker clouds (a different part of the same noise) with warm city lights in the gaps.
+ function meteorPixel(x,y,o){const k=METEOR.period/METEOR.tile,d=cloudPixel(METEOR,x*k+11.3,y*k+7.7,.36,o);
+  if(d<.16){const h=Math.sin(x*12.9898+y*78.233)*43758.5453;if(h-Math.floor(h)>.9965){o[0]=210;o[1]=165;o[2]=95;}}return d;}
+ // Ion Storm's nebula: teal and magenta gas (warped noise), gold where both are thick; drawn added over the stars.
+ function ionPixel(x,y,o){const p=ION.period,k=p/ION.tile,X=x*k,Y=y*k,q=stormFbm(X,Y,3,p),a=stormFbm(X+1.4*q,Y+1.4*q+3,5,p),b=stormFbm(X+7-1.2*q,Y+2,5,p),
+  ta=Math.min(1,Math.max(0,(a-.44)*2.4)),mb=Math.min(1,Math.max(0,(b-.47)*2.4))*(1-.75*ta),gold=Math.min(1,Math.max(0,(a+b-1.14)*3))*.5;
+  o[0]=10*ta+200*mb+170*gold;o[1]=175*ta+30*mb+120*gold;o[2]=195*ta+190*mb+50*gold;o[3]=Math.min(255,(ta*.6+mb*.6+gold*.3)*199);const d=Math.min(1,ta+mb);o[4]=255*d;return d;}
+ const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
+  ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
+  meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']}};
+ const skyState={};
+ // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
+ function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
+  while(s.row<T&&performance.now()-t0<budget){const y=s.row++;for(let x=0;x<T;x++){const d=s.sky.pixel(x,y,o),i=(y*T+x)*4;B[i]=o[0];B[i+1]=o[1];B[i+2]=o[2];B[i+3]=o[3];L[i]=fr;L[i+1]=fg;L[i+2]=fb;L[i+3]=o[4];s.dens[y*T+x]=d;}}
+  if(s.row<T)return false;
+  for(const key of ['base','light']){const c=document.createElement('canvas');c.width=c.height=T;c.getContext('2d').putImageData(s[key],0,0);s[key+'Tile']=c;s[key]=null;}
   return true;}
- function stormSky(now){storm??={row:0,base:new ImageData(STORM.tile,STORM.tile),light:new ImageData(STORM.tile,STORM.tile),next:now+1800,flash:null,mask:null};
-  if(!storm.baseTile){if(!stormStep(4))return;storm.readyAt=now;}
-  const S=STORM.tile*2,px=cam.x*STORM.depth*cam.zoom,py=cam.y*STORM.depth*cam.zoom,ox=-wrap(px,S),oy=-wrap(py,S);
-  ctx.globalAlpha=Math.min(1,(now-storm.readyAt)/600);for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(storm.baseTile,x,y,S,S);ctx.globalAlpha=1;
-  stormFlash(now,px,py,ox,oy,S);}
- // A flash somewhere in view: a quick rise and fade, often a weaker second strike, and a bolt with the big ones.
- function stormFlash(now,px,py,ox,oy,S){
-  if(now>=storm.next){const big=!calmMotion&&Math.random()<.55,R=(big?300:210)*(.8+Math.random()*.4);
-   storm.flash={at:now,cx:width*(.08+.84*Math.random())+px,cy:height*(.08+.84*Math.random())+py,R,I:calmMotion?.45:big?1:.6,restrike:!calmMotion&&Math.random()<.6,bolt:big?stormBolt(R):null};
-   storm.next=now+(calmMotion?8000+Math.random()*8000:2600+Math.random()*5200);}
-  const f=storm.flash;if(!f)return;const age=now-f.at;if(age>800){storm.flash=null;return;}
-  let k=age<50?age/50:Math.exp(-(age-50)/(calmMotion?320:160));if(f.restrike&&age>170)k=Math.max(k,.65*Math.min(1,(age-170)/30)*Math.exp(-Math.max(0,age-200)/130));
-  const I=Math.min(1,f.I*k);if(I<.01)return;const x=f.cx-px,y=f.cy-py,R=f.R,M=256,sc=M/(2*R);
-  const m=storm.mask??=document.createElement('canvas');if(m.width!==M)m.width=m.height=M;const g=m.getContext('2d');
+ function skyDraw(now){const sky=SKIES[arenaStyle],T=sky.def.tile,s=skyState[arenaStyle]??={sky,def:sky.def,row:0,base:new ImageData(T,T),light:new ImageData(T,T),dens:new Float32Array(T*T),o:new Float64Array(5),next:now+1800,ev:null,mask:null};
+  if(!s.baseTile){if(!skyStep(s,4))return;s.readyAt=now;}
+  const S=T*2,px=cam.x*SKY_DEPTH*cam.zoom,py=cam.y*SKY_DEPTH*cam.zoom,ox=-wrap(px,S),oy=-wrap(py,S);
+  ctx.save();if(sky.add)ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,(now-s.readyAt)/600);for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(s.baseTile,x,y,S,S);ctx.restore();
+  sky.events(s,now,px,py,ox,oy,S);}
+ // Light at screen point (x, y), radius R, strength I: the light tile through a soft round mask, added.
+ function skyLight(s,x,y,R,I,ox,oy,S){if(I<.01)return;const M=256,sc=M/(2*R),m=s.mask??=document.createElement('canvas');if(m.width!==M)m.width=m.height=M;const g=m.getContext('2d');
   g.globalCompositeOperation='source-over';g.clearRect(0,0,M,M);
-  for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)if(tx<x+R&&tx+S>x-R&&ty<y+R&&ty+S>y-R)g.drawImage(storm.lightTile,(tx-(x-R))*sc,(ty-(y-R))*sc,S*sc,S*sc);
+  for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)if(tx<x+R&&tx+S>x-R&&ty<y+R&&ty+S>y-R)g.drawImage(s.lightTile,(tx-(x-R))*sc,(ty-(y-R))*sc,S*sc,S*sc);
   g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(M/2,M/2,0,M/2,M/2,M/2);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,M,M);
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=I;ctx.drawImage(m,x-R,y-R,2*R,2*R);
-  if(f.bolt&&age<320){ctx.translate(x,y);ctx.lineJoin=ctx.lineCap='round';for(const [pts,w] of f.bolt)for(const [lw,rgb,al] of [[7,'143,166,255',.16],[2.6,'176,190,255',.45],[1.1,'255,255,255',.9]]){
-   ctx.strokeStyle='rgba('+rgb+','+al+')';ctx.lineWidth=lw*w;ctx.beginPath();for(let i=0;i<pts.length;i+=2)if(i)ctx.lineTo(pts[i],pts[i+1]);else ctx.moveTo(pts[i],pts[i+1]);ctx.stroke();}}
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.drawImage(m,x-R,y-R,2*R,2*R);ctx.restore();}
+ // Jagged paths (flat x,y pairs, around screen point x, y) drawn added: a wide glow, a mid line and a white core.
+ function skyStroke(paths,x,y,I,glowRGB,midRGB){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.translate(x,y);ctx.lineJoin=ctx.lineCap='round';
+  for(const [pts,w] of paths)for(const [lw,rgb,al] of [[7,glowRGB,.16],[2.6,midRGB,.45],[1.1,'255,255,255',.9]]){ctx.strokeStyle='rgba('+rgb+','+al+')';ctx.lineWidth=lw*w;ctx.beginPath();for(let i=0;i<pts.length;i+=2)if(i)ctx.lineTo(pts[i],pts[i+1]);else ctx.moveTo(pts[i],pts[i+1]);ctx.stroke();}
   ctx.restore();}
+ // Thunderhead: a flash somewhere in view every 2.6-7.8 s, a quick rise and fade, often a weaker second strike, and a
+ // bolt with the big ones (8-16 s apart, softer, single and boltless with reduced motion).
+ function stormEvents(s,now,px,py,ox,oy,S){
+  if(now>=s.next){const big=!calmMotion&&Math.random()<.55,R=(big?300:210)*(.8+Math.random()*.4);
+   s.ev={at:now,cx:width*(.08+.84*Math.random())+px,cy:height*(.08+.84*Math.random())+py,R,I:calmMotion?.45:big?1:.6,restrike:!calmMotion&&Math.random()<.6,bolt:big?stormBolt(R):null};
+   s.next=now+(calmMotion?8000+Math.random()*8000:2600+Math.random()*5200);}
+  const f=s.ev;if(!f)return;const age=now-f.at;if(age>800){s.ev=null;return;}
+  let k=age<50?age/50:Math.exp(-(age-50)/(calmMotion?320:160));if(f.restrike&&age>170)k=Math.max(k,.65*Math.min(1,(age-170)/30)*Math.exp(-Math.max(0,age-200)/130));
+  const I=Math.min(1,f.I*k);if(I<.01)return;const x=f.cx-px,y=f.cy-py;skyLight(s,x,y,f.R,I,ox,oy,S);
+  if(f.bolt&&age<320)skyStroke(f.bolt,x,y,I,'143,166,255','176,190,255');}
+ // Ion Storm: every 1.4-4 s an arc between two dense spots of cloud in view, crackling (re-drawn every 70 ms) for about
+ // 0.4 s and lighting the clouds round it (every 6-12 s, steady and softer with reduced motion).
+ function ionDensity(s,x,y){const T=s.def.tile;return s.dens[Math.floor(wrap(y/2,T))*T+Math.floor(wrap(x/2,T))];}
+ function ionEvents(s,now,px,py,ox,oy,S){
+  if(now>=s.next){s.next=now+(calmMotion?6000+Math.random()*6000:1400+Math.random()*2600);
+   for(let tries=0;tries<16&&!s.ev;tries++){const ax=width*(.06+.88*Math.random())+px,ay=height*(.06+.88*Math.random())+py;if(ionDensity(s,ax,ay)<.35)continue;
+    for(let j=0;j<10;j++){const an=Math.random()*Math.PI*2,l=140+Math.random()*200,bx=ax+Math.cos(an)*l,by=ay+Math.sin(an)*l;if(ionDensity(s,bx,by)>=.3){s.ev={at:now,ax,ay,bx,by,life:calmMotion?700:420,path:null,pathAt:0};break;}}}}
+  const e=s.ev;if(!e)return;const age=now-e.at;if(age>e.life){s.ev=null;return;}
+  if(!e.path||(!calmMotion&&now-e.pathAt>70)){const dx=e.bx-e.ax,dy=e.by-e.ay,main=stormJag(0,0,dx,dy,.4,6),out=[[main,1]];
+   for(let k=0;k<3;k++){const i=2*(6+Math.floor(Math.random()*(main.length/2-12))),b=Math.atan2(dy,dx)+(Math.random()<.5?-1:1)*(.5+Math.random()*.7),l=Math.hypot(dx,dy)*(.12+Math.random()*.2);out.push([stormJag(main[i],main[i+1],main[i]+Math.cos(b)*l,main[i+1]+Math.sin(b)*l,.5,4),.55]);}
+   e.path=out;e.pathAt=now;}
+  const k=Math.min(1,age/40)*Math.min(1,(e.life-age)/120)*(calmMotion?.5:.75+.25*Math.sin(age*.11));
+  skyLight(s,(e.ax+e.bx)/2-px,(e.ay+e.by)/2-py,Math.hypot(e.bx-e.ax,e.by-e.ay)*.85,.9*k,ox,oy,S);skyStroke(e.path,e.ax-px,e.ay-py,k,'180,140,255','210,190,255');}
+ // Meteor Shower: a meteor every 0.35-1.45 s from the same radiant; every 9-18 s a fireball crosses slowly, lights the
+ // clouds under it and leaves a smoke trail for 3 s. Reduced motion: a meteor every 2.5-5 s and no fireballs.
+ function meteorEvents(s,now,px,py,ox,oy,S){const list=s.list??=[],dir=METEOR.dir,dx=Math.cos(dir),dy=Math.sin(dir);
+  if(now>=s.next){s.next=now+(calmMotion?2500+Math.random()*2500:350+Math.random()*1100);
+   list.push({at:now,x:width*(-.1+1.2*Math.random())+px,y:height*(-.1+1.2*Math.random())+py,a:dir+(Math.random()-.5)*.08,v:900+Math.random()*600,len:80+Math.random()*170,w:1.1+Math.random()*1.3,life:350+Math.random()*450,big:false});}
+  if(!calmMotion&&now>=(s.nextBall??=now+6000)){s.nextBall=now+9000+Math.random()*9000;list.push({at:now,x:width*(.35+.5*Math.random())+px-dx*300,y:height*(.25+.5*Math.random())+py-dy*300,a:dir,v:620,len:420,w:4,life:1300,big:true});}
+  for(let i=list.length-1;i>=0;i--){const m=list[i],age=now-m.at;if(age>m.life+(m.big?3000:0)){list.splice(i,1);continue;}
+   const t=Math.min(age,m.life)/1000,hx=m.x+Math.cos(m.a)*m.v*t-px,hy=m.y+Math.sin(m.a)*m.v*t-py;
+   if(m.big){const sa=age<m.life?.14:.14*(1-(age-m.life)/3000);ctx.save();ctx.lineCap='round';for(const [w,al] of [[18,.35],[8,.6]]){ctx.strokeStyle='rgba(140,146,160,'+sa*al+')';ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(m.x-px,m.y-py);ctx.lineTo(hx,hy);ctx.stroke();}ctx.restore();}
+   if(age>m.life)continue;
+   const a=Math.min(1,age/60)*Math.min(1,(m.life-age)/(m.life*.3)),tx=hx-Math.cos(m.a)*m.len,ty=hy-Math.sin(m.a)*m.len;
+   if(m.big)skyLight(s,hx,hy,260,.85*a,ox,oy,S);
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const g=ctx.createLinearGradient(hx,hy,tx,ty);
+   g.addColorStop(0,'rgba(230,255,240,'+.9*a+')');g.addColorStop(.15,'rgba(120,255,180,'+.45*a+')');g.addColorStop(.6,'rgba(255,170,110,'+.12*a+')');g.addColorStop(1,'rgba(255,170,110,0)');
+   ctx.strokeStyle=g;ctx.lineWidth=m.w;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
+   const r=m.big?42:9;ctx.globalAlpha=a;ctx.drawImage(softSprite('rgba(210,255,230,1)'),hx-r,hy-r,r*2,r*2);ctx.restore();}}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
  function stormBolt(R){const a=Math.random()*Math.PI*2,len=R*(.8+Math.random()*.5),main=stormJag(-Math.cos(a)*len/2,-Math.sin(a)*len/2,Math.cos(a)*len/2,Math.sin(a)*len/2,.45,6),out=[[main,1]];
   for(let k=0;k<4;k++){const i=2*(6+Math.floor(Math.random()*(main.length/2-12))),b=a+(Math.random()<.5?-1:1)*(.4+Math.random()*.7),l=len*(.15+Math.random()*.3);out.push([stormJag(main[i],main[i+1],main[i]+Math.cos(b)*l,main[i+1]+Math.sin(b)*l,.5,4),.55]);}
   return out;}
- // Thunderhead only: a dark outline under a team-coloured label (same font and place), so it reads over bright cloud.
- function labelHalo(text,x,y){if(arenaStyle!=='storm')return;ctx.save();ctx.globalAlpha=1;ctx.strokeStyle=STORM_HALO;ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(text,x,y);ctx.restore();}
- // Outside the arena the clouds would be brighter than the floor: dim what of the outside is in view.
- function stormOutside(){const l=cam.x-width/(2*cam.zoom)-20,r=cam.x+width/(2*cam.zoom)+20,t=cam.y-height/(2*cam.zoom)-20,b=cam.y+height/(2*cam.zoom)+20,x0=Math.max(0,l),x1=Math.min(MM.width,r);
+ // In the generated skies only: a dark outline under a team-coloured label (same font and place), so it reads over bright sky.
+ function labelHalo(text,x,y){if(!SKIES[arenaStyle])return;ctx.save();ctx.globalAlpha=1;ctx.strokeStyle=STORM_HALO;ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(text,x,y);ctx.restore();}
+ // Outside the arena the sky would be brighter than the floor: dim what of the outside is in view.
+ function skyOutside(){const l=cam.x-width/(2*cam.zoom)-20,r=cam.x+width/(2*cam.zoom)+20,t=cam.y-height/(2*cam.zoom)-20,b=cam.y+height/(2*cam.zoom)+20,x0=Math.max(0,l),x1=Math.min(MM.width,r);
   ctx.fillStyle='rgba(3,4,10,.55)';if(l<0)ctx.fillRect(l,t,-l,b-t);if(r>MM.width)ctx.fillRect(MM.width,t,r-MM.width,b-t);if(t<0&&x1>x0)ctx.fillRect(x0,t,x1-x0,-t);if(b>MM.height&&x1>x0)ctx.fillRect(x0,MM.height,x1-x0,b-MM.height);}
  // ---- Capture the flag drawing
  function drawFlag(x,y,team,s,t,lying=false){ctx.save();ctx.translate(x,y);if(lying)ctx.rotate(1.2);ctx.scale(s,s);const col=CTF.colors[team];
