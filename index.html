@@ -2264,9 +2264,10 @@ function reconcileMines(previous,next,now){
  for(const id of ['graphicsBtn','pauseGraphicsBtn'])$(id).onclick=nextGraphicsMode;showGraphicsMode();
  // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default), Neon (a violet arena with a
  // glowing grid), or one of the generated skies under a see-through floor (SKIES): Thunderhead (a storm lit by lightning),
- // Ion Storm (charged nebula clouds with electric arcs), Meteor Shower (meteors over a cloud deck) and Ashfall (an
- // eruption: red-lit ash, volcanic lightning, embers). Drawing only: play and online are the same in all of them.
- const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // Ion Storm (charged nebula clouds with electric arcs), Meteor Shower (meteors over a cloud deck), Ashfall (an eruption:
+ // red-lit ash, volcanic lightning, embers) and Thundersnow (a blizzard with lightning). Drawing only: play and online
+ // are the same in all of them.
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -2759,13 +2760,15 @@ function reconcileMines(previous,next,now){
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(neonHazeCache.c,0,0,width,height);ctx.restore();}
  // Generated skies under a see-through floor: Thunderhead (storm clouds lit by lightning), Ion Storm (charged nebula
  // clouds with electric arcs between them) Meteor Shower (a cloud deck far below, meteors, now and then a fireball
- // that lights the clouds) and Ashfall (an eruption: red-lit ash, volcanic lightning, embers). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's
+ // that lights the clouds) Ashfall (an eruption: red-lit ash, volcanic lightning, embers) and Thundersnow (a blizzard: snow
+ // clouds lit by lightning, snow blowing past). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's
  // speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile holds how much
  // light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask. Reduced motion
  // makes the events rarer, softer and steadier. Team-coloured labels on the floor get a dark halo in them (labelHalo).
  const STORM={tile:512,period:4,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',SKY_DEPTH=.3;
  const ION={tile:512,period:3,flash:[200,185,255]},METEOR={tile:512,period:4,cloud:[[5,7,14],[24,28,46],[36,40,58]],flash:[220,235,200],dir:2.45};
  const ASH={tile:512,period:4,cloud:[[6,5,6],[30,26,28],[42,36,36]],flash:[255,255,255],vents:[[130,300],[390,120]]};
+ const SNOW={tile:512,period:4,cloud:[[10,12,18],[34,38,52],[52,56,70]],flash:[140,165,255],wind:.4};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
   a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
@@ -2789,10 +2792,13 @@ function reconcileMines(previous,next,now){
   for(const [vx,vy] of ASH.vents){let dx=Math.abs(x-vx),dy=Math.abs(y-vy);dx=Math.min(dx,T-dx);dy=Math.min(dy,T-dy);const q=dx*dx+dy*dy,g=Math.exp(-q/12100);near=Math.max(near,Math.exp(-q/8100));o[0]+=190*g*lit;o[1]+=48*g*lit;o[2]+=18*g*lit;}
   if(d<.14&&near>.05){const r=Math.abs(2*stormFbm(x*k*4+3,y*k*4,4,p*4)-1),lava=Math.min(1,Math.max(0,(.045-r)*20))*(1-d/.14)*near;o[0]+=255*lava;o[1]+=95*lava;o[2]+=25*lava;}
   return d;}
+ // Thundersnow's clouds: snow clouds (another part of the same noise), cold and pale.
+ function snowPixel(x,y,o){const k=SNOW.period/SNOW.tile;return cloudPixel(SNOW,x*k+5.9,y*k+17.3,.28,o);}
  const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
   ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
   meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']},
-  ash:{def:ASH,pixel:ashPixel,events:ashEvents,floors:['rgba(10,6,8,.3)','rgba(12,6,10,.3)','rgba(8,6,10,.3)'],grid:['rgba(255,207,184,.06)','rgba(255,207,184,.1)','#ffcfb866']}};
+  ash:{def:ASH,pixel:ashPixel,events:ashEvents,floors:['rgba(10,6,8,.3)','rgba(12,6,10,.3)','rgba(8,6,10,.3)'],grid:['rgba(255,207,184,.06)','rgba(255,207,184,.1)','#ffcfb866']},
+  snow:{def:SNOW,pixel:snowPixel,events:snowEvents,floors:['rgba(6,8,16,.3)','rgba(8,8,18,.3)','rgba(6,10,18,.3)'],grid:['rgba(207,224,255,.07)','rgba(207,224,255,.11)','#cfe0ff66']}};
  const skyState={};
  // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
  function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
@@ -2877,6 +2883,25 @@ function reconcileMines(previous,next,now){
   for(let i=embers.length-1;i>=0;i--){const m=embers[i];m.t+=dt;if(m.t>m.life){embers.splice(i,1);continue;}m.x+=m.vx*dt;m.y+=m.vy*dt;m.vx*=.985;m.vy*=.985;const a=Math.min(1,m.t/.2)*(1-m.t/m.life),x=m.x-px,y=m.y-py;
    if(x<-20||y<-20||x>width+20||y>height+20)continue;ctx.globalAlpha=a;ctx.drawImage(ashEmber(),x-m.r*3,y-m.r*3,m.r*6,m.r*6);}
   ctx.restore();}
+ // Thundersnow: lightning inside the snow clouds every 3-8 s (soft, the big flashes with a faint bolt), and the snow: three
+ // seamless 512 px layers of wind-blown streaks (far, near at 2x, gust bands at 2.5x) made once and scrolled with the wind
+ // and with the camera at their own depths. Reduced motion: the snow drifts at a quarter of the speed, flashes every
+ // 8-16 s, softer and without a bolt.
+ function snowTile(seed,n,r0,r1,l0,l1,a0,a1){const T=512,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),dx=Math.cos(SNOW.wind),dy=Math.sin(SNOW.wind),r=seeded(seed);g.lineCap='round';
+  for(let i=0;i<n;i++){const x=r()*T,y=r()*T,z=r(),w=r0+(r1-r0)*z,l=l0+(l1-l0)*z;g.strokeStyle='rgba(240,246,255,'+(a0+(a1-a0)*r())+')';g.lineWidth=w;
+   for(const ox of [-T,0,T])for(const oy of [-T,0,T]){if((ox&&x>l1+4&&x<T-l1-4)||(oy&&y>l1+4&&y<T-l1-4))continue;g.beginPath();g.moveTo(x+ox,y+oy);g.lineTo(x+ox+dx*l,y+oy+dy*l);g.stroke();}}
+  return c;}
+ function gustTile(){const T=512,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),r=seeded(77);g.lineCap='round';
+  for(let b=0;b<4;b++){const y0=r()*T;g.strokeStyle='rgba(235,242,255,.035)';g.lineWidth=40+r()*50;for(const oy of [-T,0,T]){g.beginPath();for(let x=-20;x<=T+20;x+=16){const y=y0+oy+30*Math.sin(x/T*Math.PI*2+b);if(x>-20)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}}
+  return c;}
+ function snowLayer(tile,scale,depth,speed,now,px,py){const S=512*scale,t=now/1000*(calmMotion?.25:1),ox=-wrap(px/SKY_DEPTH*depth+Math.cos(SNOW.wind)*speed*t,S),oy=-wrap(py/SKY_DEPTH*depth+Math.sin(SNOW.wind)*speed*t,S);
+  for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(tile,x,y,S,S);}
+ function snowEvents(s,now,px,py,ox,oy,S){
+  if(now>=s.next){const big=!calmMotion&&Math.random()<.5,R=(big?340:260)*(.8+Math.random()*.4);s.ev={at:now,cx:width*(.08+.84*Math.random())+px,cy:height*(.08+.84*Math.random())+py,R,I:calmMotion?.4:big?.85:.55,bolt:big?stormBolt(R*.8):null};
+   s.next=now+(calmMotion?8000+Math.random()*8000:3000+Math.random()*5000);}
+  const f=s.ev;if(f){const age=now-f.at;if(age>900)s.ev=null;else{const I=Math.min(1,f.I*(age<70?age/70:Math.exp(-(age-70)/(calmMotion?380:220)))),x=f.cx-px,y=f.cy-py;skyLight(s,x,y,f.R,I,ox,oy,S);if(f.bolt&&age<260)skyStroke(f.bolt,x,y,I*.45,'143,166,255','176,190,255');}}
+  s.far??=snowTile(11,700,.6,1.4,3,8,.2,.5);s.near??=snowTile(23,150,.9,1.8,6,12,.25,.55);s.gust??=gustTile();
+  snowLayer(s.gust,2.5,.5,220,now,px,py);snowLayer(s.far,1,.45,70,now,px,py);snowLayer(s.near,2,.62,150,now,px,py);}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
