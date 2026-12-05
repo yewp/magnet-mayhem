@@ -2263,11 +2263,11 @@ function reconcileMines(previous,next,now){
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
  for(const id of ['graphicsBtn','pauseGraphicsBtn'])$(id).onclick=nextGraphicsMode;showGraphicsMode();
  // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default) or Neon, a violet arena with a
- // glowing grid where every ship leaves a light trail. Drawing only: play and online are the same in both.
+ // glowing grid. Drawing only: play and online are the same in both.
  const ARENA_STYLES=['classic','neon'],ARENA_NAMES={classic:'Classic',neon:'Neon'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
- function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=arenaStyle==='neon'?'Neon: a glowing grid, and every ship leaves a light trail':'Classic: the original arena look';}}}
- function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}lightTrails.clear();showArenaStyle();toast(arenaStyle==='neon'?'Arena: Neon. Every ship leaves a light trail.':'Arena: Classic.');}
+ function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=arenaStyle==='neon'?'Neon: a violet arena with a glowing grid':'Classic: the original arena look';}}}
+ function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast(arenaStyle==='neon'?'Arena: Neon.':'Arena: Classic.');}
  for(const id of ['arenaBtn','pauseArenaBtn'])$(id).onclick=nextArenaStyle;showArenaStyle();
  $('board').addEventListener('click',()=>$('board').classList.toggle('expanded'));
  // Admin panel: turned on for this browser by opening the game with #admin (off with #noadmin). In practice it
@@ -2740,33 +2740,13 @@ function reconcileMines(previous,next,now){
   ctx.fillStyle=neon?'#8b6cff70':'#45607866';ctx.font='600 13px '+HUD_FONT;ctx.textAlign='left';for(let x=Math.floor(left/700)*700;x<=right;x+=700)for(let y=Math.floor(top/550)*550;y<=bottom;y+=550)ctx.fillText(String.fromCharCode(65+x/700)+(1+y/550),x+15,y+28);
   arenaEdge(performance.now());
  }
- // Neon arena floor: a violet grid with a glowing cyan line every 350 px (both bend like the classic grid), a pool of
- // light under each ship in its colour, and the light trails.
+ // Neon arena floor: a violet grid with a glowing cyan line every 350 px (both bend like the classic grid) and a pool of
+ // light under each ship in its colour.
  function neonFloor(left,right,top,bottom,src){const z=cam.zoom;ctx.save();ctx.globalCompositeOperation='lighter';
   ctx.strokeStyle='rgba(139,108,255,.11)';ctx.lineWidth=1/z;warpedGrid(70,left,right,top,bottom,src);
   ctx.strokeStyle='rgba(41,227,255,.06)';ctx.lineWidth=7/z;warpedGrid(350,left,right,top,bottom,src,[['rgba(41,227,255,.08)',3/z],['rgba(41,227,255,.34)',1.4/z]]);
   for(const a of game.actors)if(a.alive&&visible(a.x,a.y,240)){ctx.globalAlpha=.11;ctx.drawImage(softSprite(a.color),a.x-230,a.y-230,460,460);}
-  ctx.globalAlpha=1;drawLightTrails(performance.now());ctx.restore();}
- // Light trails (Neon arena): each ship's positions over the last TRAIL.life s, one every TRAIL.gap s at most, as flat
- // x, y, time triplets; a jump (a respawn) starts a fresh trail. Drawn in TRAIL.chunks pieces, the older ones fainter
- // and thinner: a wide soft glow, the trail in the ship's colour, and a thin white core.
- const TRAIL={life:1.8,gap:.03,jump:160,chunks:6},lightTrails=new Map();
- function updateLightTrails(now){const t=now/1000;
-  for(const a of game.actors){let tr=lightTrails.get(a.id);
-   if(a.alive){if(!tr){tr={p:[],color:a.color};lightTrails.set(a.id,tr);}tr.color=a.color;const p=tr.p,n=p.length;
-    if(n&&hyp(a.x-p[n-3],a.y-p[n-2])>TRAIL.jump)p.length=0;
-    if(!p.length||t-p[p.length-1]>=TRAIL.gap)p.push(a.x,a.y,t);}
-   if(tr){const p=tr.p;let k=0;while(k<p.length&&t-p[k+2]>TRAIL.life)k+=3;if(k)p.splice(0,k);if(!p.length)lightTrails.delete(a.id);}}
-  if(lightTrails.size>game.actors.length)for(const id of lightTrails.keys())if(!game.actors.some(a=>a.id===id))lightTrails.delete(id);}
- function drawLightTrails(now){const t=now/1000,C=TRAIL.chunks;ctx.lineCap='butt';ctx.lineJoin='round';
-  for(const [id,tr] of lightTrails){const p=tr.p,n=p.length/3;if(n<2)continue;
-   const a=game.actors.find(b=>b.id===id),live=a&&a.alive,hx=live?a.x:p[p.length-3],hy=live?a.y:p[p.length-2];if(!visible(hx,hy,TRAIL.life*420))continue;
-   for(let c=0;c<C;c++){const i0=Math.floor(c*(n-1)/C),i1=c===C-1?n-1:Math.floor((c+1)*(n-1)/C);if(i1<=i0)continue;
-    const f=Math.pow(Math.max(0,1-(t-p[i1*3+2])/TRAIL.life),1.4);if(f<.02)continue;
-    ctx.beginPath();ctx.moveTo(p[i0*3],p[i0*3+1]);for(let i=i0+1;i<=i1;i++)ctx.lineTo(p[i*3],p[i*3+1]);if(c===C-1&&live)ctx.lineTo(a.x,a.y);
-    ctx.strokeStyle=tr.color;ctx.globalAlpha=f*.22;ctx.lineWidth=6+f*14;ctx.stroke();ctx.globalAlpha=f*.65;ctx.lineWidth=2.5+f*4;ctx.stroke();
-    ctx.strokeStyle='#ffffff';ctx.globalAlpha=f*.55;ctx.lineWidth=1.3;ctx.stroke();}}
-  ctx.globalAlpha=1;}
+  ctx.globalAlpha=1;ctx.restore();}
  // Neon arena: a faint magenta haze at the screen's edges, over the usual vignette.
  let neonHazeCache=null;
  function neonHaze(){if(neonHazeCache?.w!==width||neonHazeCache?.h!==height){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(width/2));c.height=Math.max(1,Math.ceil(height/2));
@@ -4179,7 +4159,7 @@ function reconcileMines(previous,next,now){
    if(ballSpot(performance.now())&&visible(BALL_AT.x,BALL_AT.y,60)){ctx.globalAlpha=.7*fade;ctx.drawImage(softSprite(O.color),BALL_AT.x-46,BALL_AT.y-46,92,92);if(game.ball.state!==1){ctx.globalAlpha=fade;ctx.drawImage(pearl(),BALL_AT.x-O.r-3,BALL_AT.y-O.r-3);}}}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle=arenaStyle==='neon'?'#06040f':'#07111d';ctx.fillRect(0,0,width,height);if(arenaStyle==='neon')updateLightTrails(drawNow);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawRepairUnder(drawNow);drawTails(drawNow);drawPilots();drawRepairOver(drawNow);drawRepairTrade(drawNow);drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();if(arenaStyle==='neon')neonHaze();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle=arenaStyle==='neon'?'#06040f':'#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawRepairUnder(drawNow);drawTails(drawNow);drawPilots();drawRepairOver(drawNow);drawRepairTrade(drawNow);drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();if(arenaStyle==='neon')neonHaze();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
