@@ -2262,12 +2262,13 @@ function reconcileMines(previous,next,now){
  // Offline copy for the installed app and the web site (only over http(s); a saved file or file:// page skips it).
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
  for(const id of ['graphicsBtn','pauseGraphicsBtn'])$(id).onclick=nextGraphicsMode;showGraphicsMode();
- // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default) or Neon, a violet arena with a
- // glowing grid. Drawing only: play and online are the same in both.
- const ARENA_STYLES=['classic','neon'],ARENA_NAMES={classic:'Classic',neon:'Neon'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default), Neon (a violet arena with a
+ // glowing grid) or Thunderhead (the arena floats above a storm lit by lightning). Drawing only: play and online are the
+ // same in all three.
+ const ARENA_STYLES=['classic','neon','storm'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
- function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=arenaStyle==='neon'?'Neon: a violet arena with a glowing grid':'Classic: the original arena look';}}}
- function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast(arenaStyle==='neon'?'Arena: Neon.':'Arena: Classic.');}
+ function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
+ function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
  for(const id of ['arenaBtn','pauseArenaBtn'])$(id).onclick=nextArenaStyle;showArenaStyle();
  $('board').addEventListener('click',()=>$('board').classList.toggle('expanded'));
  // Admin panel: turned on for this browser by opening the game with #admin (off with #noadmin). In practice it
@@ -2571,6 +2572,7 @@ function reconcileMines(previous,next,now){
  const wrap=(v,size)=>((v%size)+size)%size;
  // Screen-space layers behind the arena, moving slower than the camera.
  function parallax(now){
+  if(arenaStyle==='storm'){stormSky(now);return;}
   starLayers??=[{tile:starTile(7,150,.4,.9,.6),depth:.1},{tile:starTile(29,60,.7,1.7,.8),depth:.25}];
   for(const layer of starLayers){const ox=-wrap(cam.x*layer.depth*cam.zoom,STAR_TILE),oy=-wrap(cam.y*layer.depth*cam.zoom,STAR_TILE);
    for(let x=ox;x<width;x+=STAR_TILE)for(let y=oy;y<height;y+=STAR_TILE)ctx.drawImage(layer.tile,x,y);}
@@ -2730,14 +2732,14 @@ function reconcileMines(previous,next,now){
   const n=Math.max(2,Math.ceil(Math.abs(s1-s0)/8)),g=ctx.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba('+rgb+','+a0+')');g.addColorStop(.85,'rgba('+rgb+','+a1+')');g.addColorStop(1,'rgba('+rgb+',0)');
   ctx.globalAlpha=1;ctx.strokeStyle=g;ctx.lineWidth=width;ctx.lineCap='butt';ctx.beginPath();for(let i=0;i<=n;i++){const [x,y]=perimeterPoint(s0+(s1-s0)*i/n);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}ctx.stroke();}
  const MAP_FLOORS=['rgba(12,27,42,.84)','rgba(29,24,35,.84)','rgba(9,32,39,.84)'];
- function background(){const neon=arenaStyle==='neon',floors=neon?NEON_FLOORS:MAP_FLOORS;
-  ctx.fillStyle=floors[game.map]||floors[0];ctx.fillRect(0,0,MM.width,MM.height);
+ function background(){const neon=arenaStyle==='neon',stormy=arenaStyle==='storm',floors=neon?NEON_FLOORS:stormy?STORM_FLOORS:MAP_FLOORS;
+  ctx.fillStyle=floors[game.map]||floors[0];ctx.fillRect(0,0,MM.width,MM.height);if(stormy)stormOutside();
   const left=Math.max(0,cam.x-width/(2*cam.zoom)),right=Math.min(MM.width,cam.x+width/(2*cam.zoom)),top=Math.max(0,cam.y-height/(2*cam.zoom)),bottom=Math.min(MM.height,cam.y+height/(2*cam.zoom));
   const src=warpSources(performance.now());
   if(neon)neonFloor(left,right,top,bottom,src);
-  else{ctx.strokeStyle='#20374b66';ctx.lineWidth=1/cam.zoom;warpedGrid(70,left,right,top,bottom,src);
-  ctx.strokeStyle='#2a4b6240';warpedGrid(350,left,right,top,bottom,src);}
-  ctx.fillStyle=neon?'#8b6cff70':'#45607866';ctx.font='600 13px '+HUD_FONT;ctx.textAlign='left';for(let x=Math.floor(left/700)*700;x<=right;x+=700)for(let y=Math.floor(top/550)*550;y<=bottom;y+=550)ctx.fillText(String.fromCharCode(65+x/700)+(1+y/550),x+15,y+28);
+  else{ctx.strokeStyle=stormy?'rgba(169,184,255,.07)':'#20374b66';ctx.lineWidth=1/cam.zoom;warpedGrid(70,left,right,top,bottom,src);
+  ctx.strokeStyle=stormy?'rgba(169,184,255,.11)':'#2a4b6240';warpedGrid(350,left,right,top,bottom,src);}
+  ctx.fillStyle=neon?'#8b6cff70':stormy?'#a9b8ff66':'#45607866';ctx.font='600 13px '+HUD_FONT;ctx.textAlign='left';for(let x=Math.floor(left/700)*700;x<=right;x+=700)for(let y=Math.floor(top/550)*550;y<=bottom;y+=550)ctx.fillText(String.fromCharCode(65+x/700)+(1+y/550),x+15,y+28);
   arenaEdge(performance.now());
  }
  // Neon arena floor: a violet grid with a glowing cyan line every 350 px (both bend like the classic grid) and a pool of
@@ -2753,6 +2755,60 @@ function reconcileMines(previous,next,now){
    const g=c.getContext('2d'),grad=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.42,c.width/2,c.height/2,hyp(c.width,c.height)/2);
    grad.addColorStop(0,'rgba(255,63,180,0)');grad.addColorStop(1,'rgba(255,63,180,.14)');g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);neonHazeCache={c,w:width,h:height};}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(neonHazeCache.c,0,0,width,height);ctx.restore();}
+ // Thunderhead arena: storm clouds far below a see-through floor, lit from inside by lightning every few seconds.
+ // The clouds are one seamless tile (STORM.tile px, drawn at 2x, moving at STORM.depth of the camera's speed), made a few
+ // rows per frame the first time they are needed, from tileable value noise: a large warped shape plus small round bumps,
+ // whose relief catches light from the top left. A second tile holds how much flash light each spot takes (dense cloud
+ // more than the gaps); a flash adds it through a soft round mask. With reduced motion the flashes are rarer, softer and
+ // single, with no bolt. Team-coloured labels on the floor get a dark halo here (labelHalo), as the clouds can be bright.
+ const STORM={tile:512,period:4,depth:.3,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',STORM_FLOORS=['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'];
+ const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
+ let storm=null;
+ function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
+  a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
+ function stormFbm(x,y,oct,p){let s=0,a=.5,n=0;for(let i=0;i<oct;i++){s+=a*stormNoise(x,y,p);n+=a;a*=.5;x*=2;y*=2;p*=2;}return s/n;}
+ const stormHeight=(x,y,qx,qy,p)=>.74*stormFbm(x+1.2*qx,y+1.2*qy,5,p)+.26*Math.abs(2*stormFbm(x*3+9,y*3+4,4,p*3)-1);
+ // Fills cloud rows until budget ms have passed; true once both tiles are made.
+ function stormStep(budget){const T=STORM.tile,p=STORM.period,k=p/T,t0=performance.now(),[c0,c1,c2]=STORM.cloud,[fr,fg,fb]=STORM.flash,B=storm.base.data,L=storm.light.data;
+  while(storm.row<T&&performance.now()-t0<budget){const y=storm.row++,Y=y*k;
+   for(let x=0;x<T;x++){const X=x*k,qx=stormFbm(X,Y,3,p),qy=stormFbm(X+5.2,Y+1.3,3,p),n=stormHeight(X,Y,qx,qy,p),d=Math.min(1,Math.max(0,(n-.31)/.36)),
+    rel=Math.min(1,Math.max(0,(n-stormHeight(X-.035,Y-.035,qx,qy,p))*11))*d,i=(y*T+x)*4;
+    for(let j=0;j<3;j++)B[i+j]=c0[j]+c1[j]*d+c2[j]*rel;B[i+3]=255;L[i]=fr;L[i+1]=fg;L[i+2]=fb;L[i+3]=255*(.2+.8*d);}}
+  if(storm.row<T)return false;
+  for(const key of ['base','light']){const c=document.createElement('canvas');c.width=c.height=T;c.getContext('2d').putImageData(storm[key],0,0);storm[key+'Tile']=c;storm[key]=null;}
+  return true;}
+ function stormSky(now){storm??={row:0,base:new ImageData(STORM.tile,STORM.tile),light:new ImageData(STORM.tile,STORM.tile),next:now+1800,flash:null,mask:null};
+  if(!storm.baseTile){if(!stormStep(4))return;storm.readyAt=now;}
+  const S=STORM.tile*2,px=cam.x*STORM.depth*cam.zoom,py=cam.y*STORM.depth*cam.zoom,ox=-wrap(px,S),oy=-wrap(py,S);
+  ctx.globalAlpha=Math.min(1,(now-storm.readyAt)/600);for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(storm.baseTile,x,y,S,S);ctx.globalAlpha=1;
+  stormFlash(now,px,py,ox,oy,S);}
+ // A flash somewhere in view: a quick rise and fade, often a weaker second strike, and a bolt with the big ones.
+ function stormFlash(now,px,py,ox,oy,S){
+  if(now>=storm.next){const big=!calmMotion&&Math.random()<.55,R=(big?300:210)*(.8+Math.random()*.4);
+   storm.flash={at:now,cx:width*(.08+.84*Math.random())+px,cy:height*(.08+.84*Math.random())+py,R,I:calmMotion?.45:big?1:.6,restrike:!calmMotion&&Math.random()<.6,bolt:big?stormBolt(R):null};
+   storm.next=now+(calmMotion?8000+Math.random()*8000:2600+Math.random()*5200);}
+  const f=storm.flash;if(!f)return;const age=now-f.at;if(age>800){storm.flash=null;return;}
+  let k=age<50?age/50:Math.exp(-(age-50)/(calmMotion?320:160));if(f.restrike&&age>170)k=Math.max(k,.65*Math.min(1,(age-170)/30)*Math.exp(-Math.max(0,age-200)/130));
+  const I=Math.min(1,f.I*k);if(I<.01)return;const x=f.cx-px,y=f.cy-py,R=f.R,M=256,sc=M/(2*R);
+  const m=storm.mask??=document.createElement('canvas');if(m.width!==M)m.width=m.height=M;const g=m.getContext('2d');
+  g.globalCompositeOperation='source-over';g.clearRect(0,0,M,M);
+  for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)if(tx<x+R&&tx+S>x-R&&ty<y+R&&ty+S>y-R)g.drawImage(storm.lightTile,(tx-(x-R))*sc,(ty-(y-R))*sc,S*sc,S*sc);
+  g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(M/2,M/2,0,M/2,M/2,M/2);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,M,M);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=I;ctx.drawImage(m,x-R,y-R,2*R,2*R);
+  if(f.bolt&&age<320){ctx.translate(x,y);ctx.lineJoin=ctx.lineCap='round';for(const [pts,w] of f.bolt)for(const [lw,rgb,al] of [[7,'143,166,255',.16],[2.6,'176,190,255',.45],[1.1,'255,255,255',.9]]){
+   ctx.strokeStyle='rgba('+rgb+','+al+')';ctx.lineWidth=lw*w;ctx.beginPath();for(let i=0;i<pts.length;i+=2)if(i)ctx.lineTo(pts[i],pts[i+1]);else ctx.moveTo(pts[i],pts[i+1]);ctx.stroke();}}
+  ctx.restore();}
+ // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
+ function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
+   nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
+ function stormBolt(R){const a=Math.random()*Math.PI*2,len=R*(.8+Math.random()*.5),main=stormJag(-Math.cos(a)*len/2,-Math.sin(a)*len/2,Math.cos(a)*len/2,Math.sin(a)*len/2,.45,6),out=[[main,1]];
+  for(let k=0;k<4;k++){const i=2*(6+Math.floor(Math.random()*(main.length/2-12))),b=a+(Math.random()<.5?-1:1)*(.4+Math.random()*.7),l=len*(.15+Math.random()*.3);out.push([stormJag(main[i],main[i+1],main[i]+Math.cos(b)*l,main[i+1]+Math.sin(b)*l,.5,4),.55]);}
+  return out;}
+ // Thunderhead only: a dark outline under a team-coloured label (same font and place), so it reads over bright cloud.
+ function labelHalo(text,x,y){if(arenaStyle!=='storm')return;ctx.save();ctx.globalAlpha=1;ctx.strokeStyle=STORM_HALO;ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(text,x,y);ctx.restore();}
+ // Outside the arena the clouds would be brighter than the floor: dim what of the outside is in view.
+ function stormOutside(){const l=cam.x-width/(2*cam.zoom)-20,r=cam.x+width/(2*cam.zoom)+20,t=cam.y-height/(2*cam.zoom)-20,b=cam.y+height/(2*cam.zoom)+20,x0=Math.max(0,l),x1=Math.min(MM.width,r);
+  ctx.fillStyle='rgba(3,4,10,.55)';if(l<0)ctx.fillRect(l,t,-l,b-t);if(r>MM.width)ctx.fillRect(MM.width,t,r-MM.width,b-t);if(t<0&&x1>x0)ctx.fillRect(x0,t,x1-x0,-t);if(b>MM.height&&x1>x0)ctx.fillRect(x0,MM.height,x1-x0,b-MM.height);}
  // ---- Capture the flag drawing
  function drawFlag(x,y,team,s,t,lying=false){ctx.save();ctx.translate(x,y);if(lying)ctx.rotate(1.2);ctx.scale(s,s);const col=CTF.colors[team];
   ctx.strokeStyle='#d9e6f2';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-46);ctx.stroke();
@@ -2761,7 +2817,7 @@ function reconcileMines(previous,next,now){
  function drawCtfBases(){if(game.mode!=='ctf')return;const t=performance.now()/1000;
   CTF.bases.forEach((b,team)=>{if(!visible(b.x,b.y,CTF.baseR+40))return;const col=CTF.colors[team];ctx.save();ctx.globalAlpha=.08;ctx.fillStyle=col;ctx.beginPath();ctx.arc(b.x,b.y,CTF.baseR,0,Math.PI*2);ctx.fill();
    ctx.globalAlpha=.55;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([12,9]);ctx.lineDashOffset=-t*14*(team?-1:1);ctx.beginPath();ctx.arc(b.x,b.y,CTF.baseR,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-   ctx.globalAlpha=.35;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,26,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.75;ctx.fillStyle=col;ctx.font='700 13px '+HUD_FONT;ctx.textAlign='center';ctx.fillText(CTF.names[team]+' BASE',b.x,b.y+CTF.baseR+20);ctx.restore();});}
+   ctx.globalAlpha=.35;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,26,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.75;ctx.fillStyle=col;ctx.font='700 13px '+HUD_FONT;ctx.textAlign='center';labelHalo(CTF.names[team]+' BASE',b.x,b.y+CTF.baseR+20);ctx.fillText(CTF.names[team]+' BASE',b.x,b.y+CTF.baseR+20);ctx.restore();});}
  function drawCtfFlags(){if(game.mode!=='ctf')return;const t=performance.now()/1000;
   for(const f of game.flags){if(!visible(f.x,f.y,80))continue;
    if(f.state===1){const c=game.actors.find(a=>a.id===f.carrier);if(!c||!c.alive)continue;ctx.save();ctx.strokeStyle=CTF.colors[f.team];ctx.globalAlpha=.55+.3*Math.sin(t*8);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(c.x,c.y,30,0,Math.PI*2);ctx.stroke();ctx.restore();drawFlag(c.x+14,c.y-20,f.team,.72,t);}
@@ -2845,7 +2901,7 @@ function reconcileMines(previous,next,now){
    ctx.drawImage(look.glow,team?g.x-90:g.x,top);ctx.globalAlpha=.9;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x+into*1.5,top);ctx.lineTo(g.x+into*1.5,top+H);ctx.stroke();
    ctx.globalAlpha=.35;ctx.lineWidth=2;ctx.setLineDash(DASH_GOAL);ctx.lineDashOffset=-t*14*(team?-1:1);ctx.beginPath();ctx.arc(g.x,cy,O.arc,team?Math.PI/2:-Math.PI/2,team?Math.PI*1.5:Math.PI/2);ctx.stroke();ctx.setLineDash(NO_DASH);ctx.lineDashOffset=0;
    for(let p=-1;p<=1;p+=2){const py=cy+p*O.half;ctx.globalAlpha=.5;ctx.drawImage(softSprite(col),g.x-36,py-36,72,72);ctx.globalAlpha=1;ctx.fillStyle='#eef4ff';ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,py,O.post,0,TAU);ctx.fill();ctx.stroke();}
-   ctx.globalAlpha=.85;ctx.fillStyle=col;ctx.font='700 14px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(g.x+into*(O.arc+16),cy);ctx.rotate(-into*Math.PI/2);ctx.fillText(team?'RED GOAL':'BLUE GOAL',0,0);ctx.textBaseline='alphabetic';ctx.restore();}}
+   ctx.globalAlpha=.85;ctx.fillStyle=col;ctx.font='700 14px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(g.x+into*(O.arc+16),cy);ctx.rotate(-into*Math.PI/2);labelHalo(team?'RED GOAL':'BLUE GOAL',0,0);ctx.fillText(team?'RED GOAL':'BLUE GOAL',0,0);ctx.textBaseline='alphabetic';ctx.restore();}}
  // A jagged line from (x0,y0) to (x1,y1) (rip pull and the look-only latch), new jitter each frame.
  function crackle(x0,y0,x1,y1,jit){const dx=x1-x0,dy=y1-y0,L=hyp(dx,dy)||1,px=-dy/L,py=dx/L;ctx.beginPath();ctx.moveTo(x0,y0);for(let i=1;i<7;i++){const u=i/7,o=(Math.random()*2-1)*jit;ctx.lineTo(x0+dx*u+px*o,y0+dy*u+py*o);}ctx.lineTo(x1,y1);ctx.stroke();}
  // The ball. Loose: the pearl with a rolling seam, a team-tinted trail when fast, a white flash just after a kick and
@@ -2872,7 +2928,7 @@ function reconcileMines(previous,next,now){
   if(b.state===-1){const rem=Math.max(0,b.readyAt-game.time),f=Math.min(1,rem/(b.readyAt<=O.first+1e-6?O.first:O.countdown)),kt=kickoffTeam(b),col=kt>=0?CTF.colors[kt]:O.color;ctx.globalAlpha=.6;ctx.drawImage(pearl(),x-R-3,y-R-3);
    ctx.globalAlpha=.85;ctx.strokeStyle=col;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,30,-Math.PI/2,-Math.PI/2+f*TAU);ctx.stroke();
    ctx.globalAlpha=.5;ctx.fillStyle=O.color;ctx.font='700 54px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(COUNT_TEXT[Math.min(9,Math.ceil(rem))],x,y-74);
-   ctx.font='700 12px '+HUD_FONT;ctx.globalAlpha=.85;ctx.fillStyle=col;ctx.fillText(kt>=0?KICKOFF_TEXT[kt]:'KICKOFF',x,y+50);ctx.textBaseline='alphabetic';ctx.restore();return;}
+   ctx.font='700 12px '+HUD_FONT;ctx.globalAlpha=.85;labelHalo(kt>=0?KICKOFF_TEXT[kt]:'KICKOFF',x,y+50);ctx.fillStyle=col;ctx.fillText(kt>=0?KICKOFF_TEXT[kt]:'KICKOFF',x,y+50);ctx.textBaseline='alphabetic';ctx.restore();return;}
   if(b.state===0){const speed=hyp(b.vx,b.vy),range=magnetRange(),g=1/(1+(speed/O.grip)*(speed/O.grip));ctx.lineWidth=2;ctx.setLineDash(DASH_TETHER);ctx.lineDashOffset=-t*40;
    for(let i=0;i<game.actors.length;i++){const a=game.actors[i];if(!a.alive||!a.magnet||a.id===b.ignoreId&&game.time<b.ignoreUntil||hasPower(a,'phase',game.time))continue;const d=hyp(a.x-x,a.y-y);if(d>range||d<1)continue;
     ctx.globalAlpha=(.12+.6*(O.pullFloor+(1-O.pullFloor)*(1-d/range)))*(.35+.65*g);ctx.strokeStyle=CTF.colors[a.team]||a.color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a.x,a.y);ctx.stroke();}
@@ -4159,7 +4215,7 @@ function reconcileMines(previous,next,now){
    if(ballSpot(performance.now())&&visible(BALL_AT.x,BALL_AT.y,60)){ctx.globalAlpha=.7*fade;ctx.drawImage(softSprite(O.color),BALL_AT.x-46,BALL_AT.y-46,92,92);if(game.ball.state!==1){ctx.globalAlpha=fade;ctx.drawImage(pearl(),BALL_AT.x-O.r-3,BALL_AT.y-O.r-3);}}}
   ctx.restore();
  }
- function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle=arenaStyle==='neon'?'#06040f':'#07111d';ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawRepairUnder(drawNow);drawTails(drawNow);drawPilots();drawRepairOver(drawNow);drawRepairTrade(drawNow);drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();if(arenaStyle==='neon')neonHaze();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
+ function draw(){const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle=ARENA_CLEAR[arenaStyle];ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawRepairUnder(drawNow);drawTails(drawNow);drawPilots();drawRepairOver(drawNow);drawRepairTrade(drawNow);drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();if(arenaStyle==='neon')neonHaze();eventBanner();mapTitle();if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
  function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
