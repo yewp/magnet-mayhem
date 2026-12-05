@@ -2265,9 +2265,11 @@ function reconcileMines(previous,next,now){
  // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default), Neon (a violet arena with a
  // glowing grid), or one of the generated skies under a see-through floor (SKIES): Thunderhead (a storm lit by lightning),
  // Ion Storm (charged nebula clouds with electric arcs), Meteor Shower (meteors over a cloud deck), Ashfall (an eruption:
- // red-lit ash, volcanic lightning, embers) and Thundersnow (a blizzard with lightning). Drawing only: play and online
- // are the same in all of them.
- const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // red-lit ash, volcanic lightning, embers), Thundersnow (a blizzard with lightning), Toxic Geysers and Toxic Spores (an
+ // acid-green storm with no lightning: geysers burst up through it, or spore pods burst in rings), Murmuration (a swarm
+ // of glowing creatures), Star Nursery (new stars blowing bubbles in a gas cloud) and Maelstrom (a whirlpool). Drawing
+ // only: play and online are the same in all of them.
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -2759,16 +2761,21 @@ function reconcileMines(previous,next,now){
    grad.addColorStop(0,'rgba(255,63,180,0)');grad.addColorStop(1,'rgba(255,63,180,.14)');g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);neonHazeCache={c,w:width,h:height};}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(neonHazeCache.c,0,0,width,height);ctx.restore();}
  // Generated skies under a see-through floor: Thunderhead (storm clouds lit by lightning), Ion Storm (charged nebula
- // clouds with electric arcs between them) Meteor Shower (a cloud deck far below, meteors, now and then a fireball
- // that lights the clouds) Ashfall (an eruption: red-lit ash, volcanic lightning, embers) and Thundersnow (a blizzard: snow
- // clouds lit by lightning, snow blowing past). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's
- // speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile holds how much
- // light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask. Reduced motion
- // makes the events rarer, softer and steadier. Team-coloured labels on the floor get a dark halo in them (labelHalo).
+ // clouds with electric arcs between them), Meteor Shower (a cloud deck far below, meteors, now and then a fireball
+ // that lights the clouds), Ashfall (an eruption: red-lit ash, volcanic lightning, embers), Thundersnow (a blizzard: snow
+ // clouds lit by lightning, snow blowing past), Toxic Geysers and Toxic Spores (acid-green clouds, no lightning),
+ // Murmuration (a glowing swarm over a dusk haze), Star Nursery (gas and young stars, added over the stars) and Maelstrom
+ // (a dark sea with a whirlpool). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the
+ // camera's speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile
+ // holds how much light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask.
+ // A sky can draw on its tile once it is made (post) and add layers of its own (events). Reduced motion makes the events
+ // rarer, softer and steadier. Team-coloured labels on the floor get a dark halo in them (labelHalo).
  const STORM={tile:512,period:4,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',SKY_DEPTH=.3;
  const ION={tile:512,period:3,flash:[200,185,255]},METEOR={tile:512,period:4,cloud:[[5,7,14],[24,28,46],[36,40,58]],flash:[220,235,200],dir:2.45};
  const ASH={tile:512,period:4,cloud:[[6,5,6],[30,26,28],[42,36,36]],flash:[255,255,255],vents:[[130,300],[390,120]]};
  const SNOW={tile:512,period:4,cloud:[[10,12,18],[34,38,52],[52,56,70]],flash:[140,165,255],wind:.4};
+ const TOXIC={tile:512,period:4,cloud:[[5,9,5],[26,40,20],[44,62,28]],flash:[110,255,80]},SPORE={...TOXIC,flash:[130,255,90],pods:[[90,140],[330,380],[440,60]]};
+ const SWARM={tile:512,period:4,flash:[0,0,0]},NURSERY={tile:512,period:3,flash:[255,225,245]},MAELSTROM={tile:512,period:4,flash:[0,0,0],whirl:320};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
   a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
@@ -2794,20 +2801,62 @@ function reconcileMines(previous,next,now){
   return d;}
  // Thundersnow's clouds: snow clouds (another part of the same noise), cold and pale.
  function snowPixel(x,y,o){const k=SNOW.period/SNOW.tile;return cloudPixel(SNOW,x*k+5.9,y*k+17.3,.28,o);}
+ // Toxic Geysers' storm: acid-green clouds (another part of the same noise) with glowing acid pools in the gaps.
+ function toxicPixel(x,y,o){const p=TOXIC.period,k=p/TOXIC.tile,d=cloudPixel(TOXIC,x*k+31.7,y*k+2.9,.31,o);
+  if(d<.12){const q=Math.min(1,Math.max(0,(stormFbm(x*k*4+7,y*k*4,4,p*4)-.6)*4))*(1-d/.12);o[0]+=30*q;o[1]+=120*q;o[2]+=30*q;}return d;}
+ // Toxic Spores: the same storm (another part of the noise) with spore pods in it, round, lit from the top left, pitted,
+ // with a green glow round them (distances wrap with the tile).
+ function sporePixel(x,y,o){const T=SPORE.tile,k=SPORE.period/T,d=cloudPixel(SPORE,x*k+2.7,y*k+1.6,.31,o);
+  for(const [cx,cy] of SPORE.pods){let dx=x-cx,dy=y-cy;dx-=T*Math.round(dx/T);dy-=T*Math.round(dy/T);const q=Math.hypot(dx,dy);
+   if(q<9.5){const h=Math.min(1,Math.hypot(dx+2.7,dy+2.7)/10),n=Math.sin(Math.round(x/2)*12.9898+Math.round(y/2)*78.233)*43758.5453,pit=n-Math.floor(n)>.82?.55:1,e=Math.min(1,(9.5-q)*.8),
+     c=h<.5?[216-242*h,255-162*h,138-192*h]:[95-132*(h-.5),174-232*(h-.5),42-52*(h-.5)];for(let j=0;j<3;j++)o[j]=o[j]*(1-e)+c[j]*pit*e;}
+   else{const g=.32*Math.exp(-(((q-9.5)/12)**2));o[0]+=157*g;o[1]+=255*g;o[2]+=90*g;}}
+  return d;}
+ // Murmuration's dusk: a deep blue haze far below, so the swarm stands out.
+ function swarmPixel(x,y,o){const p=SWARM.period,k=p/SWARM.tile,n=stormFbm(x*k,y*k,4,p),m=stormFbm(x*k*2+3,y*k*2+7,3,p*2);
+  o[0]=7+12*n+4*m;o[1]=7+10*n+3*m;o[2]=22+24*n+8*m;o[3]=255;o[4]=0;return n;}
+ // Star Nursery's gas: pink and teal (warped noise) cut by dark dust lanes; added over the stars like Ion Storm.
+ function nurseryPixel(x,y,o){const p=NURSERY.period,k=p/NURSERY.tile,X=x*k,Y=y*k,q=stormFbm(X,Y,3,p),gas=stormFbm(X+1.3*q,Y+1.3*q+4,5,p),
+  dust=Math.min(1,Math.max(0,(stormFbm(X*2+9-q,Y*2,5,p*2)-.46)*2.4)),pink=Math.min(1,Math.max(0,(gas-.42)*2.5)),teal=Math.min(1,Math.max(0,(gas-.56)*3)),dk=1-.85*dust;
+  o[0]=(200*pink+50*teal)*dk;o[1]=(70*pink+190*teal)*dk;o[2]=(150*pink+200*teal)*dk;o[3]=Math.min(255,(pink*.55+teal*.4)*255*(1-.7*dust));const d=Math.min(1,pink+teal)*dk;o[4]=255*d;return d;}
+ // Star Nursery: young stars with four spikes, drawn onto the finished tile (wrapping round its edges).
+ function nurseryPost(c){const g=c.getContext('2d'),r=seeded(57),T=c.width;g.globalCompositeOperation='lighter';
+  for(let i=0;i<9;i++){const x=r()*T,y=r()*T,z=3+r()*6,a=.45+r()*.4;
+   for(const ox of [-T,0,T])for(const oy of [-T,0,T]){const X=x+ox,Y=y+oy;if(X<-20||Y<-20||X>T+20||Y>T+20)continue;
+    g.globalAlpha=a*.6;g.drawImage(softSprite('rgba(255,226,244,1)'),X-z*1.6,Y-z*1.6,z*3.2,z*3.2);g.globalAlpha=a;g.strokeStyle='rgba(255,244,250,.8)';g.lineWidth=.7;
+    g.beginPath();g.moveTo(X-z,Y);g.lineTo(X+z,Y);g.moveTo(X,Y-z);g.lineTo(X,Y+z);g.stroke();g.fillStyle='#fff';g.fillRect(X-.6,Y-.6,1.2,1.2);}}}
+ // Maelstrom's sea: a dark swell (tileable noise) with a little scattered foam.
+ function seaPixel(x,y,o){const p=MAELSTROM.period,k=p/MAELSTROM.tile,w=stormFbm(x*k*5,y*k*5,3,p*5),f=Math.min(1,Math.max(0,(stormFbm(x*k*2+3,y*k*2,4,p*2)-.64)*4))*.3;
+  o[0]=4+8*w+170*f;o[1]=16+18*w+190*f;o[2]=26+24*w+200*f;o[3]=255;o[4]=0;return w;}
+ // Maelstrom's whirlpool, one texture (MAELSTROM.whirl px from its centre to its edge, drawn at 2x): foam on log spirals,
+ // a dark eye with a foaming rim, all fading out towards the edge; wreckage is drawn on once it is made.
+ function whirlPixel(x,y,o){const W=MAELSTROM.whirl,dx=x-W+.5,dy=y-W+.5,r=Math.hypot(dx,dy),s=Math.atan2(dy,dx)+1.9*Math.log(r/20+1),
+  foam=Math.min(1,Math.max(0,(stormFbm(Math.cos(s)*4+r/45+16,Math.sin(s)*4-r/45+16,4,64)-.5)*3.2))*(.35+.65*Math.exp(-r/260)),eye=Math.exp(-((r/35)**2)),
+  rim=r<110?Math.exp(-(((r-50)/13)**2))*(.6+.6*stormFbm(x/7,y/7,2,64)):0,f=Math.min(1,Math.max(foam,rim)*(1-.9*eye))*Math.min(1,Math.max(0,(W-6-r)/120)),a=f+.95*eye*(1-f),c=a>0?f/a:0;
+  o[0]=166*c;o[1]=200*c;o[2]=222*c;o[3]=255*a;}
+ function whirlDebris(c){const g=c.getContext('2d'),r=seeded(581),W=MAELSTROM.whirl;g.fillStyle='rgba(26,22,18,.9)';
+  for(let i=0;i<30;i++){const a=r()*Math.PI*2,d=65+r()*170;g.save();g.translate(W+Math.cos(a)*d,W+Math.sin(a)*d);g.rotate(a+Math.PI/2+.35);g.fillRect(-3-r()*3,-1,6+r()*4,2+r()*1.5);g.restore();}}
  const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
   ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
   meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']},
   ash:{def:ASH,pixel:ashPixel,events:ashEvents,floors:['rgba(10,6,8,.3)','rgba(12,6,10,.3)','rgba(8,6,10,.3)'],grid:['rgba(255,207,184,.06)','rgba(255,207,184,.1)','#ffcfb866']},
-  snow:{def:SNOW,pixel:snowPixel,events:snowEvents,floors:['rgba(6,8,16,.3)','rgba(8,8,18,.3)','rgba(6,10,18,.3)'],grid:['rgba(207,224,255,.07)','rgba(207,224,255,.11)','#cfe0ff66']}};
+  snow:{def:SNOW,pixel:snowPixel,events:snowEvents,floors:['rgba(6,8,16,.3)','rgba(8,8,18,.3)','rgba(6,10,18,.3)'],grid:['rgba(207,224,255,.07)','rgba(207,224,255,.11)','#cfe0ff66']},
+  toxicg:{def:TOXIC,pixel:toxicPixel,events:toxicEvents,floors:['rgba(6,10,6,.3)','rgba(8,10,6,.3)','rgba(6,10,8,.3)'],grid:['rgba(200,255,176,.06)','rgba(200,255,176,.1)','#c8ffb066']},
+  toxics:{def:SPORE,pixel:sporePixel,events:sporeEvents,floors:['rgba(6,10,6,.3)','rgba(8,10,6,.3)','rgba(6,10,8,.3)'],grid:['rgba(200,255,176,.06)','rgba(200,255,176,.1)','#c8ffb066']},
+  swarm:{def:SWARM,pixel:swarmPixel,events:swarmEvents,floors:['rgba(6,6,16,.24)','rgba(8,6,18,.24)','rgba(6,8,18,.24)'],grid:['rgba(201,216,255,.06)','rgba(201,216,255,.1)','#c9d8ff66']},
+  nursery:{def:NURSERY,pixel:nurseryPixel,events:nurseryEvents,post:nurseryPost,stars:true,add:true,floors:['rgba(6,6,14,.26)','rgba(8,6,16,.26)','rgba(6,8,16,.26)'],grid:['rgba(224,200,255,.06)','rgba(224,200,255,.1)','#e0c8ff66']},
+  maelstrom:{def:MAELSTROM,pixel:seaPixel,events:maelstromEvents,floors:['rgba(4,10,16,.28)','rgba(6,10,18,.28)','rgba(4,12,16,.28)'],grid:['rgba(191,230,255,.06)','rgba(191,230,255,.1)','#bfe6ff66']}};
  const skyState={};
  // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
  function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
   while(s.row<T&&performance.now()-t0<budget){const y=s.row++;for(let x=0;x<T;x++){const d=s.sky.pixel(x,y,o),i=(y*T+x)*4;B[i]=o[0];B[i+1]=o[1];B[i+2]=o[2];B[i+3]=o[3];L[i]=fr;L[i+1]=fg;L[i+2]=fb;L[i+3]=o[4];s.dens[y*T+x]=d;}}
   if(s.row<T)return false;
   for(const key of ['base','light']){const c=document.createElement('canvas');c.width=c.height=T;c.getContext('2d').putImageData(s[key],0,0);s[key+'Tile']=c;s[key]=null;}
-  return true;}
+  if(s.sky.post)s.sky.post(s.baseTile);return true;}
+ // The frame that finishes the tiles draws nothing more (the tile would show at alpha 0), so a sky's first events (which
+ // may make layers of their own) wait for the next frame.
  function skyDraw(now){const sky=SKIES[arenaStyle],T=sky.def.tile,s=skyState[arenaStyle]??={sky,def:sky.def,row:0,base:new ImageData(T,T),light:new ImageData(T,T),dens:new Float32Array(T*T),o:new Float64Array(5),next:now+1800,ev:null,mask:null};
-  if(!s.baseTile){if(!skyStep(s,4))return;s.readyAt=now;}
+  if(!s.baseTile){if(skyStep(s,4))s.readyAt=now;return;}
   const S=T*2,px=cam.x*SKY_DEPTH*cam.zoom,py=cam.y*SKY_DEPTH*cam.zoom,ox=-wrap(px,S),oy=-wrap(py,S);
   ctx.save();if(sky.add)ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,(now-s.readyAt)/600);for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(s.baseTile,x,y,S,S);ctx.restore();
   sky.events(s,now,px,py,ox,oy,S);}
@@ -2864,8 +2913,10 @@ function reconcileMines(previous,next,now){
  // Ashfall: volcanic lightning near the vents in view (a burst of 1-3 short bolts every 1-3 s), and every 6-12 s one vent
  // erupts: its glow swells for 1.6 s and throws out embers; embers rise from every vent in view all the time. Reduced
  // motion: a single bolt every 6-10 s, softer eruptions every 12-20 s, fewer and slower embers. Vents are in sky coordinates.
- function ashVents(px,py){const S=ASH.tile*2,out=[];for(let n=Math.floor((px-400)/S);n<=Math.ceil((px+width+400)/S);n++)for(let m=Math.floor((py-400)/S);m<=Math.ceil((py+height+400)/S);m++)
-  for(const [vx,vy] of ASH.vents){const x=vx*2+n*S,y=vy*2+m*S;if(x-px>-300&&x-px<width+300&&y-py>-300&&y-py<height+300)out.push([x,y]);}return out;}
+ // Points given in tile px (every sky tile is 512 px, drawn at 2x), in sky coordinates, for the tiles in or near view.
+ function tilePoints(list,px,py){const S=1024,out=[];for(let n=Math.floor((px-400)/S);n<=Math.ceil((px+width+400)/S);n++)for(let m=Math.floor((py-400)/S);m<=Math.ceil((py+height+400)/S);m++)
+  for(const [vx,vy] of list){const x=vx*2+n*S,y=vy*2+m*S;if(x-px>-300&&x-px<width+300&&y-py>-300&&y-py<height+300)out.push([x,y]);}return out;}
+ function ashVents(px,py){return tilePoints(ASH.vents,px,py);}
  let emberSprite=null;function ashEmber(){if(emberSprite)return emberSprite;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);
   gr.addColorStop(0,'rgba(255,232,175,1)');gr.addColorStop(.18,'rgba(255,150,60,.9)');gr.addColorStop(.5,'rgba(255,90,30,.35)');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);return emberSprite=c;}
  function ashEvents(s,now,px,py,ox,oy,S){const vents=ashVents(px,py),embers=s.embers??=[],dt=Math.min(.05,(now-(s.last??now))/1000),pick=()=>vents[Math.floor(Math.random()*vents.length)];s.last=now;
@@ -2894,14 +2945,163 @@ function reconcileMines(previous,next,now){
  function gustTile(){const T=512,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),r=seeded(77);g.lineCap='round';
   for(let b=0;b<4;b++){const y0=r()*T;g.strokeStyle='rgba(235,242,255,.035)';g.lineWidth=40+r()*50;for(const oy of [-T,0,T]){g.beginPath();for(let x=-20;x<=T+20;x+=16){const y=y0+oy+30*Math.sin(x/T*Math.PI*2+b);if(x>-20)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}}
   return c;}
- function snowLayer(tile,scale,depth,speed,now,px,py){const S=512*scale,t=now/1000*(calmMotion?.25:1),ox=-wrap(px/SKY_DEPTH*depth+Math.cos(SNOW.wind)*speed*t,S),oy=-wrap(py/SKY_DEPTH*depth+Math.sin(SNOW.wind)*speed*t,S);
-  for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(tile,x,y,S,S);}
+ function snowLayer(tile,scale,depth,speed,now,px,py){drawScroll(tile,scale,depth,Math.cos(SNOW.wind)*speed,Math.sin(SNOW.wind)*speed,now,px,py);}
  function snowEvents(s,now,px,py,ox,oy,S){
   if(now>=s.next){const big=!calmMotion&&Math.random()<.5,R=(big?340:260)*(.8+Math.random()*.4);s.ev={at:now,cx:width*(.08+.84*Math.random())+px,cy:height*(.08+.84*Math.random())+py,R,I:calmMotion?.4:big?.85:.55,bolt:big?stormBolt(R*.8):null};
    s.next=now+(calmMotion?8000+Math.random()*8000:3000+Math.random()*5000);}
   const f=s.ev;if(f){const age=now-f.at;if(age>900)s.ev=null;else{const I=Math.min(1,f.I*(age<70?age/70:Math.exp(-(age-70)/(calmMotion?380:220)))),x=f.cx-px,y=f.cy-py;skyLight(s,x,y,f.R,I,ox,oy,S);if(f.bolt&&age<260)skyStroke(f.bolt,x,y,I*.45,'143,166,255','176,190,255');}}
   s.far??=snowTile(11,700,.6,1.4,3,8,.2,.5);s.near??=snowTile(23,150,.9,1.8,6,12,.25,.55);s.gust??=gustTile();
   snowLayer(s.gust,2.5,.5,220,now,px,py);snowLayer(s.far,1,.45,70,now,px,py);snowLayer(s.near,2,.62,150,now,px,py);}
+ // A seamless 512 px layer (snow, mist, spores) drawn at scale, moving at depth of the camera's speed and drifting at
+ // (vx, vy) px/s (a quarter of that with reduced motion).
+ function drawScroll(tile,scale,depth,vx,vy,now,px,py){const S=512*scale,t=now/1000*(calmMotion?.25:1),ox=-wrap(px/SKY_DEPTH*depth+vx*t,S),oy=-wrap(py/SKY_DEPTH*depth+vy*t,S);
+  for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(tile,x,y,S,S);}
+ // A texture made a few rows per frame like the tiles (fn writes r, g, b, a into o); step(budget ms) returns the canvas
+ // once it is made (after post, if given, has drawn on it), and null until then.
+ function progressive(w,h,fn,post){let img=new ImageData(w,h),row=0,done=null;const o=new Float64Array(4);
+  return budget=>{if(done)return done;const t0=performance.now(),D=img.data;
+   while(row<h&&performance.now()-t0<budget){const y=row++;for(let x=0;x<w;x++){fn(x,y,o);const i=(y*w+x)*4;D[i]=o[0];D[i+1]=o[1];D[i+2]=o[2];D[i+3]=o[3];}}
+   if(row<h)return null;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(img,0,0);img=null;if(post)post(c);return done=c;};}
+ // Toxic Geysers: every 3-7 s an acid geyser erupts somewhere in view for 1.5 s: it lights the clouds green (a gentle
+ // flicker) and throws out glowing droplets in four pulses (each a ring of streaks from one of three sprites made once,
+ // flying out for 1.3 s) and a ring of mist; then its glow fades over a few seconds. Mist banks drift across all the
+ // time. Reduced motion: every 9-14 s, three pulses over 2.2 s, a steady and softer light, slower droplets, the mist at
+ // a quarter of the speed.
+ function mistTile(){const T=512,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),r=seeded(541);g.lineCap='round';
+  for(let b=0;b<4;b++){const y0=r()*T,ph=r()*6.28;g.strokeStyle='rgba(184,255,154,.05)';g.lineWidth=50+r()*60;
+   for(const oy of [-T,0,T]){g.beginPath();for(let x=-20;x<=T+20;x+=16){const y=y0+oy+40*Math.sin(x/T*Math.PI*2+ph)+20*Math.sin(x/T*Math.PI*4+b);if(x>-20)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();}}
+  return c;}
+ // The scale for sprites made once and drawn at any size: the screen's pixel ratio (1-2), in 32nds so sizes stay whole.
+ function spriteZoom(){return Math.round(32*Math.max(1,Math.min(2,devicePixelRatio||1)))/32;}
+ // A ring of 70 glowing droplet streaks reaching 128 px out at most (the sprite's radius is 150), the nearer ones brighter.
+ let geyserBursts=null;
+ function geyserBurst(seed){const S=150,z=spriteZoom(),c=document.createElement('canvas');c.width=c.height=2*S*z;const g=c.getContext('2d'),r=seeded(seed);g.scale(z,z);g.translate(S,S);g.lineCap='round';
+  for(let i=0;i<70;i++){const a=r()*Math.PI*2,v=.15+.95*r()**.6,R=Math.min(128,128*v),ca=Math.cos(a),sa=Math.sin(a);g.strokeStyle='rgba(190,255,150,'+(v<.5?.8:v<.85?.55:.32)+')';g.lineWidth=v<.5?1.6:v<.85?1.35:1.1;
+   g.beginPath();g.moveTo(ca*R*.86,sa*R*.86);g.lineTo(ca*R,sa*R);g.stroke();}
+  return c;}
+ function toxicEvents(s,now,px,py,ox,oy,S){const list=s.list??=[],E=calmMotion?2.2:1.5,T=calmMotion?2:1.3;
+  if(now>=s.next){s.next=now+(calmMotion?9000+Math.random()*5000:3000+Math.random()*4000);
+   list.push({at:now,x:width*(.1+.8*Math.random())+px,y:height*(.1+.8*Math.random())+py,R:150+Math.random()*80,p:(calmMotion?[0,.7,1.4]:[0,.38,.76,1.14]).map(d=>[d,Math.random()*Math.PI*2,Math.floor(Math.random()*3)])});}
+  s.mist??=mistTile();drawScroll(s.mist,2.5,.5,14,6,now,px,py);geyserBursts??=[541,542,543].map(geyserBurst);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=list.length-1;i>=0;i--){const g=list[i],age=(now-g.at)/1000,R=g.R,x=g.x-px,y=g.y-py;if(age>6){list.splice(i,1);continue;}if(x<-2*R||y<-2*R||x>width+2*R||y>height+2*R)continue;
+   const on=Math.min(1,age/.12),spurt=age<E?(calmMotion?.85:.8+.2*Math.sin(age*31)*Math.sin(age*17)):Math.exp(-(age-E)/(calmMotion?1.2:.7)),burst=on*spurt*(calmMotion?.6:1),after=on*(1-age/6);
+   if(burst>.02)skyLight(s,x,y,R*1.5,.75*burst,ox,oy,S);
+   ctx.globalAlpha=Math.min(1,.22*burst+.08*after);ctx.drawImage(softSprite('rgba(125,255,106,1)'),x-R*1.3,y-R*1.3,R*2.6,R*2.6);
+   const c=Math.min(1,burst+.3*after);ctx.globalAlpha=.9*c;ctx.drawImage(softSprite('rgba(232,255,208,1)'),x-R*.32,y-R*.32,R*.64,R*.64);ctx.globalAlpha=c;ctx.drawImage(softSprite('rgba(255,255,255,1)'),x-R*.12,y-R*.12,R*.24,R*.24);
+   for(const [d,rot,k] of g.p){const u=(age-d)/T;if(u<0||u>=1)continue;const sc=(.08+.92*(1-(1-u)**3))*R/128;ctx.globalAlpha=(1-u)**.7*(calmMotion?.6:1);
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(sc,sc);ctx.drawImage(geyserBursts[k],-150,-150,300,300);ctx.restore();}
+   if(age<T){const u=age/T;ctx.globalAlpha=1;ctx.strokeStyle='rgba(160,255,130,'+.14*(1-u)**.7*(calmMotion?.6:1)+')';ctx.lineWidth=18;ctx.beginPath();ctx.arc(x,y,R*(.3+.65*(1-(1-u)**3)),0,Math.PI*2);ctx.stroke();}}
+  ctx.restore();}
+ // Toxic Spores: every 3-6 s a pod on screen swells for 1.2 s and bursts: a quick green flash, then a ring of spores (one
+ // path for their glow, one for their cores) drifting outward for 4.5 s as it fades; specks float past in two seamless
+ // layers. Reduced motion: a burst every 8-12 s, a slower ring, the specks at a quarter of the speed.
+ const SPORE_XY=new Float32Array(2*200);
+ function dotTile(){const T=512,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),r=seeded(555);
+  for(let i=0;i<110;i++){const x=r()*T,y=r()*T,a=.2+r()*.45,z=1+r()*.6;g.fillStyle='rgba(200,255,140,'+a+')';g.fillRect(x,y,z,z);if(r()<.25){g.fillStyle='rgba(157,255,90,'+a*.18+')';g.fillRect(x-2,y-2,z+4,z+4);}}
+  return c;}
+ function sporeEvents(s,now,px,py,ox,oy,S){const list=s.list??=[];
+  if(!s.pod&&now>=s.next-1200){const pods=tilePoints(SPORE.pods,px,py).filter(([x,y])=>x-px>60&&y-py>60&&x-px<width-60&&y-py<height-60);if(pods.length)s.pod=pods[Math.floor(Math.random()*pods.length)];else s.next=now+1500;}
+  if(s.pod&&now>=s.next){const n=calmMotion?120:200,d=new Float32Array(n*3);
+   for(let i=0;i<n;i++){d[3*i]=(i+Math.random()*.8)/n*Math.PI*2;d[3*i+1]=(Math.random()+Math.random()+Math.random()-1.5)/1.5;d[3*i+2]=Math.random()-.5;}
+   list.push({at:now,x:s.pod[0],y:s.pod[1],R:170+Math.random()*80,d});s.pod=null;s.next=now+(calmMotion?8000+Math.random()*4000:3000+Math.random()*3000);}
+  s.dots??=dotTile();drawScroll(s.dots,1,.42,6,-10,now,px,py);drawScroll(s.dots,1.7,.6,-8,-18,now,px,py);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  if(s.pod){const k=Math.min(1,Math.max(0,1-(s.next-now)/1200)),x=s.pod[0]-px,y=s.pod[1]-py,r=30+40*k;ctx.globalAlpha=.2+.6*k*k;ctx.drawImage(softSprite('rgba(157,255,90,1)'),x-r,y-r,2*r,2*r);}
+  const life=calmMotion?7:4.5,tau=calmMotion?2:1.2,P=SPORE_XY;
+  for(let i=list.length-1;i>=0;i--){const g=list[i],t=(now-g.at)/1000;if(t>life){list.splice(i,1);continue;}const x=g.x-px,y=g.y-py,R=g.R;if(x<-2*R||y<-2*R||x>width+2*R||y>height+2*R)continue;
+   if(t<.8)skyLight(s,x,y,200,.7*Math.exp(-t/.25),ox,oy,S);
+   const rad=R*(1-Math.exp(-t/tau)),k=Math.min(1,t/.15)*(1-t/life),spread=.06+.12*Math.min(1,t/2),D=g.d,n=D.length/3;
+   for(let j=0;j<n;j++){const a=D[3*j]+.05*t*D[3*j+2],rr=rad*(1+D[3*j+1]*spread)+3;P[2*j]=x+Math.cos(a)*rr;P[2*j+1]=y+Math.sin(a)*rr;}
+   ctx.globalAlpha=.07*k;ctx.drawImage(softSprite('rgba(157,255,90,1)'),x-rad*1.15,y-rad*1.15,rad*2.3,rad*2.3);ctx.globalAlpha=1;
+   ctx.strokeStyle='rgba(157,255,90,'+.09*k+')';ctx.lineWidth=18;ctx.beginPath();ctx.arc(x,y,rad+3,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle='rgba(182,255,90,'+.2*k+')';ctx.beginPath();for(let j=0;j<n;j++)ctx.rect(P[2*j]-3,P[2*j+1]-3,6,6);ctx.fill();
+   ctx.fillStyle='rgba(230,255,170,'+.9*k+')';ctx.beginPath();for(let j=0;j<n;j++)ctx.rect(P[2*j]-.9,P[2*j+1]-.9,1.8,1.8);ctx.fill();}
+  ctx.restore();}
+ // Murmuration: two flocks of glowing specks stream along ribbons that bend, fold and thicken in waves; each ribbon is
+ // part of a looping curve whose shape and heading change slowly, and each flock drifts after a spot in view with a lag.
+ // The specks come in 300 clusters of 12 (six cluster patterns side by side in one small texture, so the draws share it
+ // and the GPU batches them), placed along the ribbons every frame; a soft glow comes from a coarse grid of how many
+ // specks are near each spot, updated every 33 ms. Measured cheaper than drawing each speck (fillRect, or one path of
+ // many small rects) or a screen-sized layer. Reduced motion: everything at 0.3x speed.
+ const SWARM_K=64,SWARM_XY=new Float32Array(2*400),SWARM_IX=new Uint8Array(400);let swarmAtlas=null;
+ // Six clusters of 12 specks side by side in one small texture, so the clusters' draws share it and batch.
+ function swarmSpecks(){const S=32,z=spriteZoom(),c=document.createElement('canvas');c.width=6*S*z;c.height=S*z;const g=c.getContext('2d'),r=seeded(11);g.scale(z,z);
+  for(let k=0;k<6;k++)for(let i=0;i<12;i++){const a=r()*Math.PI*2,d=14*Math.sqrt(r()),w=i%3?1.4:1.6;g.fillStyle=i%3?'rgba(185,236,255,.5)':'rgba(205,246,255,.9)';g.fillRect(k*S+S/2+Math.cos(a)*d-w/2,S/2+Math.sin(a)*d-w/2,w,w);}
+  return c;}
+ function swarmFlock(n,size,wide,seed,fx,fy){const r=seeded(seed),u=new Float32Array(n),g=new Float32Array(n),j=new Float32Array(n);
+  for(let i=0;i<n;i++){u[i]=Math.acos(1-2*r())/Math.PI;g[i]=(r()+r()+r()-1.5)/1.5;j[i]=r()*Math.PI*2;}
+  return {n,size,wide,u,g,j,fx,fy,ph:Array.from({length:7},()=>r()*Math.PI*2),cx:null,cy:null,P:new Float32Array(2*SWARM_K),N:new Float32Array(2*SWARM_K),Wd:new Float32Array(SWARM_K)};}
+ function swarmPoints(f,t,dt,px,py,at){const ph=f.ph,tx=px+width*(.5+f.fx+.12*Math.sin(t*.05+ph[0])),ty=py+height*(.5+f.fy+.1*Math.sin(t*.07+ph[1]));
+  if(f.cx===null){f.cx=tx;f.cy=ty;}else{const l=1-Math.exp(-dt/5);f.cx+=(tx-f.cx)*l;f.cy+=(ty-f.cy)*l;}
+  const A=f.size,rot=ph[2]+.035*t,cr=Math.cos(rot),sr=Math.sin(rot),th0=ph[3]+.22*t,K=SWARM_K,P=f.P,N=f.N,Wd=f.Wd;
+  for(let k=0;k<K;k++){const u=k/(K-1),th=th0+4.4*u,x=A*(Math.cos(th)+.45*Math.cos(2*th+ph[4]+.09*t)+.22*Math.cos(3*th+ph[5]-.07*t)),y=A*.6*(Math.sin(th)+.5*Math.sin(2*th+ph[6]+.06*t)+.2*Math.sin(3*th-.11*t)),
+    sw=Math.sin(Math.PI*(2.4*u-.18*t+ph[0]));P[2*k]=x*cr-y*sr;P[2*k+1]=x*sr+y*cr;Wd[k]=f.wide*(.25+.75*sw*sw)*Math.max(.15,Math.sin(Math.PI*u))**.6;}
+  for(let k=0;k<K;k++){const a=Math.max(0,k-1),b=Math.min(K-1,k+1),dx=P[2*b]-P[2*a],dy=P[2*b+1]-P[2*a+1],l=Math.hypot(dx,dy)||1;N[2*k]=-dy/l;N[2*k+1]=dx/l;}
+  const cx=f.cx-px,cy=f.cy-py,out=SWARM_XY;let n=at;
+  for(let i=0;i<f.n;i++){const s=f.u[i]*(K-1),k=Math.min(K-2,s|0),e=s-k,x=P[2*k]+(P[2*k+2]-P[2*k])*e,y=P[2*k+1]+(P[2*k+3]-P[2*k+1])*e,nx=N[2*k]+(N[2*k+2]-N[2*k])*e,ny=N[2*k+1]+(N[2*k+3]-N[2*k+1])*e,
+    o=f.g[i]*(Wd[k]+(Wd[k+1]-Wd[k])*e)+A*.05*Math.sin(9.4*f.u[i]-1.3*t)+2.5*Math.sin(2.1*t+f.j[i]),X=cx+x+nx*o,Y=cy+y+ny*o;
+   if(X<-20||Y<-20||X>width+20||Y>height+20)continue;out[2*n]=X;out[2*n+1]=Y;SWARM_IX[n]=i%6;n++;}
+  return n;}
+ function swarmEvents(s,now,px,py){const t=now/1000*(calmMotion?.3:1),dt=s.last==null?0:Math.min(.25,(now-s.last)/1000),XY=SWARM_XY,c=16;s.last=now;
+  s.flocks??=[swarmFlock(215,330,110,561,-.08,-.06),swarmFlock(85,150,50,567,.28,.24)];swarmAtlas??=swarmSpecks();
+  let n=0;for(const f of s.flocks)n=swarmPoints(f,t,dt,px,py,n);
+  if(s.drawn==null||now-s.drawn>=33){s.drawn=now;s.lx=px;s.ly=py;const gw=Math.ceil(width/c)+2,gh=Math.ceil(height/c)+2;
+   if(s.gw!==gw||s.gh!==gh){s.gw=gw;s.gh=gh;s.cells=new Float32Array(gw*gh);s.glowImg=new ImageData(gw,gh);s.glow=document.createElement('canvas');s.glow.width=gw;s.glow.height=gh;}
+   const C=s.cells,G=s.glowImg.data;C.fill(0);for(let i=0;i<n;i++){const fx=Math.min(gw-1.001,Math.max(0,XY[2*i]/c+.5)),fy=Math.min(gh-1.001,Math.max(0,XY[2*i+1]/c+.5)),x=fx|0,y=fy|0,a=fx-x,b=fy-y,k=y*gw+x;C[k]+=12*(1-a)*(1-b);C[k+1]+=12*a*(1-b);C[k+gw]+=12*(1-a)*b;C[k+gw+1]+=12*a*b;}
+   for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let v=0;for(let b=Math.max(0,y-1);b<=Math.min(gh-1,y+1);b++)for(let a=Math.max(0,x-1);a<=Math.min(gw-1,x+1);a++)v+=C[b*gw+a];
+    const i=(y*gw+x)*4;G[i]=110;G[i+1]=200;G[i+2]=255;G[i+3]=Math.min(255,v*.5);}
+   s.glow.getContext('2d').putImageData(s.glowImg,0,0);}
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(s.glow,s.lx-px-c,s.ly-py-c,s.gw*c,s.gh*c);
+  {const A=swarmAtlas,Z=A.height;for(let i=0;i<n;i++)ctx.drawImage(A,SWARM_IX[i]*Z,0,Z,Z,XY[2*i]-16,XY[2*i+1]-16,32,32);}ctx.restore();}
+ // Star Nursery: every 8-14 s a new star ignites somewhere in view: a flash lights the gas round it, then the bubble it
+ // blows into the gas grows for 6 s and fades over 3 s: a soft rim whose bright line breaks into knots, turning slowly
+ // round a dark, faintly lit hollow, with the star (four spikes) and two jets in its middle. The rim (two shapes) and the
+ // jet are sprites made once. Reduced motion: every 14-22 s, slower and softer.
+ let nurseryStar=null,nurseryHollow=null,nurseryRims=null,nurseryJet=null;
+ function starSprite(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.06,'rgba(240,248,255,.95)');gr.addColorStop(.2,'rgba(207,232,255,.35)');gr.addColorStop(.55,'rgba(159,200,255,.08)');gr.addColorStop(1,'rgba(159,200,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
+  for(const [x0,y0,x1,y1] of [[0,128,256,128],[128,0,128,256]]){const l=g.createLinearGradient(x0,y0,x1,y1);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'rgba(255,255,255,.85)');l.addColorStop(1,'rgba(255,255,255,0)');
+   g.strokeStyle=l;g.lineWidth=1.6;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}
+  return c;}
+ function hollowSprite(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(3,3,10,1)');gr.addColorStop(.7,'rgba(3,3,10,.9)');gr.addColorStop(1,'rgba(3,3,10,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return c;}
+ // The bubble's rim at radius 160 (the sprite's radius is 196): a wide soft glow, a broken bright line of knots, a fine line.
+ function rimSprite(ph){const R=160,P=196,z=spriteZoom(),c=document.createElement('canvas');c.width=c.height=2*P*z;const g=c.getContext('2d');g.scale(z,z);g.translate(P,P);g.lineJoin='round';g.beginPath();
+  for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,r=R*(1+.035*Math.sin(3*a+ph)+.02*Math.sin(7*a+2*ph)+.012*Math.sin(13*a+3*ph)),X=Math.cos(a)*r,Y=Math.sin(a)*r;if(i)g.lineTo(X,Y);else g.moveTo(X,Y);}
+  for(const [w,col,dash] of [[34,'rgba(255,120,200,.09)'],[16,'rgba(255,150,215,.18)'],[7,'rgba(255,190,232,.4)',[18,7,6,10,26,8,10,5]],[1.6,'rgba(255,236,248,.5)']]){g.setLineDash(dash||[]);g.strokeStyle=col;g.lineWidth=w;g.stroke();}
+  return c;}
+ // A jet: a 4 px line fading out along +x over 150 px.
+ function jetSprite(){const z=spriteZoom(),c=document.createElement('canvas');c.width=150*z;c.height=8*z;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,150*z,0);
+  l.addColorStop(0,'rgba(160,220,255,.5)');l.addColorStop(1,'rgba(160,220,255,0)');g.fillStyle=l;g.fillRect(0,2*z,150*z,4*z);return c;}
+ function nurseryEvents(s,now,px,py,ox,oy,S){
+  if(now>=s.next){s.next=now+(calmMotion?14000+Math.random()*8000:8000+Math.random()*6000);
+   s.ev={at:now,x:width*(.15+.7*Math.random())+px,y:height*(.15+.7*Math.random())+py,R:140+Math.random()*90,rim:Math.random()<.5?0:1,rot:Math.random()*Math.PI*2,jet:Math.random()*Math.PI};}
+  const e=s.ev;if(!e)return;const T=calmMotion?9:6,age=(now-e.at)/1000;if(age>T+3){s.ev=null;return;}
+  const x=e.x-px,y=e.y-py,grow=1-(1-Math.min(1,age/T))**2.2,rB=Math.max(3,e.R*grow),k=Math.min(1,age/.25)*(age<T?1:1-(age-T)/3),flash=Math.min(1,age/.08)*Math.exp(-age/(calmMotion?1.2:.6))*(calmMotion?.55:1);
+  if(x<-2*e.R||y<-2*e.R||x>width+2*e.R||y>height+2*e.R)return;
+  skyLight(s,x,y,e.R*1.8,Math.min(1,flash+.3*k*grow),ox,oy,S,'rgb(255,214,240)');
+  nurseryHollow??=hollowSprite();nurseryStar??=starSprite();nurseryRims??=[rimSprite(.7),rimSprite(2.9)];nurseryJet??=jetSprite();
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha=.6*k*grow;ctx.drawImage(nurseryHollow,-rB,-rB,2*rB,2*rB);ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.16*k;ctx.drawImage(softSprite('rgba(159,200,255,1)'),-rB*.95,-rB*.95,rB*1.9,rB*1.9);
+  const sc=rB/160;ctx.globalAlpha=k*Math.min(1,rB/50);ctx.save();ctx.rotate(e.rot+.04*age*(calmMotion?.3:1));ctx.scale(sc,sc);ctx.drawImage(nurseryRims[e.rim],-196,-196,392,392);ctx.restore();
+  ctx.globalAlpha=k;for(const a of [e.jet,e.jet+Math.PI]){ctx.save();ctx.rotate(a);ctx.scale(Math.max(.01,grow),1);ctx.drawImage(nurseryJet,0,-4,150,8);ctx.restore();}
+  const z=110*(.4+.6*Math.min(1,age/.5))*(1+.6*flash);ctx.globalAlpha=Math.min(1,k+flash);ctx.drawImage(nurseryStar,-z,-z,2*z,2*z);
+  ctx.restore();}
+ // Maelstrom: the whirlpool lies under the arena's centre (its texture is made a few rows per frame, like the tiles, and
+ // fades in once made) and turns slowly, so its foam runs inward and its wreckage circles; every 4-8 s spray surges on
+ // one side of it for 1.6 s (a sprite made once). Reduced motion: it turns at a third of the speed and surges every 9-15 s.
+ let spraySprite=null;
+ // A surge of spray: three soft arcs 1.2 rad long round a centre 300 px away (the sprite covers x 180-420, y -250-250).
+ function sprayArcs(){const z=spriteZoom(),c=document.createElement('canvas');c.width=240*z;c.height=500*z;const g=c.getContext('2d');g.scale(z,z);g.translate(-180,250);g.lineCap='round';
+  for(let j=0;j<3;j++){g.strokeStyle='rgba(230,245,255,'+(.1-j*.025)+')';g.lineWidth=30+j*26;g.beginPath();g.arc(0,0,300+j*14,-.6,.6);g.stroke();}return c;}
+ function maelstromEvents(s,now,px,py){s.whirl??=progressive(2*MAELSTROM.whirl,2*MAELSTROM.whirl,whirlPixel,whirlDebris);const w=s.whirl(3);if(!w)return;s.whirlAt??=now;
+  const x=width/2+(MM.width/2-cam.x)*SKY_DEPTH*cam.zoom,y=height/2+(MM.height/2-cam.y)*SKY_DEPTH*cam.zoom,rot=-now/1000*(calmMotion?.04:.12),Z=2*MAELSTROM.whirl;
+  if(now>=s.next){s.next=now+(calmMotion?9000+Math.random()*6000:4000+Math.random()*4000);s.ev={at:now,a:Math.random()*Math.PI*2,r:250+Math.random()*120};}
+  ctx.save();ctx.globalAlpha=Math.min(1,(now-s.whirlAt)/600);ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(w,-Z,-Z,2*Z,2*Z);
+  const e=s.ev;if(e){const age=(now-e.at)/1000;if(age>1.6)s.ev=null;else{spraySprite??=sprayArcs();const sc=e.r/300;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.sin(Math.PI*age/1.6)*(calmMotion?.6:1);
+   ctx.rotate(e.a);ctx.scale(sc,sc);ctx.drawImage(spraySprite,180,-250,240,500);}}
+  ctx.restore();}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
