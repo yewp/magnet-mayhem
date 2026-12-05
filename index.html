@@ -2264,9 +2264,9 @@ function reconcileMines(previous,next,now){
  for(const id of ['graphicsBtn','pauseGraphicsBtn'])$(id).onclick=nextGraphicsMode;showGraphicsMode();
  // Arena style (menu and pause screen, saved as orbbitz-arena): Classic (the default), Neon (a violet arena with a
  // glowing grid), or one of the generated skies under a see-through floor (SKIES): Thunderhead (a storm lit by lightning),
- // Ion Storm (charged nebula clouds with electric arcs) and Meteor Shower (meteors over a cloud deck). Drawing only: play
- // and online are the same in all of them.
- const ARENA_STYLES=['classic','neon','storm','ion','meteor'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // Ion Storm (charged nebula clouds with electric arcs), Meteor Shower (meteors over a cloud deck) and Ashfall (an
+ // eruption: red-lit ash, volcanic lightning, embers). Drawing only: play and online are the same in all of them.
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -2758,13 +2758,14 @@ function reconcileMines(previous,next,now){
    grad.addColorStop(0,'rgba(255,63,180,0)');grad.addColorStop(1,'rgba(255,63,180,.14)');g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);neonHazeCache={c,w:width,h:height};}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(neonHazeCache.c,0,0,width,height);ctx.restore();}
  // Generated skies under a see-through floor: Thunderhead (storm clouds lit by lightning), Ion Storm (charged nebula
- // clouds with electric arcs between them) and Meteor Shower (a cloud deck far below, meteors, now and then a fireball
- // that lights the clouds). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's
+ // clouds with electric arcs between them) Meteor Shower (a cloud deck far below, meteors, now and then a fireball
+ // that lights the clouds) and Ashfall (an eruption: red-lit ash, volcanic lightning, embers). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's
  // speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile holds how much
  // light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask. Reduced motion
  // makes the events rarer, softer and steadier. Team-coloured labels on the floor get a dark halo in them (labelHalo).
  const STORM={tile:512,period:4,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',SKY_DEPTH=.3;
  const ION={tile:512,period:3,flash:[200,185,255]},METEOR={tile:512,period:4,cloud:[[5,7,14],[24,28,46],[36,40,58]],flash:[220,235,200],dir:2.45};
+ const ASH={tile:512,period:4,cloud:[[6,5,6],[30,26,28],[42,36,36]],flash:[255,255,255],vents:[[130,300],[390,120]]};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
   a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
@@ -2782,9 +2783,16 @@ function reconcileMines(previous,next,now){
  function ionPixel(x,y,o){const p=ION.period,k=p/ION.tile,X=x*k,Y=y*k,q=stormFbm(X,Y,3,p),a=stormFbm(X+1.4*q,Y+1.4*q+3,5,p),b=stormFbm(X+7-1.2*q,Y+2,5,p),
   ta=Math.min(1,Math.max(0,(a-.44)*2.4)),mb=Math.min(1,Math.max(0,(b-.47)*2.4))*(1-.75*ta),gold=Math.min(1,Math.max(0,(a+b-1.14)*3))*.5;
   o[0]=10*ta+200*mb+170*gold;o[1]=175*ta+30*mb+120*gold;o[2]=195*ta+190*mb+50*gold;o[3]=Math.min(255,(ta*.6+mb*.6+gold*.3)*199);const d=Math.min(1,ta+mb);o[4]=255*d;return d;}
+ // Ashfall's ash: dark clouds (another part of the same noise), lit red round two vents per tile (distances wrap with the
+ // tile), with thin lava threads in the gaps near the vents.
+ function ashPixel(x,y,o){const T=ASH.tile,p=ASH.period,k=p/T,d=cloudPixel(ASH,x*k+23.1,y*k+3.7,.3,o),lit=.25+.75*d;let near=0;
+  for(const [vx,vy] of ASH.vents){let dx=Math.abs(x-vx),dy=Math.abs(y-vy);dx=Math.min(dx,T-dx);dy=Math.min(dy,T-dy);const q=dx*dx+dy*dy,g=Math.exp(-q/12100);near=Math.max(near,Math.exp(-q/8100));o[0]+=190*g*lit;o[1]+=48*g*lit;o[2]+=18*g*lit;}
+  if(d<.14&&near>.05){const r=Math.abs(2*stormFbm(x*k*4+3,y*k*4,4,p*4)-1),lava=Math.min(1,Math.max(0,(.045-r)*20))*(1-d/.14)*near;o[0]+=255*lava;o[1]+=95*lava;o[2]+=25*lava;}
+  return d;}
  const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
   ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
-  meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']}};
+  meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']},
+  ash:{def:ASH,pixel:ashPixel,events:ashEvents,floors:['rgba(10,6,8,.3)','rgba(12,6,10,.3)','rgba(8,6,10,.3)'],grid:['rgba(255,207,184,.06)','rgba(255,207,184,.1)','#ffcfb866']}};
  const skyState={};
  // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
  function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
@@ -2797,11 +2805,12 @@ function reconcileMines(previous,next,now){
   const S=T*2,px=cam.x*SKY_DEPTH*cam.zoom,py=cam.y*SKY_DEPTH*cam.zoom,ox=-wrap(px,S),oy=-wrap(py,S);
   ctx.save();if(sky.add)ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,(now-s.readyAt)/600);for(let x=ox;x<width;x+=S)for(let y=oy;y<height;y+=S)ctx.drawImage(s.baseTile,x,y,S,S);ctx.restore();
   sky.events(s,now,px,py,ox,oy,S);}
- // Light at screen point (x, y), radius R, strength I: the light tile through a soft round mask, added.
- function skyLight(s,x,y,R,I,ox,oy,S){if(I<.01)return;const M=256,sc=M/(2*R),m=s.mask??=document.createElement('canvas');if(m.width!==M)m.width=m.height=M;const g=m.getContext('2d');
+ // Light at screen point (x, y), radius R, strength I: the light tile through a soft round mask, added (in the tint
+ // colour when one is given).
+ function skyLight(s,x,y,R,I,ox,oy,S,tint){if(I<.01)return;const M=256,sc=M/(2*R),m=s.mask??=document.createElement('canvas');if(m.width!==M)m.width=m.height=M;const g=m.getContext('2d');
   g.globalCompositeOperation='source-over';g.clearRect(0,0,M,M);
   for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)if(tx<x+R&&tx+S>x-R&&ty<y+R&&ty+S>y-R)g.drawImage(s.lightTile,(tx-(x-R))*sc,(ty-(y-R))*sc,S*sc,S*sc);
-  g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(M/2,M/2,0,M/2,M/2,M/2);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,M,M);
+  if(tint){g.globalCompositeOperation='source-in';g.fillStyle=tint;g.fillRect(0,0,M,M);}g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(M/2,M/2,0,M/2,M/2,M/2);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,M,M);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.drawImage(m,x-R,y-R,2*R,2*R);ctx.restore();}
  // Jagged paths (flat x,y pairs, around screen point x, y) drawn added: a wide glow, a mid line and a white core.
  function skyStroke(paths,x,y,I,glowRGB,midRGB){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.translate(x,y);ctx.lineJoin=ctx.lineCap='round';
@@ -2846,6 +2855,28 @@ function reconcileMines(previous,next,now){
    g.addColorStop(0,'rgba(230,255,240,'+.9*a+')');g.addColorStop(.15,'rgba(120,255,180,'+.45*a+')');g.addColorStop(.6,'rgba(255,170,110,'+.12*a+')');g.addColorStop(1,'rgba(255,170,110,0)');
    ctx.strokeStyle=g;ctx.lineWidth=m.w;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
    const r=m.big?42:9;ctx.globalAlpha=a;ctx.drawImage(softSprite('rgba(210,255,230,1)'),hx-r,hy-r,r*2,r*2);ctx.restore();}}
+ // Ashfall: volcanic lightning near the vents in view (a burst of 1-3 short bolts every 1-3 s), and every 6-12 s one vent
+ // erupts: its glow swells for 1.6 s and throws out embers; embers rise from every vent in view all the time. Reduced
+ // motion: a single bolt every 6-10 s, softer eruptions every 12-20 s, fewer and slower embers. Vents are in sky coordinates.
+ function ashVents(px,py){const S=ASH.tile*2,out=[];for(let n=Math.floor((px-400)/S);n<=Math.ceil((px+width+400)/S);n++)for(let m=Math.floor((py-400)/S);m<=Math.ceil((py+height+400)/S);m++)
+  for(const [vx,vy] of ASH.vents){const x=vx*2+n*S,y=vy*2+m*S;if(x-px>-300&&x-px<width+300&&y-py>-300&&y-py<height+300)out.push([x,y]);}return out;}
+ let emberSprite=null;function ashEmber(){if(emberSprite)return emberSprite;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);
+  gr.addColorStop(0,'rgba(255,232,175,1)');gr.addColorStop(.18,'rgba(255,150,60,.9)');gr.addColorStop(.5,'rgba(255,90,30,.35)');gr.addColorStop(1,'rgba(255,60,20,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);return emberSprite=c;}
+ function ashEvents(s,now,px,py,ox,oy,S){const vents=ashVents(px,py),embers=s.embers??=[],dt=Math.min(.05,(now-(s.last??now))/1000),pick=()=>vents[Math.floor(Math.random()*vents.length)];s.last=now;
+  s.emberAcc=(s.emberAcc||0)+dt*(calmMotion?3:8)*vents.length;
+  while(s.emberAcc>=1&&vents.length){s.emberAcc--;const [vx,vy]=pick(),a=Math.random()*Math.PI*2,sp=(calmMotion?10:20)+Math.random()*(calmMotion?20:50),r0=Math.random()*60;embers.push({x:vx+Math.cos(a)*r0,y:vy+Math.sin(a)*r0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:1.4+Math.random()*1.8,r:1.5+Math.random()*2.5});}
+  if(vents.length&&now>=(s.nextErupt??=now+3000)){s.nextErupt=now+(calmMotion?12000+Math.random()*8000:6000+Math.random()*6000);const [vx,vy]=pick();s.erupt={at:now,x:vx,y:vy};
+   for(let i=0;i<(calmMotion?15:40);i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*(calmMotion?60:160);embers.push({x:vx,y:vy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:1+Math.random()*1.6,r:2+Math.random()*3});}}
+  if(embers.length>90)embers.splice(0,embers.length-90);
+  const e=s.erupt;if(e){const age=(now-e.at)/1000;if(age>1.6)s.erupt=null;else skyLight(s,e.x-px,e.y-py,320,Math.sin(Math.PI*age/1.6)*(calmMotion?.5:.9),ox,oy,S,'rgb(255,90,40)');}
+  if(vents.length&&now>=s.next){s.next=now+(calmMotion?6000+Math.random()*4000:1000+Math.random()*2000);const [vx,vy]=pick();s.ev={at:now,x:vx+(Math.random()-.5)*160,y:vy+(Math.random()-.5)*160,bolts:[],n:calmMotion?1:1+Math.floor(Math.random()*3)};}
+  const f=s.ev;if(f){const age=now-f.at;if(age>420)s.ev=null;else{
+   while(f.bolts.length<f.n&&age>=f.bolts.length*110){const a=Math.random()*Math.PI*2,l=60+Math.random()*90;f.bolts.push({at:now,dx:(Math.random()-.5)*80,dy:(Math.random()-.5)*80,path:[[stormJag(0,0,Math.cos(a)*l,Math.sin(a)*l,.5,5),1]]});}
+   for(const b of f.bolts){const ba=now-b.at;if(ba>180)continue;const k=(ba<30?ba/30:Math.exp(-(ba-30)/70))*(calmMotion?.5:1),x=f.x+b.dx-px,y=f.y+b.dy-py;skyLight(s,x,y,140,.8*k,ox,oy,S,'rgb(170,150,255)');skyStroke(b.path,x,y,k,'180,140,255','210,190,255');}}}
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=embers.length-1;i>=0;i--){const m=embers[i];m.t+=dt;if(m.t>m.life){embers.splice(i,1);continue;}m.x+=m.vx*dt;m.y+=m.vy*dt;m.vx*=.985;m.vy*=.985;const a=Math.min(1,m.t/.2)*(1-m.t/m.life),x=m.x-px,y=m.y-py;
+   if(x<-20||y<-20||x>width+20||y>height+20)continue;ctx.globalAlpha=a;ctx.drawImage(ashEmber(),x-m.r*3,y-m.r*3,m.r*6,m.r*6);}
+  ctx.restore();}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
