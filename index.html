@@ -2392,7 +2392,8 @@ function reconcileMines(previous,next,now){
  // a bump when your core is hit, a double pulse for your knockout and a long buzz when you are knocked out. A weaker
  // buzz never cuts a stronger one short, and rapid hits tick at most every 80 ms or so. The setting shows only where
  // vibration works; turning it off is remembered. Orbball: a tick for your kick and your catch, a drum roll for your goal.
- const canBuzz=typeof navigator.vibrate==='function'&&matchMedia('(pointer: coarse)').matches,BUZZ={hit:[[12],1],hurt:[[45],2],kill:[[35,45,35],3],death:[[90,60,160],4],goal:[[40,50,40,50,120],3],catch:[[20],1],kick:[[15],1]};
+ // The touch buttons tick when a finger presses one (and when a slide adds the other).
+ const canBuzz=typeof navigator.vibrate==='function'&&matchMedia('(pointer: coarse)').matches,BUZZ={hit:[[12],1],hurt:[[45],2],kill:[[35,45,35],3],death:[[90,60,160],4],goal:[[40,50,40,50,120],3],catch:[[20],1],kick:[[15],1],press:[[10],0]};
  let buzzOn=true,buzzUntil=0,buzzLevel=0;
  function buzz(type){if(!canBuzz||!buzzOn||document.hidden||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;const [pattern,level]=BUZZ[type],now=performance.now();if(now<buzzUntil&&level<=buzzLevel)return;buzzLevel=level;buzzUntil=now+pattern.reduce((s,v)=>s+v,0)+70;try{navigator.vibrate(pattern);}catch{}}
  function showBuzz(){for(const id of ['buzzBtn','pauseBuzzBtn']){const b=$(id);b.hidden=!canBuzz;b.textContent='Vibration: '+(buzzOn?'On':'Off');b.setAttribute('aria-pressed',String(buzzOn));}}
@@ -2419,7 +2420,7 @@ function reconcileMines(previous,next,now){
  addEventListener('pointerup',release,true);addEventListener('pointercancel',e=>{release(e);if(e.pointerType!=='touch'){fireSources.delete('mouse');magnetSources.delete('mouse');}},true);
  // The two buttons hold while pressed. On touch, a finger that presses one and slides onto the other holds both until it
  // lifts (the finger stays captured by the first button), so one thumb can pull and shoot at once.
- for(const [id,sources]of [['fireBtn',fireSources],['magnetBtn',magnetSources]]){const button=$(id);button.addEventListener('contextmenu',e=>e.preventDefault());button.addEventListener('pointerdown',e=>{if(state!=='playing'||e.button!==0&&e.pointerType!=='touch')return;e.preventDefault();if(e.pointerType==='touch')touchMode=true;if(sound)getAudio();if(sources===fireSources)beginFire(`button-${e.pointerId}`);else sources.add(`button-${e.pointerId}`);button.setPointerCapture(e.pointerId);});button.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||state!=='playing')return;const key=`button-${e.pointerId}`,[otherId,otherSources]=id==='fireBtn'?['magnetBtn',magnetSources]:['fireBtn',fireSources],other=$(otherId);if(!sources.has(key)||otherSources.has(key)||other.disabled)return;const r=other.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;if(otherSources===fireSources)beginFire(key);else otherSources.add(key);});button.addEventListener('lostpointercapture',e=>sources.delete(`button-${e.pointerId}`));button.addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='playing'){e.preventDefault();if(sources===fireSources)beginFire('enter');else sources.add('enter');}});button.addEventListener('keyup',e=>{if(e.key==='Enter'){e.preventDefault();sources.delete('enter');}});}
+ for(const [id,sources]of [['fireBtn',fireSources],['magnetBtn',magnetSources]]){const button=$(id);button.addEventListener('contextmenu',e=>e.preventDefault());button.addEventListener('pointerdown',e=>{if(state!=='playing'||e.button!==0&&e.pointerType!=='touch')return;e.preventDefault();if(e.pointerType==='touch'){touchMode=true;buzz('press');}if(sound)getAudio();if(sources===fireSources)beginFire(`button-${e.pointerId}`);else sources.add(`button-${e.pointerId}`);button.setPointerCapture(e.pointerId);});button.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||state!=='playing')return;const key=`button-${e.pointerId}`,[otherId,otherSources]=id==='fireBtn'?['magnetBtn',magnetSources]:['fireBtn',fireSources],other=$(otherId);if(!sources.has(key)||otherSources.has(key)||other.disabled)return;const r=other.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;buzz('press');if(otherSources===fireSources)beginFire(key);else otherSources.add(key);});button.addEventListener('lostpointercapture',e=>sources.delete(`button-${e.pointerId}`));button.addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='playing'){e.preventDefault();if(sources===fireSources)beginFire('enter');else sources.add('enter');}});button.addEventListener('keyup',e=>{if(e.key==='Enter'){e.preventDefault();sources.delete('enter');}});}
  // Controllers: left stick moves, right stick aims (with no right stick, firing auto-aims like touch), RT or RB fires,
  // LT or LB pulls, Start pauses and resumes.
  // In the menus the d-pad or left stick moves to the nearest button, list or box that way. A presses it (a list steps to
@@ -4724,12 +4725,31 @@ function reconcileMines(previous,next,now){
   const small=width<720,y=height*(small?.3:.26);ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#000c';ctx.shadowBlur=14;
   ctx.fillStyle='#e8f6ff';ctx.font='700 '+(small?28:38)+'px Fredoka,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.fillText(MODE_NAMES[mode].toUpperCase(),width/2,y);
   ctx.shadowBlur=6;ctx.fillStyle='#9cc3d8';ctx.font='600 '+(small?13:15)+'px Fredoka,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.fillText(MODE_GOALS[mode](),width/2,y+(small?25:32));ctx.restore();}
+ // The event banner's shadow (a long hexagon: sharp points at both ends, like the hex cores, with a thin edge in the
+ // event's colour), name and time, drawn into a small canvas only when one of them changes (about once a second) and
+ // copied each frame, so the glows are drawn once a second rather than every frame. ox, oy: device pixels from the
+ // canvas corner to the name's left edge and the banner's top, room for the shadows (shadow sizes are device pixels in
+ // any canvas, so this matches drawing on the screen). Without canvas letterSpacing the name is just tighter.
+ let bannerArt=null;
+ function bannerSprite(name,time,color){const key=name+'|'+time+'|'+color+'|'+dpr;if(bannerArt&&bannerArt.key===key)return bannerArt;
+  const c=bannerArt?bannerArt.canvas:document.createElement('canvas'),g=c.getContext('2d'),font='700 13px '+HUD_FONT;
+  g.font=font;g.letterSpacing='2px';const nameW=g.measureText(name).width-2;g.letterSpacing='0px';const w=nameW+9+g.measureText(time).width;
+  const ox=Math.ceil(18*dpr)+30,oy=Math.ceil(4*dpr)+30;c.width=ox+Math.ceil((w+18)*dpr)+30;c.height=oy+Math.ceil(30*dpr)+30;
+  g.setTransform(dpr,0,0,dpr,ox,oy);g.font=font;g.textAlign='left';g.textBaseline='middle';
+  const hexEnds=()=>{g.beginPath();g.moveTo(-18,13);g.lineTo(-8,-4);g.lineTo(w+8,-4);g.lineTo(w+18,13);g.lineTo(w+8,30);g.lineTo(-8,30);g.closePath();};
+  g.fillStyle='rgba(4,10,17,.4)';g.shadowColor='rgba(4,10,17,.55)';g.shadowBlur=18;hexEnds();g.fill();
+  g.shadowColor='transparent';g.shadowBlur=0;g.globalAlpha=.55;g.strokeStyle=color;g.lineWidth=1;hexEnds();g.stroke();g.globalAlpha=1;
+  g.shadowColor=color+'80';g.shadowBlur=12;g.fillStyle=color;g.letterSpacing='2px';g.fillText(name,0,12);g.letterSpacing='0px';
+  g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=4;g.shadowOffsetY=1;g.fillStyle='#f2f7fb';g.fillText(time,nameW+9,12);
+  return bannerArt={key,canvas:c,w,ox,oy};}
  function eventBanner(){const e=game.arenaEvent;if(!e||state==='menu'||game.time>=e.end)return;const warn=game.time<e.start;
-  const left=Math.max(0,warn?e.start-game.time:e.end-game.time),color=EVENT_COLORS[e.kind],text=warn?EVENT_LABELS[e.kind]+' IN '+Math.ceil(left):EVENT_LABELS[e.kind]+' · '+Math.ceil(left)+'s';
-  const total=warn?Math.max(.1,e.start-(e.announcedAt??e.start-3)):e.end-e.start,frac=Math.min(1,left/total),y=bannerY,pulse=warn?.75+.25*Math.sin(performance.now()/110):1;
-  ctx.save();ctx.font='700 13px '+HUD_FONT;const w=ctx.measureText(text).width+40,x=width/2-w/2;
-  ctx.globalAlpha=pulse;ctx.fillStyle='rgba(9,19,31,.86)';ctx.beginPath();ctx.roundRect(x,y,w,30,8);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle=color;ctx.fillRect(x+8,y+25,(w-16)*frac,2);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,width/2,y+14);ctx.restore();
+  const left=Math.max(0,warn?e.start-game.time:e.end-game.time),color=EVENT_COLORS[e.kind];
+  const total=warn?EVENT_WARN(e.kind):e.end-e.start,frac=Math.min(1,left/total),y=bannerY,pulse=warn?.75+.25*Math.sin(performance.now()/110):1;
+  // Like the HUD: the event's name in its colour (letter-spaced, soft glow), the time in white, a soft dark shadow behind
+  // with sharp hexagon ends and a thin edge in the event's colour (all from bannerSprite), and a thin bar that drains.
+  const art=bannerSprite(EVENT_LABELS[e.kind],warn?'in '+Math.ceil(left):Math.ceil(left)+'s',color),X=Math.round((width/2-art.w/2)*dpr),Y=Math.round(y*dpr),x=X/dpr,by=Y/dpr+24;
+  ctx.save();ctx.globalAlpha=pulse;ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(art.canvas,X-art.ox,Y-art.oy);ctx.restore();
+  ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle=color+'38';ctx.fillRect(x-4,by,art.w+8,2);ctx.shadowColor=color;ctx.shadowBlur=8;ctx.fillStyle=color;ctx.fillRect(x-4,by,(art.w+8)*frac,2);ctx.restore();
   const me=game.human;if(e.kind==='collapse'&&!warn&&me.alive&&me.shieldUntil<=game.time&&hyp(me.x-e.x,me.y-e.y)>game.collapseRadius(e)){const k=.5+.5*Math.sin(performance.now()/110);
    ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=.22+.3*k;ctx.lineWidth=14;ctx.strokeRect(7,7,width-14,height-14);ctx.globalAlpha=.8+.2*k;ctx.fillStyle=color;ctx.font='700 15px '+HUD_FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('OUTSIDE THE RING · NO PICKUPS · LOSING ARMOR',width/2,y+52);ctx.restore();}}
  // Comet route previews: a dashed line across the arena and an arrow at the entry point.
