@@ -17,8 +17,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // 'no-cache' asks GitHub Pages whether the file changed instead of reusing the browser's copy for up to 10 minutes
   // (its max-age=600), so a deploy shows on the next load; an unchanged file costs only a tiny 304 reply.
+  // Only whole files (200) are kept: the title music streams in parts (206), which a cache cannot store.
   e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    if (res.status === 200) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))));
 });
