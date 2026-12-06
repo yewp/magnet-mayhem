@@ -2267,9 +2267,10 @@ function reconcileMines(previous,next,now){
  // Ion Storm (charged nebula clouds with electric arcs), Meteor Shower (meteors over a cloud deck), Ashfall (an eruption:
  // red-lit ash, volcanic lightning, embers), Thundersnow (a blizzard with lightning), Toxic Geysers and Toxic Spores (an
  // acid-green storm with no lightning: geysers burst up through it, or spore pods burst in rings), Murmuration (a swarm
- // of glowing creatures), Star Nursery (new stars blowing bubbles in a gas cloud), Maelstrom (a whirlpool) and Blood
- // Moon (crimson clouds swept by moonlight). Drawing only: play and online are the same in all of them.
- const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom','blood'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom',blood:'Blood Moon'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye',blood:'Blood Moon: crimson storm clouds under a red moon, where a shaft of moonlight sweeps across now and then'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10',blood:'#0a0305'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // of glowing creatures), Star Nursery (new stars blowing bubbles in a gas cloud), Maelstrom (a whirlpool), Blood Moon
+ // (crimson clouds swept by moonlight), Golden Dusk (a sunset cloud deck with sun rays) and Will-o'-Wisps (ghost lights
+ // drifting through a dark deck). Drawing only: play and online are the same in all of them.
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom','blood','dusk','wisps'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom',blood:'Blood Moon',dusk:'Golden Dusk',wisps:'Will-o\'-Wisps'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye',blood:'Blood Moon: crimson storm clouds under a red moon, where a shaft of moonlight sweeps across now and then',dusk:'Golden Dusk: a sea of clouds at sunset, gold on the tops and violet in the shadows, with sun rays fanning across now and then',wisps:'Will-o\'-Wisps: ghost lights drift through a dark cloud deck, lighting the cloud round them; now and then one flares and splits'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10',blood:'#0a0305',dusk:'#0c0610',wisps:'#04060a'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -2765,7 +2766,8 @@ function reconcileMines(previous,next,now){
  // that lights the clouds), Ashfall (an eruption: red-lit ash, volcanic lightning, embers), Thundersnow (a blizzard: snow
  // clouds lit by lightning, snow blowing past), Toxic Geysers and Toxic Spores (acid-green clouds, no lightning),
  // Murmuration (a glowing swarm over a dusk haze), Star Nursery (gas and young stars, added over the stars), Maelstrom
- // (a dark sea with a whirlpool) and Blood Moon (crimson clouds swept by moonlight). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the
+ // (a dark sea with a whirlpool), Blood Moon (crimson clouds swept by moonlight), Golden Dusk (sunset clouds lit from the
+ // top right) and Will-o'-Wisps (a dark deck lit by drifting ghost lights). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the
  // camera's speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile
  // holds how much light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask.
  // A sky can draw on its tile once it is made (post) and add layers of its own (events). Reduced motion makes the events
@@ -2777,6 +2779,7 @@ function reconcileMines(previous,next,now){
  const TOXIC={tile:512,period:4,cloud:[[5,9,5],[26,40,20],[44,62,28]],flash:[110,255,80]},SPORE={...TOXIC,flash:[130,255,90],pods:[[90,140],[330,380],[440,60]]};
  const SWARM={tile:512,period:4,flash:[0,0,0]},NURSERY={tile:512,period:3,flash:[255,225,245]},MAELSTROM={tile:512,period:4,flash:[0,0,0],whirl:320};
  const BLOOD={tile:512,period:4,cloud:[[9,2,4],[58,11,18],[100,30,38]],flash:[255,120,110]};
+ const DUSK={tile:512,period:4,cloud:[[14,5,20],[56,24,50],[150,82,46]],flash:[255,170,110],lit:[.035,-.035]},WISP={tile:512,period:4,cloud:[[4,6,10],[18,24,34],[34,42,56]],flash:[80,220,255]};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
   a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
@@ -2785,7 +2788,7 @@ function reconcileMines(previous,next,now){
  // Per-pixel recipes: write r, g, b, the tile's own alpha and the light tile's alpha into o, and return the density (0-1).
  // Storm clouds: a large warped shape plus small round bumps, whose relief catches light from the top left.
  function cloudPixel(def,X,Y,cut,o){const p=def.period,qx=stormFbm(X,Y,3,p),qy=stormFbm(X+5.2,Y+1.3,3,p),n=stormHeight(X,Y,qx,qy,p),d=Math.min(1,Math.max(0,(n-cut)/.36)),
-  rel=Math.min(1,Math.max(0,(n-stormHeight(X-.035,Y-.035,qx,qy,p))*11))*d,[c0,c1,c2]=def.cloud;for(let j=0;j<3;j++)o[j]=c0[j]+c1[j]*d+c2[j]*rel;o[3]=255;o[4]=255*(.2+.8*d);return d;}
+  rel=Math.min(1,Math.max(0,(n-stormHeight(X+(def.lit?def.lit[0]:-.035),Y+(def.lit?def.lit[1]:-.035),qx,qy,p))*11))*d,[c0,c1,c2]=def.cloud;for(let j=0;j<3;j++)o[j]=c0[j]+c1[j]*d+c2[j]*rel;o[3]=255;o[4]=255*(.2+.8*d);return d;}
  function stormPixel(x,y,o){const k=STORM.period/STORM.tile;return cloudPixel(STORM,x*k,y*k,.31,o);}
  // Meteor Shower's deck: darker clouds (a different part of the same noise) with warm city lights in the gaps.
  function meteorPixel(x,y,o){const k=METEOR.period/METEOR.tile,d=cloudPixel(METEOR,x*k+11.3,y*k+7.7,.36,o);
@@ -2841,6 +2844,10 @@ function reconcileMines(previous,next,now){
  // glitter on the sea in the gaps (streaky noise, finer across than along, still seamless: both spans are whole periods).
  function bloodPixel(x,y,o){const p=BLOOD.period,k=p/BLOOD.tile,d=cloudPixel(BLOOD,x*k+13.7,y*k+29.3,.3,o);
   if(d<.14){const g=Math.min(1,Math.max(0,(stormFbm(x*k*8,y*k*24,3,p*8)-.6)*4)),q=g*g*(1-d/.14);o[0]+=150*q;o[1]+=26*q;o[2]+=40*q;}return d;}
+ // Golden Dusk's deck: sunset clouds (another part of the same noise) lit from the top right, gold on the tops, violet in
+ // the shadows. Will-o'-Wisps' deck: dark blue-grey clouds (another part again) for the ghost lights to light.
+ function duskPixel(x,y,o){const k=DUSK.period/DUSK.tile;return cloudPixel(DUSK,x*k+21.3,y*k+8.1,.3,o);}
+ function wispPixel(x,y,o){const k=WISP.period/WISP.tile;return cloudPixel(WISP,x*k+33.9,y*k+12.6,.3,o);}
  const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
   ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
   meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']},
@@ -2851,7 +2858,9 @@ function reconcileMines(previous,next,now){
   swarm:{def:SWARM,pixel:swarmPixel,events:swarmEvents,floors:['rgba(6,6,16,.24)','rgba(8,6,18,.24)','rgba(6,8,18,.24)'],grid:['rgba(201,216,255,.06)','rgba(201,216,255,.1)','#c9d8ff66']},
   nursery:{def:NURSERY,pixel:nurseryPixel,events:nurseryEvents,post:nurseryPost,stars:true,add:true,floors:['rgba(6,6,14,.26)','rgba(8,6,16,.26)','rgba(6,8,16,.26)'],grid:['rgba(224,200,255,.06)','rgba(224,200,255,.1)','#e0c8ff66']},
   maelstrom:{def:MAELSTROM,pixel:seaPixel,events:maelstromEvents,floors:['rgba(4,10,16,.28)','rgba(6,10,18,.28)','rgba(4,12,16,.28)'],grid:['rgba(191,230,255,.06)','rgba(191,230,255,.1)','#bfe6ff66']},
-  blood:{def:BLOOD,pixel:bloodPixel,events:bloodEvents,floors:['rgba(12,4,6,.3)','rgba(14,4,8,.3)','rgba(10,4,8,.3)'],grid:['rgba(255,200,200,.06)','rgba(255,200,200,.1)','#ffc8c866']}};
+  blood:{def:BLOOD,pixel:bloodPixel,events:bloodEvents,floors:['rgba(12,4,6,.3)','rgba(14,4,8,.3)','rgba(10,4,8,.3)'],grid:['rgba(255,200,200,.06)','rgba(255,200,200,.1)','#ffc8c866']},
+  dusk:{def:DUSK,pixel:duskPixel,events:duskEvents,floors:['rgba(12,6,12,.28)','rgba(14,6,14,.28)','rgba(10,6,14,.28)'],grid:['rgba(255,216,184,.06)','rgba(255,216,184,.1)','#ffd8b866']},
+  wisps:{def:WISP,pixel:wispPixel,events:wispEvents,floors:['rgba(4,6,10,.28)','rgba(6,6,12,.28)','rgba(4,8,12,.28)'],grid:['rgba(200,244,255,.06)','rgba(200,244,255,.1)','#c8f4ff66']}};
  const skyState={};
  // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
  function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
@@ -3126,6 +3135,50 @@ function reconcileMines(previous,next,now){
   const e=s.ev;if(!e)return;const T=calmMotion?9:6,age=(now-e.at)/1000;if(age>T){s.ev=null;return;}
   const k=Math.sin(Math.PI*age/T)*(calmMotion?.45:.75),ca=Math.cos(e.a),sa=Math.sin(e.a),off=e.dir*(age/T-.5)*500;
   skyLane(s,e.cx-px-sa*off,e.cy-py+ca*off,560,200,e.a,k,ox,oy,S,'rgb(255,120,110)');}
+ // Golden Dusk: the low sun off the top right warms that corner of the view all the time (a cached glow drawn over that
+ // corner only: a layer over the whole view costs fill, as Neon's haze showed), and every 7-13 s
+ // it finds a gap and fans long rays out across the deck for 5 s (one cached fan of rays, drawn added). Reduced motion:
+ // rays every 14-22 s, softer.
+ let duskGlow=null,duskFan=null;
+ function fanSprite(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),r=seeded(801);g.filter='blur(5px)';
+  for(let i=0;i<30;i++){const a=Math.PI/2+r()*Math.PI/2,w=.012+r()*.03,al=.1+r()*.2,gr=g.createRadialGradient(N,0,0,N,0,N*1.4);gr.addColorStop(0,'rgba(255,200,130,'+al+')');gr.addColorStop(1,'rgba(255,140,80,0)');
+   g.fillStyle=gr;g.beginPath();g.moveTo(N,0);g.arc(N,0,N*1.45,a-w,a+w);g.closePath();g.fill();}
+  return c;}
+ function duskEvents(s,now,px,py,ox,oy,S){
+  if(duskGlow?.w!==width||duskGlow?.h!==height){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(width*.3));c.height=Math.max(1,Math.ceil(height*.3));const g=c.getContext('2d'),gr=g.createRadialGradient(c.width,0,0,c.width,0,Math.hypot(c.width,c.height));
+   gr.addColorStop(0,'rgba(255,170,90,.38)');gr.addColorStop(.35,'rgba(255,120,70,.11)');gr.addColorStop(1,'rgba(255,90,60,0)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);duskGlow={c,w:width,h:height};}
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(duskGlow.c,width*.4,0,width*.6,height*.6);
+  if(now>=s.next){s.next=now+(calmMotion?14000+Math.random()*8000:7000+Math.random()*6000);s.ev={at:now,rot:(Math.random()-.5)*.12};}
+  const e=s.ev;if(e){const age=(now-e.at)/1000;if(age>5)s.ev=null;else{duskFan??=fanSprite();const L=Math.hypot(width,height)*.85;ctx.globalAlpha=Math.sin(Math.PI*age/5)*(calmMotion?.5:1);ctx.translate(width,0);ctx.rotate(e.rot+age*.01);ctx.drawImage(duskFan,-L,0,L,L);}}
+  ctx.restore();}
+ // Will-o'-Wisps: seven pale ghost lights drift through the dark deck (wandering slowly, wrapped round a box 1.6 views
+ // across, so the view always has some), each lighting the cloud round it: one quarter-resolution light layer a frame (the
+ // light tile, kept only where the wisps' glows are), drawn added; each wisp is a trail and an orb (cached sprites). Every
+ // 6-12 s one in view flares for 1.5 s and splits in two, and the wisp furthest from view fades out. Reduced motion: a
+ // third of the speed, flares every 12-20 s, softer.
+ let wispOrbS=null,wispTrailS=null;
+ function wispOrb(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(240,255,255,1)');gr.addColorStop(.15,'rgba(170,245,255,.9)');gr.addColorStop(.4,'rgba(110,225,255,.3)');gr.addColorStop(1,'rgba(90,210,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c;}
+ function wispTrail(){const c=document.createElement('canvas');c.width=128;c.height=16;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'rgba(140,240,255,0)');gr.addColorStop(1,'rgba(160,245,255,.5)');g.filter='blur(2px)';g.fillStyle=gr;g.beginPath();g.moveTo(0,8);g.lineTo(124,3);g.lineTo(124,13);g.closePath();g.fill();return c;}
+ function newWisp(x,y){return {x,y,a:Math.random()*Math.PI*2,v:22+Math.random()*24,f:.3+Math.random()*.5,ph:Math.random()*6.3,flare:-1e9,born:-1e9,dying:0};}
+ const wispK=(w,now)=>Math.min(1,(now-w.born)/600)*(w.dying?Math.max(0,1-(now-w.dying)/2000):1),flareK=(w,now)=>{const t=(now-w.flare)/1500;return t<0||t>1?0:Math.sin(Math.PI*Math.min(1,t*2.5))*(1-t);};
+ function wispEvents(s,now,px,py,ox,oy,S){const dt=Math.min(.05,(now-(s.last??now))/1000),sp=calmMotion?.3:1,W2=width*1.6,H2=height*1.6,cx=px+width/2,cy=py+height/2;s.last=now;
+  if(!s.w){s.w=[];for(let i=0;i<7;i++)s.w.push(newWisp(cx+(Math.random()-.5)*width*1.4,cy+(Math.random()-.5)*height*1.4));}
+  for(const w of s.w){w.a+=Math.sin(now/1000*w.f+w.ph)*.6*sp*dt;w.x+=Math.cos(w.a)*w.v*sp*dt;w.y+=Math.sin(w.a)*w.v*sp*dt;
+   if(w.x<cx-W2/2)w.x+=W2;else if(w.x>cx+W2/2)w.x-=W2;if(w.y<cy-H2/2)w.y+=H2;else if(w.y>cy+H2/2)w.y-=H2;}
+  if(now>=s.next){s.next=now+(calmMotion?12000+Math.random()*8000:6000+Math.random()*6000);const vis=s.w.filter(w=>!w.dying&&w.x>px&&w.x<px+width&&w.y>py&&w.y<py+height);
+   if(vis.length){const w=vis[Math.floor(Math.random()*vis.length)],n=newWisp(w.x,w.y);w.flare=now;n.a=w.a+Math.PI*(.6+Math.random()*.8);n.born=now;let far=null,fd=-1;
+    for(const q of s.w){const d=Math.hypot(q.x-cx,q.y-cy);if(!q.dying&&q!==w&&d>fd){fd=d;far=q;}}if(far)far.dying=now;s.w.push(n);}}
+  s.w=s.w.filter(w=>!w.dying||now-w.dying<2000);
+  const LW=Math.max(1,Math.ceil(width/4)),LH=Math.max(1,Math.ceil(height/4)),L=s.wl??=document.createElement('canvas'),M=s.wm??=document.createElement('canvas');if(L.width!==LW||L.height!==LH){L.width=M.width=LW;L.height=M.height=LH;}
+  const m=M.getContext('2d'),glow=softSprite('rgba(255,255,255,1)');m.globalCompositeOperation='source-over';m.globalAlpha=1;m.clearRect(0,0,LW,LH);m.globalCompositeOperation='lighter';
+  for(const w of s.w){const k=wispK(w,now),f=flareK(w,now)*(calmMotion?.5:1),R=150+110*f;m.globalAlpha=Math.min(1,.55*k+.6*f);m.drawImage(glow,(w.x-px-R)/4,(w.y-py-R)/4,R/2,R/2);}
+  const l=L.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,LW,LH);for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)l.drawImage(s.lightTile,tx/4,ty/4,S/4,S/4);
+  l.globalCompositeOperation='destination-in';l.drawImage(M,0,0);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(L,0,0,width,height);wispOrbS??=wispOrb();wispTrailS??=wispTrail();
+  for(const w of s.w){const x=w.x-px,y=w.y-py;if(x<-140||y<-140||x>width+140||y>height+140)continue;const k=wispK(w,now),f=flareK(w,now)*(calmMotion?.5:1),r=22*(1+.8*f);
+   ctx.save();ctx.globalAlpha=.5*k;ctx.translate(x,y);ctx.rotate(w.a);ctx.drawImage(wispTrailS,-124,-8,128,16);ctx.restore();
+   ctx.globalAlpha=.85*k;ctx.drawImage(wispOrbS,x-r,y-r,2*r,2*r);if(f>.02){ctx.globalAlpha=.6*f;ctx.drawImage(glow,x-70*f-20,y-70*f-20,140*f+40,140*f+40);}}
+  ctx.restore();}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
