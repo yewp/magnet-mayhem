@@ -2267,9 +2267,9 @@ function reconcileMines(previous,next,now){
  // Ion Storm (charged nebula clouds with electric arcs), Meteor Shower (meteors over a cloud deck), Ashfall (an eruption:
  // red-lit ash, volcanic lightning, embers), Thundersnow (a blizzard with lightning), Toxic Geysers and Toxic Spores (an
  // acid-green storm with no lightning: geysers burst up through it, or spore pods burst in rings), Murmuration (a swarm
- // of glowing creatures), Star Nursery (new stars blowing bubbles in a gas cloud) and Maelstrom (a whirlpool). Drawing
- // only: play and online are the same in all of them.
- const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ // of glowing creatures), Star Nursery (new stars blowing bubbles in a gas cloud), Maelstrom (a whirlpool) and Blood
+ // Moon (crimson clouds swept by moonlight). Drawing only: play and online are the same in all of them.
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom','blood'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom',blood:'Blood Moon'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye',blood:'Blood Moon: crimson storm clouds under a red moon, where a shaft of moonlight sweeps across now and then'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10',blood:'#0a0305'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -2764,8 +2764,8 @@ function reconcileMines(previous,next,now){
  // clouds with electric arcs between them), Meteor Shower (a cloud deck far below, meteors, now and then a fireball
  // that lights the clouds), Ashfall (an eruption: red-lit ash, volcanic lightning, embers), Thundersnow (a blizzard: snow
  // clouds lit by lightning, snow blowing past), Toxic Geysers and Toxic Spores (acid-green clouds, no lightning),
- // Murmuration (a glowing swarm over a dusk haze), Star Nursery (gas and young stars, added over the stars) and Maelstrom
- // (a dark sea with a whirlpool). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the
+ // Murmuration (a glowing swarm over a dusk haze), Star Nursery (gas and young stars, added over the stars), Maelstrom
+ // (a dark sea with a whirlpool) and Blood Moon (crimson clouds swept by moonlight). Each sky is one seamless tile (def.tile px, drawn at 2x, moving at SKY_DEPTH of the
  // camera's speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile
  // holds how much light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask.
  // A sky can draw on its tile once it is made (post) and add layers of its own (events). Reduced motion makes the events
@@ -2776,6 +2776,7 @@ function reconcileMines(previous,next,now){
  const SNOW={tile:512,period:4,cloud:[[10,12,18],[34,38,52],[52,56,70]],flash:[140,165,255],wind:.4};
  const TOXIC={tile:512,period:4,cloud:[[5,9,5],[26,40,20],[44,62,28]],flash:[110,255,80]},SPORE={...TOXIC,flash:[130,255,90],pods:[[90,140],[330,380],[440,60]]};
  const SWARM={tile:512,period:4,flash:[0,0,0]},NURSERY={tile:512,period:3,flash:[255,225,245]},MAELSTROM={tile:512,period:4,flash:[0,0,0],whirl:320};
+ const BLOOD={tile:512,period:4,cloud:[[9,2,4],[58,11,18],[100,30,38]],flash:[255,120,110]};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
   a=P[(P[x0]+y0)&255],b=P[(P[x1]+y0)&255],c=P[(P[x0]+y1)&255],d=P[(P[x1]+y1)&255];return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255;}
@@ -2836,6 +2837,10 @@ function reconcileMines(previous,next,now){
   o[0]=166*c;o[1]=200*c;o[2]=222*c;o[3]=255*a;}
  function whirlDebris(c){const g=c.getContext('2d'),r=seeded(581),W=MAELSTROM.whirl;g.fillStyle='rgba(26,22,18,.9)';
   for(let i=0;i<30;i++){const a=r()*Math.PI*2,d=65+r()*170;g.save();g.translate(W+Math.cos(a)*d,W+Math.sin(a)*d);g.rotate(a+Math.PI/2+.35);g.fillRect(-3-r()*3,-1,6+r()*4,2+r()*1.5);g.restore();}}
+ // Blood Moon's deck: crimson clouds (another part of the same noise) lit rose from above by a red moon, with its
+ // glitter on the sea in the gaps (streaky noise, finer across than along, still seamless: both spans are whole periods).
+ function bloodPixel(x,y,o){const p=BLOOD.period,k=p/BLOOD.tile,d=cloudPixel(BLOOD,x*k+13.7,y*k+29.3,.3,o);
+  if(d<.14){const g=Math.min(1,Math.max(0,(stormFbm(x*k*8,y*k*24,3,p*8)-.6)*4)),q=g*g*(1-d/.14);o[0]+=150*q;o[1]+=26*q;o[2]+=40*q;}return d;}
  const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
   ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
   meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']},
@@ -2845,7 +2850,8 @@ function reconcileMines(previous,next,now){
   toxics:{def:SPORE,pixel:sporePixel,events:sporeEvents,floors:['rgba(6,10,6,.3)','rgba(8,10,6,.3)','rgba(6,10,8,.3)'],grid:['rgba(200,255,176,.06)','rgba(200,255,176,.1)','#c8ffb066']},
   swarm:{def:SWARM,pixel:swarmPixel,events:swarmEvents,floors:['rgba(6,6,16,.24)','rgba(8,6,18,.24)','rgba(6,8,18,.24)'],grid:['rgba(201,216,255,.06)','rgba(201,216,255,.1)','#c9d8ff66']},
   nursery:{def:NURSERY,pixel:nurseryPixel,events:nurseryEvents,post:nurseryPost,stars:true,add:true,floors:['rgba(6,6,14,.26)','rgba(8,6,16,.26)','rgba(6,8,16,.26)'],grid:['rgba(224,200,255,.06)','rgba(224,200,255,.1)','#e0c8ff66']},
-  maelstrom:{def:MAELSTROM,pixel:seaPixel,events:maelstromEvents,floors:['rgba(4,10,16,.28)','rgba(6,10,18,.28)','rgba(4,12,16,.28)'],grid:['rgba(191,230,255,.06)','rgba(191,230,255,.1)','#bfe6ff66']}};
+  maelstrom:{def:MAELSTROM,pixel:seaPixel,events:maelstromEvents,floors:['rgba(4,10,16,.28)','rgba(6,10,18,.28)','rgba(4,12,16,.28)'],grid:['rgba(191,230,255,.06)','rgba(191,230,255,.1)','#bfe6ff66']},
+  blood:{def:BLOOD,pixel:bloodPixel,events:bloodEvents,floors:['rgba(12,4,6,.3)','rgba(14,4,8,.3)','rgba(10,4,8,.3)'],grid:['rgba(255,200,200,.06)','rgba(255,200,200,.1)','#ffc8c866']}};
  const skyState={};
  // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
  function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
@@ -2867,6 +2873,16 @@ function reconcileMines(previous,next,now){
   for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)if(tx<x+R&&tx+S>x-R&&ty<y+R&&ty+S>y-R)g.drawImage(s.lightTile,(tx-(x-R))*sc,(ty-(y-R))*sc,S*sc,S*sc);
   if(tint){g.globalCompositeOperation='source-in';g.fillStyle=tint;g.fillRect(0,0,M,M);}g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(M/2,M/2,0,M/2,M/2,M/2);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,M,M);
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.drawImage(m,x-R,y-R,2*R,2*R);ctx.restore();}
+ // Light along a lane centred on screen point (x, y): half-length L, half-width w, at angle a; like skyLight, but through a
+ // long elliptical mask, made in the lane's own turned frame (the tiles are drawn into it turned back, so the light lines
+ // up with the clouds again when the mask is drawn turned).
+ function skyLane(s,x,y,L,w,a,I,ox,oy,S,tint){if(I<.01)return;const MW=512,MH=Math.max(32,Math.round(MW*w/L)),m=s.lane??=document.createElement('canvas');if(m.width!==MW||m.height!==MH){m.width=MW;m.height=MH;}
+  const g=m.getContext('2d'),ca=Math.cos(a),sa=Math.sin(a),ex=Math.abs(ca)*L+Math.abs(sa)*w,ey=Math.abs(sa)*L+Math.abs(ca)*w;
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,MW,MH);g.setTransform(MW/(2*L),0,0,MH/(2*w),MW/2,MH/2);g.rotate(-a);g.translate(-x,-y);
+  for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)if(tx<x+ex&&tx+S>x-ex&&ty<y+ey&&ty+S>y-ey)g.drawImage(s.lightTile,tx,ty,S,S);
+  g.setTransform(1,0,0,1,0,0);if(tint){g.globalCompositeOperation='source-in';g.fillStyle=tint;g.fillRect(0,0,MW,MH);}
+  g.globalCompositeOperation='destination-in';g.setTransform(1,0,0,MH/MW,0,0);const gr=g.createRadialGradient(MW/2,MW/2,0,MW/2,MW/2,MW/2);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.45,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,MW,MW);g.setTransform(1,0,0,1,0,0);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(m,-L,-w,2*L,2*w);ctx.restore();}
  // Jagged paths (flat x,y pairs, around screen point x, y) drawn added: a wide glow, a mid line and a white core.
  function skyStroke(paths,x,y,I,glowRGB,midRGB){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,I);ctx.translate(x,y);ctx.lineJoin=ctx.lineCap='round';
   for(const [pts,w] of paths)for(const [lw,rgb,al] of [[7,glowRGB,.16],[2.6,midRGB,.45],[1.1,'255,255,255',.9]]){ctx.strokeStyle='rgba('+rgb+','+al+')';ctx.lineWidth=lw*w;ctx.beginPath();for(let i=0;i<pts.length;i+=2)if(i)ctx.lineTo(pts[i],pts[i+1]);else ctx.moveTo(pts[i],pts[i+1]);ctx.stroke();}
@@ -3102,6 +3118,14 @@ function reconcileMines(previous,next,now){
   const e=s.ev;if(e){const age=(now-e.at)/1000;if(age>1.6)s.ev=null;else{spraySprite??=sprayArcs();const sc=e.r/300;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.sin(Math.PI*age/1.6)*(calmMotion?.6:1);
    ctx.rotate(e.a);ctx.scale(sc,sc);ctx.drawImage(spraySprite,180,-250,240,500);}}
   ctx.restore();}
+ // Blood Moon: every 6-12 s the clouds part along a lane somewhere in view and a shaft of moonlight sweeps slowly across
+ // it for 6 s (one long rose-tinted light, skyLane, rising and fading). No lightning. Reduced motion: every 12-20 s, for
+ // 9 s, softer.
+ function bloodEvents(s,now,px,py,ox,oy,S){
+  if(now>=s.next){s.next=now+(calmMotion?12000+Math.random()*8000:6000+Math.random()*6000);s.ev={at:now,a:Math.random()*Math.PI,cx:width*(.3+.4*Math.random())+px,cy:height*(.3+.4*Math.random())+py,dir:Math.random()<.5?1:-1};}
+  const e=s.ev;if(!e)return;const T=calmMotion?9:6,age=(now-e.at)/1000;if(age>T){s.ev=null;return;}
+  const k=Math.sin(Math.PI*age/T)*(calmMotion?.45:.75),ca=Math.cos(e.a),sa=Math.sin(e.a),off=e.dir*(age/T-.5)*500;
+  skyLane(s,e.cx-px-sa*off,e.cy-py+ca*off,560,200,e.a,k,ox,oy,S,'rgb(255,120,110)');}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
