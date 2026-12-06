@@ -2019,7 +2019,7 @@ function reconcileMines(previous,next,now){
   }catch(error){lobbyStatus.classList.add('error');lobbyStatus.textContent=error.name==='TimeoutError'?'Connection timed out. Please try again.':error instanceof TypeError?'Can\'t reach the online arena. Check your connection and try again, or practice offline.':error.message;show('menu');}
   finally{lobbyBusy(false);}
  }
- function updateRoomStrip(){if(!online)return;$('roomCodeValue').textContent=online.code;$('connectionValue').textContent=online.failures?'Reconnecting…':`${online.humans||1}/${online.maxPlayers||8} players`;$('roomStrip').classList.toggle('reconnecting',online.failures>0);$('rivalsLabel').textContent=`${online.humans||1} ${online.humans===1?'PLAYER':'PLAYERS'} · ${game.actors.filter(a=>!a.human).length} BOTS`;}
+ function updateRoomStrip(){if(!online)return;$('roomCodeValue').textContent=online.code;$('connectionValue').textContent=online.failures?'Reconnecting…':`${online.humans||1}/${online.maxPlayers||8} players`;$('roomStrip').classList.toggle('reconnecting',online.failures>0);}
  function applySnapshot(data,initial=false){
   if(!online||data.code!==online.code||!initial&&data.version<=online.version)return;
   const sameRound=!initial&&online.round===data.round,previous=game,old=previous.human;
