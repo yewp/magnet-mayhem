@@ -2530,7 +2530,7 @@ function reconcileMines(previous,next,now){
  function getAudio(){if(!audio&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return null;if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{audio=new AC();}catch{}}if(audio?.state==='suspended')audio.resume().catch(()=>{});return audio;}
  // Orbball adds kick (a thump that drops like a shot), catch, goal (played twice, the second 0.12 s later), concede and
  // a high post clink; `delay` starts a sound that many seconds later.
- function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death','boom'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,boom:90,kill:490,repair:620,repair2:830,repair3:1040,repairTick:520,repairTick2:690,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='boom'?22:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:type==='boom'?.08:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
+ function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death','boom'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,boom:90,kill:490,repair:620,repair2:830,repair3:1040,repairTick:520,repairTick2:690,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='boom'?22:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:type==='boom'?.08:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
  // Sound starts on (browsers only play it after the first tap or click); turning it off is remembered.
  function applySound(){$('soundBtn').classList.toggle('active',sound);$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');$('soundBtn').title=sound?'Turn sound off':'Turn sound on';$('soundWaves').setAttribute('d',sound?'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'m16 9 6 6m0-6-6 6');updateMusic();}
  $('soundBtn').onclick=()=>{sound=!sound;try{localStorage.setItem('orbbitz-sound',sound?'on':'off');}catch{}applySound();if(sound){getAudio();play('start');}};
@@ -2541,12 +2541,40 @@ function reconcileMines(previous,next,now){
 // screens and starts again when it ends, fades out in a match or while the page is hidden, and carries on where it
 // stopped. It follows the sound button and the Music setting.
 function musicWanted(){return sound&&musicOn&&!document.hidden&&(state==='menu'||state==='customize'||state==='shop'||state==='help'&&helpFrom==='menu');}
-function updateMusic(){const ac=audio;if(!ac)return;const t=ac.currentTime;if(musicWanted()){if(!musicEl){try{musicEl=new Audio('music/slow-travel.mp3');musicEl.loop=true;musicEl.preload='auto';musicGain=ac.createGain();musicGain.gain.value=0;ac.createMediaElementSource(musicEl).connect(musicGain);musicGain.connect(ac.destination);}catch{musicEl=null;return;}}clearTimeout(musicStop);musicGain.gain.cancelScheduledValues(t);musicGain.gain.setTargetAtTime(.4,t,.7);if(musicEl.paused)musicEl.play().catch(()=>{});}else if(musicEl&&!musicEl.paused){musicGain.gain.cancelScheduledValues(t);musicGain.gain.setTargetAtTime(0,t,.25);clearTimeout(musicStop);musicStop=setTimeout(()=>{if(!musicWanted())musicEl.pause();},1500);}}
+function updateMusic(){const ac=audio;if(!ac)return;updateMatchMusic(ac);const t=ac.currentTime;if(musicWanted()){if(!musicEl){try{musicEl=new Audio('music/slow-travel.mp3');musicEl.loop=true;musicEl.preload='auto';musicGain=ac.createGain();musicGain.gain.value=0;ac.createMediaElementSource(musicEl).connect(musicGain);musicGain.connect(ac.destination);}catch{musicEl=null;return;}}clearTimeout(musicStop);musicGain.gain.cancelScheduledValues(t);musicGain.gain.setTargetAtTime(.4,t,.7);if(musicEl.paused)musicEl.play().catch(()=>{});}else if(musicEl&&!musicEl.paused){musicGain.gain.cancelScheduledValues(t);musicGain.gain.setTargetAtTime(0,t,.25);clearTimeout(musicStop);musicStop=setTimeout(()=>{if(!musicWanted())musicEl.pause();},1500);}}
 function showMusic(){const b=$('musicBtn');b.textContent='Music: '+(musicOn?'On':'Off');b.setAttribute('aria-pressed',String(musicOn));}
 $('musicBtn').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('orbbitz-music',musicOn?'on':'off');}catch{}showMusic();if(musicOn&&sound)getAudio();updateMusic();};
 try{musicOn=localStorage.getItem('orbbitz-music')!=='off';}catch{}showMusic();
 for(const type of ['pointerdown','pointerup','keydown'])addEventListener(type,()=>{if(sound&&musicOn)getAudio();updateMusic();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',updateMusic);
+// Match music, "Collapse of the Core" (music/collapse-of-the-core.mp3: the loop version from AlkaKrab's 30 Sci-fi Space
+// Tracks pack; royalty-free, credit appreciated). It is decoded into a Web Audio buffer, so the loop has no gap: the file
+// holds half a second of the loop's other end on each side, so the loop points sit inside continuous music whatever
+// delay a browser's MP3 decoder adds. It plays from the top of each round (online or practice), lower on the pause and
+// help screens, and fades out when the round ends. The game's sounds are quiet blips, so the music makes room for them
+// (measured with each sound dropped all through the music): it sits about 5 dB under the title music, with the deepest
+// bass 4 dB down and a gentle 3 dB dip around 900 Hz where pickups and repairs sit, and it dips for a moment under core
+// hits, knockouts, blasts, strips and pickups. It loads after the first tap or key and follows the sound button and the Music
+// setting.
+const MATCH=['music/collapse-of-the-core.mp3',.5,128.8],MATCH_LEVEL=.29,MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,kill:.75,collect:.7};
+let matchBuf=null,matchRetry=0,matchOn=false,matchKey=null,matchSrc=null,matchT0=0,matchPos=0,matchMix=null,matchIn=null,matchDipNode=null,matchStop=0;
+function inMatch(){return state==='playing'||state==='paused'||state==='help'&&(helpFrom==='playing'||helpFrom==='paused');}
+function matchHere(){return sound&&musicOn&&!document.hidden&&!!matchBuf;}
+function matchLoad(ac){if(matchBuf||performance.now()<matchRetry)return;matchRetry=Infinity;fetch(MATCH[0]).then(r=>{if(!r.ok)throw new Error(MATCH[0]);return r.arrayBuffer();}).then(b=>ac.decodeAudioData(b)).then(buf=>{matchBuf=buf;updateMusic();}).catch(()=>{matchRetry=performance.now()+30000;});}
+// Start the loop `pos` seconds in at audio time `at`; stop it at `at`, keeping where it was.
+function matchPlay(pos,at){const ac=audio,[,start,len]=MATCH,src=ac.createBufferSource(),g=ac.createGain();src.buffer=matchBuf;src.loop=true;src.loopStart=start;src.loopEnd=start+len;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.02);src.connect(g);g.connect(matchMix);src.start(at,start+pos);matchSrc={src,g};matchT0=at-pos;}
+function matchHalt(at){if(!matchSrc)return;const {src,g}=matchSrc,len=MATCH[2];matchPos=((at-matchT0)%len+len)%len;g.gain.setValueAtTime(1,at);g.gain.linearRampToValueAtTime(0,at+.02);src.stop(at+.03);matchSrc=null;}
+function updateMatchMusic(ac){
+ if(sound&&musicOn)matchLoad(ac);
+ if(!matchMix){matchMix=ac.createGain();matchMix.gain.value=0;matchIn=ac.createBiquadFilter();matchIn.type='lowshelf';matchIn.frequency.value=160;matchIn.gain.value=-4;const mid=ac.createBiquadFilter();mid.type='peaking';mid.frequency.value=900;mid.Q.value=.9;mid.gain.value=-3;matchDipNode=ac.createGain();matchMix.connect(matchIn);matchIn.connect(mid);mid.connect(matchDipNode);matchDipNode.connect(ac.destination);}
+ const t=ac.currentTime,live=inMatch(),key=online?online.round:game;
+ // A new round (or a fresh one online) starts the loop from the top.
+ if(live&&(!matchOn||key!==matchKey)){matchHalt(t);matchOn=true;matchKey=key;matchPos=0;}
+ else if(!live&&matchOn)matchOn=false;
+ if(matchOn&&matchHere()){clearTimeout(matchStop);if(!matchSrc)matchPlay(matchPos,t+.05);matchMix.gain.cancelScheduledValues(t);matchMix.gain.setTargetAtTime(MATCH_LEVEL*(state==='playing'?1:.4),t,.12);}
+ else if(matchSrc){matchMix.gain.cancelScheduledValues(t);matchMix.gain.setTargetAtTime(0,t,state==='finished'?.35:.25);clearTimeout(matchStop);matchStop=setTimeout(()=>{if(matchOn&&matchHere())return;matchHalt(audio.currentTime);if(!matchOn)matchPos=0;},2000);}}
+// A key sound (from play()) dips the match music for about a third of a second.
+function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;const g=matchDipNode.gain;g.cancelScheduledValues(at);g.setTargetAtTime(d,at,.012);g.setTargetAtTime(1,at+.16,.14);}
  // Vibration on phones that have it (Android; iPhone browsers have none): a tick when your shot hits a rival's core,
  // a bump when your core is hit, a double pulse for your knockout and a long buzz when you are knocked out. A weaker
  // buzz never cuts a stronger one short, and rapid hits tick at most every 80 ms or so. The setting shows only where
