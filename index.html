@@ -2540,7 +2540,23 @@ function reconcileMines(previous,next,now){
  // lost), and your hit on a rival is a bright clink while a hit on your own core is a crunch. Orbball has kick, catch,
  // goal (played twice, the second 0.12 s later), concede and a post clang; `delay` starts a sound that many seconds later.
  let sfxNoise=null,tickN=99;
- function sfx(ac,type,t,pan=0){let out=ac.destination;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));p.connect(out);out=p;}
+ // Sampled sounds: the effects listed in FX are from Oryx Design Lab's 8-Bit Sounds (oryxdesignlab.com; used under
+ // licence, credit in the README, not covered by this project's licence). They are packed into one file, music/fx.bin: an
+ // MP3 of all of them with its bytes masked, so the pack's own files are not shipped. It is decoded once after the first
+ // tap, and each sound starts at its onset as found in the decoded audio, so a decoder's delay does not matter. Until it
+ // has loaded (or if it cannot) the synth versions play. FX: [start s, length s, gain]; repair2 and repair3 belong to the
+ // sampled repair, so they stay quiet while it is in use.
+ const FX_FILE='music/fx.bin',FX={collect:[0.15,0.3214,0.011],steal:[0.6215,0.4685,0.074],levelup:[1.24,0.8292,0.061],win:[2.2192,0.9545,0.364],lose:[3.3237,1.0944,0.114],repair:[4.5681,0.4685,0.078],click:[5.1866,0.0209,0.041],whoosh:[5.3576,0.361,0.021],comet:[5.8686,0.5619,0.034],death:[6.5805,0.5104,0.091],boom:[7.2409,1.4436,0.042],hit:[8.8345,0.1143,0.121],stardust:[9.0988,0.6999,0.047],shot:[9.9487,0.1476,0.012]},FX_QUIET={repair2:1,repair3:1};
+ // With ?sfx=classic in the address the file is never loaded, so the code-made versions play (to compare; nothing is
+ // saved). Taking music/fx.bin off the site does the same for everyone.
+ const FX_OFF=/[?&]sfx=classic(&|$)/.test(location.search);
+ let fxBuf=null,fxAt=null,fxWait=0;
+ function fxLoad(ac){if(FX_OFF||fxBuf||performance.now()<fxWait)return;fxWait=Infinity;
+  fetch(FX_FILE).then(r=>{if(!r.ok)throw new Error(FX_FILE);return r.arrayBuffer();}).then(b=>{const u=new Uint8Array(b),k=[79,114,121,120];for(let i=0;i<u.length;i++)u[i]^=k[i&3];return ac.decodeAudioData(b);})
+   .then(buf=>{const d=buf.getChannelData(0),sr=buf.sampleRate,at={};for(const [type,[st,len]] of Object.entries(FX)){const a=Math.max(0,Math.floor((st-.03)*sr)),e=Math.min(d.length,Math.floor((st+len+.1)*sr));let pk=0;for(let i=a;i<e;i++)pk=Math.max(pk,Math.abs(d[i]));let i=a;while(i<e&&Math.abs(d[i])<pk*.01)i++;at[type]=Math.max(0,i/sr-.001);}fxAt=at;fxBuf=buf;})
+   .catch(()=>{fxWait=performance.now()+30000;});}
+ function fxPlay(ac,type,t,out){if(FX_QUIET[type])return !!fxBuf;const f=FX[type];if(!f||!fxBuf)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=fxBuf;g.gain.value=f[2];s.connect(g);g.connect(out);s.start(t,fxAt[type],f[1]+.02);return true;}
+ function sfx(ac,type,t,pan=0){let out=ac.destination;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));p.connect(out);out=p;}if(fxPlay(ac,type,t,out))return;
   if(!sfxNoise||sfxNoise.sampleRate!==ac.sampleRate){const n=Math.floor(ac.sampleRate*1.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let s=12345;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1;}sfxNoise=b;}
   const env=(g,at,v,a,d)=>{g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+a);g.gain.exponentialRampToValueAtTime(.0005,at+a+d);},
    tone=(at,f,f1,v,d,w='sine',glide=.11,a=.004)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,at);if(f1!==f)o.frequency.exponentialRampToValueAtTime(f1,at+glide);env(g,at,v,a,d);o.connect(g);g.connect(out);o.start(at);o.stop(at+a+d+.03);},
@@ -2603,7 +2619,7 @@ function reconcileMines(previous,next,now){
    ev_mines:()=>[0,.16,.32].forEach(dt=>tone(t+dt,1500,1500,.04,.08,'triangle',0))
   };(R[type]||R[type.startsWith('ev_')?'event':'start'])();
  }
- function play(type,delay=0,pan=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);try{sfx(ac,type,now,pan);}catch{}}
+ function play(type,delay=0,pan=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);if(!fxBuf)fxLoad(ac);try{sfx(ac,type,now,pan);}catch{}}
  // The magnet hums while you hold it: two sawtooths a little apart through a band-pass that wobbles (it fades in and
  // out, and its nodes go after 3 s of quiet).
  let hum=null,humOff=0;
