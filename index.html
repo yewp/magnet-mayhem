@@ -2540,14 +2540,14 @@ function reconcileMines(previous,next,now){
  // lost), and your hit on a rival is a bright clink while a hit on your own core is a crunch. Orbball has kick, catch,
  // goal (played twice, the second 0.12 s later), concede and a post clang; `delay` starts a sound that many seconds later.
  let sfxNoise=null,tickN=99;
- function sfx(ac,type,t){const out=ac.destination;
+ function sfx(ac,type,t,pan=0){let out=ac.destination;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));p.connect(out);out=p;}
   if(!sfxNoise||sfxNoise.sampleRate!==ac.sampleRate){const n=Math.floor(ac.sampleRate*1.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let s=12345;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1;}sfxNoise=b;}
   const env=(g,at,v,a,d)=>{g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+a);g.gain.exponentialRampToValueAtTime(.0005,at+a+d);},
    tone=(at,f,f1,v,d,w='sine',glide=.11,a=.004)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,at);if(f1!==f)o.frequency.exponentialRampToValueAtTime(f1,at+glide);env(g,at,v,a,d);o.connect(g);g.connect(out);o.start(at);o.stop(at+a+d+.03);},
    noise=(at,kind,f,f1,q,v,d,a=.002)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=sfxNoise;fl.type=kind;fl.Q.value=q;fl.frequency.setValueAtTime(f,at);if(f1!==f)fl.frequency.exponentialRampToValueAtTime(f1,at+a+d);env(g,at,v,a,d);s.connect(fl);fl.connect(g);g.connect(out);s.start(at,Math.random()*1.2);s.stop(at+a+d+.03);},
    metal=(at,f,v,d)=>[[1,1],[2.76,.5],[5.4,.25]].forEach(([r,k],i)=>{if(f*r<15000)tone(at,f*r,f*r,v*k,d/(1+i*.7),'sine',0,.001);}),
    notes=(at,fs,v,d,step,w='sine')=>fs.forEach((f,i)=>tone(at+i*step,f,f,v,d,w,0,.004));
-  ({
+  const R={
    shot:()=>{noise(t,'highpass',3500,1200,-3,.03,.045);tone(t,330,105,.014,.12);},
    hit:()=>{metal(t,1700,.045,.12);noise(t,'bandpass',5000,5000,1.5,.03,.025);},
    hurt:()=>{noise(t,'bandpass',1500,700,.9,.14,.1,.001);metal(t,480,.06,.2);tone(t,110,70,.08,.24,'triangle',.18);},
@@ -2585,10 +2585,54 @@ function reconcileMines(previous,next,now){
    catch:()=>{tone(t,300,620,.04,.14,'triangle',.07);metal(t+.03,1240,.03,.12);},
    goal:()=>{tone(t,760,1140,.05,.19);metal(t,1520,.012,.2);},
    concede:()=>{tone(t,660,440,.045,.28,'triangle',.22);tone(t+.06,330,220,.03,.3,'triangle',.22);},
-   post:()=>metal(t,1400,.035,.35)
-  }[type]||(()=>tone(t,440,660,.04,.18)))();
+   post:()=>metal(t,1400,.035,.35),
+   click:()=>{noise(t,'highpass',5000,5000,-3,.032,.012,.001);tone(t,1800,1500,.02,.03,'sine',.02,.001);},
+   bump:()=>{noise(t,'lowpass',900,300,-3,.06,.08,.001);metal(t,320,.045,.1);},
+   whoosh:()=>noise(t,'bandpass',1400,3200,1.4,.045,.12,.02),
+   mineLand:()=>{metal(t,260,.05,.18);noise(t,'lowpass',1800,300,-3,.06,.12,.001);},
+   mineArm:()=>{tone(t,1500,1500,.035,.06,'triangle',0);tone(t+.08,2000,2000,.03,.06,'triangle',0);},
+   mineBeep:()=>tone(t,2100,2100,.03,.045,'triangle',0),
+   ev_rain:()=>{notes(t,[1047,1319,1568,2093,2637],.03,.18,.045);metal(t+.2,2637,.015,.3);},
+   ev_jackpot:()=>{[[0,1320],[.13,1320],[.26,1760]].forEach(([dt,f])=>metal(t+dt,f,.03,.25));tone(t+.4,220,110,.05,.25,'triangle',.2);},
+   ev_blackout:()=>{tone(t,900,60,.05,.75,'triangle',.65);noise(t+.62,'bandpass',600,600,1,.05,.06,.001);},
+   ev_polarity:()=>[0,.07,.14,.21,.28,.35].forEach((dt,i)=>tone(t+dt,i%2?620:930,i%2?930:620,.035,.08,'triangle',.06)),
+   ev_comet:()=>{noise(t,'bandpass',3200,500,1.5,.07,.8,.08);tone(t,2400,1200,.02,.5,'sine',.5);},
+   ev_collapse:()=>{noise(t,'lowpass',400,1500,-3,.07,.8,.3);notes(t+.1,[587,523,440],.04,.3,.16,'triangle');},
+   ev_hole:()=>{tone(t,420,45,.06,1,'sine',.9);noise(t,'bandpass',900,150,1.2,.05,.9,.1);noise(t,'highpass',4000,800,-3,.03,.85,.15);},
+   ev_items:()=>{notes(t,[784,1047,1319,1568],.032,.16,.06,'triangle');noise(t+.15,'highpass',6000,6000,-3,.012,.25);},
+   ev_mines:()=>[0,.16,.32].forEach(dt=>tone(t+dt,1500,1500,.04,.08,'triangle',0))
+  };(R[type]||R[type.startsWith('ev_')?'event':'start'])();
  }
- function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);try{sfx(ac,type,now);}catch{}}
+ function play(type,delay=0,pan=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);try{sfx(ac,type,now,pan);}catch{}}
+ // The magnet hums while you hold it: two sawtooths a little apart through a band-pass that wobbles (it fades in and
+ // out, and its nodes go after 3 s of quiet).
+ let hum=null,humOff=0;
+ function updateHum(){const ac=audio,h=game?.human,on=!!(sound&&ac&&h?.alive&&h.magnet&&state==='playing'&&!document.hidden);
+  if(!ac||!on&&!hum)return;const t=ac.currentTime;
+  if(!hum){const g=ac.createGain(),fl=ac.createBiquadFilter(),l=ac.createOscillator(),lg=ac.createGain(),o=[ac.createOscillator(),ac.createOscillator()];g.gain.value=0;fl.type='bandpass';fl.frequency.value=900;fl.Q.value=2.2;l.frequency.value=5.5;lg.gain.value=260;l.connect(lg);lg.connect(fl.frequency);
+   o.forEach((x,i)=>{x.type='sawtooth';x.frequency.value=i?98.6:98;x.connect(fl);x.start();});l.start();fl.connect(g);g.connect(ac.destination);hum={g,stop:()=>{for(const x of [...o,l])try{x.stop();}catch{}g.disconnect();}};}
+  hum.g.gain.setTargetAtTime(on?.03:0,t,on?.04:.08);
+  if(on)humOff=0;else if(!humOff)humOff=t;else if(t-humOff>3){hum.stop();hum=null;humOff=0;}}
+ // Bumps and near misses: a soft thud when your ship runs into the edge or a cover, and a whoosh (panned to its side)
+ // when a rival's shot flies past close by.
+ let bumpWas=false,whooshAt=0;
+ function updateMotionSounds(){const h=game?.human;if(!sound||!audio||state!=='playing'||!h?.alive){bumpWas=false;return;}
+  const r=MM.coreRadius,lo=r+4.5,hiX=MM.width-r-4.5,hiY=MM.height-r-4.5;let n=null;
+  if(h.x<=lo)n=[-1,0];else if(h.x>=hiX)n=[1,0];else if(h.y<=lo)n=[0,-1];else if(h.y>=hiY)n=[0,1];
+  else for(const c of game.covers||[]){const dx=h.x-c.x,dy=h.y-c.y,d=hyp(dx,dy);if(d>0&&d<=c.r+r+2.5){n=[-dx/d,-dy/d];break;}}
+  if(n&&!bumpWas&&(h.vx||0)*n[0]+(h.vy||0)*n[1]>140)play('bump',0,n[0]*.6);bumpWas=!!n;
+  const now=performance.now();if(now<whooshAt)return;
+  for(const sh of game.shots||[]){if(sh.dead||sh.owner===h.id)continue;const dx=sh.x-h.x,dy=sh.y-h.y;if(hyp(dx,dy)>r+70)continue;if(dx*(sh.vx||0)+dy*(sh.vy||0)>0){play('whoosh',0,dx/120);whooshAt=now+260;break;}}}
+ // Mines: a thunk when one lands near you and a chirp when it arms; while an armed one is near your armor, beeps that
+ // quicken as it closes in (it blows on touch). drawMines calls mineSound for each mine and mineBeep once a frame.
+ let mineBeepAt=0,mineNear=0,mineNearX=0;
+ function mineSound(m,x,lit){const h=game.human;if(!h?.alive||state!=='playing'||lit)return;const dx=x-h.x,d=hyp(dx,m.y-h.y);
+  if(!mineSeen.has(m.id)&&m.armAt>game.time&&d<600){play('mineLand',0,dx/500);play('mineArm',m.armAt-game.time,dx/500);}
+  if(m.armAt<=game.time){const k=1-limit((d-game.mineReach(h))/140,0,1);if(k>mineNear){mineNear=k;mineNearX=dx;}}}
+ function mineBeep(){if(mineNear>0){const now=performance.now();if(now>=mineBeepAt){play('mineBeep',0,mineNearX/500);mineBeepAt=now+520-400*mineNear;}}mineNear=0;}
+ // Menu buttons click softly (the fire and magnet buttons, the sound button and the shop and customize tiles have their
+ // own sounds).
+ document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b||b.disabled||b.id==='fireBtn'||b.id==='magnetBtn'||b.id==='soundBtn'||b.dataset.kind!=null||b.classList.contains('shop-tile'))return;play('click');},true);
  // Sound starts on (browsers only play it after the first tap or click); turning it off is remembered.
  function applySound(){$('soundBtn').classList.toggle('active',sound);$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');$('soundBtn').title=sound?'Turn sound off':'Turn sound on';$('soundWaves').setAttribute('d',sound?'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'m16 9 6 6m0-6-6 6');updateMusic();}
  $('soundBtn').onclick=()=>{sound=!sound;try{localStorage.setItem('orbbitz-sound',sound?'on':'off');}catch{}applySound();if(sound){getAudio();play('start');}};
@@ -3759,7 +3803,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  function drawMines(){const list=game.mines||[],now=performance.now(),t=now/1000,R=MINE.r,round=modeRound(),teams=game.teamPlay();
   if(mineRound!==round){mineRound=round;mineSeen=new Map();}
   const seen=new Map();
-  for(const m of list){const lit=m.fuseAt>0,blend=scrapBlend(m,now),mx=m.x+(m.blendX||0)*blend,my=m.y+(m.blendY||0)*blend;seen.set(m.id,{x:mx,y:my,lit,bay:m.bay||0,endAt:m.endAt||0});if(!visible(mx,my,140))continue;
+  for(const m of list){const lit=m.fuseAt>0,blend=scrapBlend(m,now),mx=m.x+(m.blendX||0)*blend,my=m.y+(m.blendY||0)*blend;seen.set(m.id,{x:mx,y:my,lit,bay:m.bay||0,endAt:m.endAt||0});mineSound(m,mx,lit);if(!visible(mx,my,140))continue;
    const fuse=lit?limit(1-(m.fuseAt-game.time)/MINE.chain,0,1):0,arming=m.armAt>game.time?limit(1-(m.armAt-game.time)/MINE.arm,0,1):1,speed=hyp(m.vx||0,m.vy||0);
    const owner=m.ownUntil>game.time&&m.owner?actorById(m.owner):null,ownCol=owner?(teams&&owner.team!=null?CTF.colors[owner.team]:owner.color):'#9fb0c2';
    ctx.save();
@@ -3781,7 +3825,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   const ev=game.arenaEvent,running=ev?.kind==='mines'&&game.time<ev.end-.25;
   for(const [id,s] of mineSeen)if(!seen.has(id)){const blew=s.lit||(s.bay?!(s.endAt&&game.time>=s.endAt-.3):running);mineBooms.push({x:s.x,y:s.y,at:now,lit:blew,seed:id});
    if(blew){const d=hyp(s.x-game.human.x,s.y-game.human.y);if(d<900){addShake(d<250?10:5,.3);play('boom');}}}
-  mineSeen=seen;
+  mineBeep();mineSeen=seen;
   // The first time a mine comes near (once per browser), say what it does.
   if(!mineTipSeen&&state==='playing'&&!tutorial&&game.human?.alive)for(const m of list){if(m.armAt>game.time||hyp(m.x-game.human.x,m.y-game.human.y)>480)continue;
    mineTipSeen=true;try{localStorage.setItem('orbbitz-mine-tip','seen');}catch{}toast('Mine! It blows up when it touches your orbit. Pull it with your magnet or shoot it at a rival.');break;}}
@@ -4967,7 +5011,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   if(holeSeen&&(e?.kind!=='hole'||e.start!==holeSeen.start)){if(game.time>=holeSeen.end-.3&&game.time<holeSeen.end+1.5)holeBurstFx(holeSeen);holeSeen=null;}
   if(e?.kind==='hole'&&game.time>=e.start)holeSeen={x:e.x,y:e.y,start:e.start,end:e.end};
   if(!e){eventSeen='';return;}const key=e.kind+':'+e.start,phase=game.time<e.start?'warn':'live';
-  if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'event':'eventGo');}
+  if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'ev_'+e.kind:'eventGo');}
  // The mode's name and goal for the first seconds of a round (not during the guided first run).
  const MODE_GOALS={ffa:()=>'Top score when time runs out',ctf:()=>`Bring their flag home · first to ${CTF.toWin}`,teams:()=>'Every knockout scores · most when time runs out',
   grind:()=>'Bank enemy tags on your side · most when time runs out',crown:()=>`Hold the crown to score · first to ${CROWN.toWin}`,inflation:()=>'Most team cash wins',orbball:()=>`Kick the ball into their goal · first to ${ORBBALL.toWin}`};
@@ -5046,7 +5090,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    else if((fps<50||droppedFrames>5)&&dpr>.75&&!(longTaskEnd>framesAt)&&now-lastSharpnessDrop>1500){if(graphicsMode==='auto'&&now-lastSharpnessRise<30000)sharpnessStrike(now);else{lastSharpnessDrop=now;sharpnessToSave=false;setSharpness(Math.max(.75,dpr-.25));saveSharpness();}}
    else if(fps>=57&&droppedFrames<=1&&dpr<limit-.01&&now-lastSharpnessDrop>8000){if(++smoothSecs>=4){setSharpness(Math.min(limit,dpr+.25));lastSharpnessRise=now;riseDrops=0;sharpnessToSave=true;}}else smoothSecs=0;
    if(sharpnessToSave&&now-lastSharpnessRise>30000){sharpnessToSave=false;learnedCeiling=Math.max(learnedCeiling,Math.min(dpr,sharpnessCeiling));saveSharpness();}}droppedFrames=0;
-  $('perfValue').textContent=Math.round(frames*1000/(now-framesAt))+' fps · '+Math.round(dpr*100)/100+'×'+(online?' · '+Math.round(online.rtt||0)+' ms'+(online.updateGap?' · '+Math.round(1000/online.updateGap)+' updates/s':'')+' · queue '+(online.queued||0)+(online.dropped?' · skipped '+online.dropped:''):'');frames=0;framesAt=now;}pollPad();const dt=Math.min(online?.25:.08,(now-(last||now))/1000);last=now;if(online&&state!=='menu'){if(state==='playing')input();onlineVisualStep(dt);events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}}else if(state==='playing'){input();acc+=dt;let ticks=0;while(acc>=1/120&&ticks<10){game.step(1/120);acc-=1/120;ticks++;if(game.finished)break;}events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}if(game.finished)finish();}else if(state==='menu'||state==='customize'||state==='shop'){game.time+=dt;for(const a of game.actors)game.updateOrbits(a,true);}if(state!=='menu')updateScrapHUD(game.human.pieces.length);draw();if(toastUntil&&now>toastUntil){$('toast').classList.remove('show');toastUntil=0;}if(state==='customize'||state==='shop')drawCustomize();frameWork=performance.now()-workStart;requestAnimationFrame(frame);}
+  $('perfValue').textContent=Math.round(frames*1000/(now-framesAt))+' fps · '+Math.round(dpr*100)/100+'×'+(online?' · '+Math.round(online.rtt||0)+' ms'+(online.updateGap?' · '+Math.round(1000/online.updateGap)+' updates/s':'')+' · queue '+(online.queued||0)+(online.dropped?' · skipped '+online.dropped:''):'');frames=0;framesAt=now;}pollPad();const dt=Math.min(online?.25:.08,(now-(last||now))/1000);last=now;updateHum();updateMotionSounds();if(online&&state!=='menu'){if(state==='playing')input();onlineVisualStep(dt);events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}}else if(state==='playing'){input();acc+=dt;let ticks=0;while(acc>=1/120&&ticks<10){game.step(1/120);acc-=1/120;ticks++;if(game.finished)break;}events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}if(game.finished)finish();}else if(state==='menu'||state==='customize'||state==='shop'){game.time+=dt;for(const a of game.actors)game.updateOrbits(a,true);}if(state!=='menu')updateScrapHUD(game.human.pieces.length);draw();if(toastUntil&&now>toastUntil){$('toast').classList.remove('show');toastUntil=0;}if(state==='customize'||state==='shop')drawCustomize();frameWork=performance.now()-workStart;requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
 })();
 
