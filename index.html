@@ -2547,16 +2547,16 @@ $('musicBtn').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('orbbitz-mu
 try{musicOn=localStorage.getItem('orbbitz-music')!=='off';}catch{}showMusic();
 for(const type of ['pointerdown','pointerup','keydown'])addEventListener(type,()=>{if(sound&&musicOn)getAudio();updateMusic();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',updateMusic);
-// Match music, "Collapse of the Core" (music/collapse-of-the-core.mp3: the loop version from AlkaKrab's 30 Sci-fi Space
-// Tracks pack; royalty-free, credit appreciated). It is decoded into a Web Audio buffer, so the loop has no gap: the file
-// holds half a second of the loop's other end on each side, so the loop points sit inside continuous music whatever
-// delay a browser's MP3 decoder adds. It plays from the top of each round (online or practice), lower on the pause and
-// help screens, and fades out when the round ends. The game's sounds are quiet blips, so the music makes room for them
-// (measured with each sound dropped all through the music): it sits about 5 dB under the title music, with the deepest
-// bass 4 dB down and a gentle 3 dB dip around 900 Hz where pickups and repairs sit, and it dips for a moment under core
-// hits, knockouts, blasts, strips and pickups. It loads after the first tap or key and follows the sound button and the Music
-// setting.
-const MATCH=['music/collapse-of-the-core.mp3',.5,128.8],MATCH_LEVEL=.29,MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,kill:.75,collect:.7};
+// Match music, "Collapse of the Core" (music/collapse-of-the-core.ogg: the loop version from AlkaKrab's 30 Sci-fi Space
+// Tracks pack, as the pack ships it; royalty-free, credit appreciated). It is decoded into a Web Audio buffer and loops
+// over the whole file with no gap (Ogg Vorbis decodes to the exact loop length). Safari plays Ogg from 18.4 (iOS and
+// macOS); an older Safari cannot decode it, so it plays no match music and the game carries on as usual. It plays
+// from the top of each round (online or practice), lower on the pause and help screens, and fades out when the round
+// ends. The game's sounds are quiet blips, so the music makes room for them (measured with each sound dropped all
+// through the music): it sits about 5 dB under the title music, with the deepest bass 4 dB down and a gentle 3 dB dip
+// around 900 Hz where pickups and repairs sit, and it dips for a moment under core hits, knockouts, blasts, strips and
+// pickups. It loads after the first tap or key and follows the sound button and the Music setting.
+const MATCH=['music/collapse-of-the-core.ogg',0,128.8],MATCH_LEVEL=.29,MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,kill:.75,collect:.7};
 let matchBuf=null,matchRetry=0,matchOn=false,matchKey=null,matchSrc=null,matchT0=0,matchPos=0,matchMix=null,matchIn=null,matchDipNode=null,matchStop=0;
 function inMatch(){return state==='playing'||state==='paused'||state==='help'&&(helpFrom==='playing'||helpFrom==='paused');}
 function matchHere(){return sound&&musicOn&&!document.hidden&&!!matchBuf;}
