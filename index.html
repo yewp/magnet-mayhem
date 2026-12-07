@@ -752,7 +752,7 @@ class MagnetWorld{
  smashBall(a){const b=this.ball;if(a.shieldUntil>this.time||!a.pieces.length)return;let index=0,best=Infinity;
   for(let i=0;i<a.pieces.length;i++){const p=a.pieces[i],d=hyp(p.x-b.x,p.y-b.y);if(d<best){best=d;index=i;}}
   const p=a.pieces.splice(index,1)[0];if(b.touch){a.lastAttacker=b.touch;a.lastAttackedAt=this.time;}
-  this.drop(p.item,p.x,p.y,b.vx*.15+(this.random()-.5)*120,b.vy*.15+(this.random()-.5)*120,0,HOT_SCRAP_SECONDS,true);this.burst(p.x,p.y,'#ffcf85',10,130);}
+  this.drop(p.item,p.x,p.y,b.vx*.15+(this.random()-.5)*120,b.vy*.15+(this.random()-.5)*120,0,HOT_SCRAP_SECONDS,true);this.burst(p.x,p.y,'#ffcf85',10,130);if(a.human&&!this.predictInteractions)this.event('lost');}
  // A catch (room): the ball docks in the catcher's core. A teammate's kick caught within passWindow s, with nobody catching
  // or shooting it in between (it is still the last touch), is a pass; catching an enemy's ball that was going into your
  // goal is a save. Holding fire through the catch needs a release before a kick.
@@ -1272,7 +1272,7 @@ class MagnetWorld{
     // A piercing shot slips past the first orbital it touches, which stays in place, and breaks the next one; the
     // passed piece is remembered so later steps do not count it as the second.
     if(hit.kind==='armor'&&s.pierce&&!s.passId){s.passId=hit.p.item.id;this.burst(s.x,s.y,POWER_COLORS.pierce,6,90);s.x=endX;s.y=endY;hit=nextHit;first=second;nextHit=null;continue;}
-    if(hit.kind==='armor'){hit.a.lastAttacker=s.owner;hit.a.lastAttackedAt=this.time;const index=hit.a.pieces.indexOf(hit.p);if(index>=0){hit.a.pieces.splice(index,1);this.drop(hit.p.item,hit.p.x,hit.p.y,s.vx*.15+(this.random()-.5)*120,s.vy*.15+(this.random()-.5)*120,0,HOT_SCRAP_SECONDS,true);this.burst(s.x,s.y,'#ffcf85',10,130);if(s.owner===this.human.id)this.event('strip');}
+    if(hit.kind==='armor'){hit.a.lastAttacker=s.owner;hit.a.lastAttackedAt=this.time;const index=hit.a.pieces.indexOf(hit.p);if(index>=0){hit.a.pieces.splice(index,1);this.drop(hit.p.item,hit.p.x,hit.p.y,s.vx*.15+(this.random()-.5)*120,s.vy*.15+(this.random()-.5)*120,0,HOT_SCRAP_SECONDS,true);this.burst(s.x,s.y,'#ffcf85',10,130);if(s.owner===this.human.id)this.event('strip');if(hit.a.human&&!this.predictInteractions)this.event('lost');}
     }
     else if(hit.kind==='comet'){
      if(!this.predictInteractions)this.shootComet(hit.comet,hit.head,s.owner);
@@ -2126,7 +2126,7 @@ function reconcileMines(previous,next,now){
    try{sessionStorage.setItem('magnet-online-session',JSON.stringify({code:session.code,token:session.token,seq:session.seq,shot:session.shot}));}catch{}
    preferredRoom='';onlineButton.textContent='Play online';joinInput.value=data.code;const url=new URL(location.href);url.searchParams.set('room',data.code);history.replaceState(null,'',url.pathname+url.search);
    // A fresh join forgets what the mode watchers saw before (a rejoin of the same room and round is not one long look).
-   applySnapshot(data,true);ballSeen.round=null;modeSeen=null;cam={x:game.human.x,y:game.human.y,zoom:width<720?.82:1};hudAt=0;show('playing');save();updateHUD();updateRoomStrip();{const n=CTF.names[game.human.team]||'BLUE',side=n[0]+n.slice(1).toLowerCase();toast(game.mode==='orbball'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Orbball, you are ${side}. Kick the ball into the ${game.human.team?'left':'right'} goal. First to ${ORBBALL.toWin}.`:game.mode==='inflation'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Inflation, you are ${side}. Fill your orbit, then debris is money; every enemy knockout bursts out a bounty anyone can grab. Most team cash wins.`:game.mode==='grind'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Grind, you are ${side}. Grab enemy tags and bank them on your side; most banked when time runs out wins.`:game.mode==='crown'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Hold the crown, you are ${side}. Keep the crown with your team; first to ${CROWN.toWin}.`:game.mode==='ctf'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. Bring the enemy flag to your base. First to ${CTF.toWin}.`:game.mode==='teams'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. Most knockouts when time runs out wins.`:`Online in room ${data.code}, on ${(MAPS[game.map]||MAPS[0]).name}. Invite friends with Copy link.`);}if(data.world.finished)finish();openArenaSocket(session);
+   applySnapshot(data,true);ballSeen.round=null;modeSeen=null;cam={x:game.human.x,y:game.human.y,zoom:width<720?.82:1};hudAt=0;show('playing');play('start');save();updateHUD();updateRoomStrip();{const n=CTF.names[game.human.team]||'BLUE',side=n[0]+n.slice(1).toLowerCase();toast(game.mode==='orbball'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Orbball, you are ${side}. Kick the ball into the ${game.human.team?'left':'right'} goal. First to ${ORBBALL.toWin}.`:game.mode==='inflation'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Inflation, you are ${side}. Fill your orbit, then debris is money; every enemy knockout bursts out a bounty anyone can grab. Most team cash wins.`:game.mode==='grind'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Grind, you are ${side}. Grab enemy tags and bank them on your side; most banked when time runs out wins.`:game.mode==='crown'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: Hold the crown, you are ${side}. Keep the crown with your team; first to ${CROWN.toWin}.`:game.mode==='ctf'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. Bring the enemy flag to your base. First to ${CTF.toWin}.`:game.mode==='teams'?`Room ${data.code} · ${(MAPS[game.map]||MAPS[0]).name}: you are ${side}. Most knockouts when time runs out wins.`:`Online in room ${data.code}, on ${(MAPS[game.map]||MAPS[0]).name}. Invite friends with Copy link.`);}if(data.world.finished)finish();openArenaSocket(session);
   }catch(error){const offline=error.name==='TimeoutError'||error instanceof TypeError,gone=/expired or unknown|has closed/i.test(error.message);
    // A room link the arena turned down (closed, unknown or full) stops being the main button: Play online comes back, the
    // address forgets the room, and its code stays in the Private room box for another try. A network failure keeps it.
@@ -2168,6 +2168,7 @@ function reconcileMines(previous,next,now){
   const receivedAt=performance.now();online.playback.push(data.world,receivedAt,!sameRound);
   if(!sameRound||!online.prediction||next.finished)online.prediction=new MovementPrediction(next.human,data.motion.ack);
   else online.prediction.reconcile(next,next.human,data.motion.ack);
+  if(!sameRound)online.pieces=next.human.pieces.length;
   if(sameRound){
    const a=next.human,respawned=a.alive&&(!old.alive||motionLife(a)!==motionLife(old));
    if(a.alive&&!respawned)a.shieldTightness=old.shieldTightness||0;
@@ -2187,6 +2188,10 @@ function reconcileMines(previous,next,now){
    // Orbball goal, assist and save points are not salvage, so they do not chime as a pickup.
    const ballPoints=next.mode==='orbball'&&(a.caps>old.caps||a.assists>old.assists||a.saves>old.saves);
    if(a.alive&&a.score>old.score&&a.kills===old.kills&&!ballPoints){next.events.push({type:'collect',stolen:a.steals>old.steals});}
+   // Armor knocked off you (a shot, a leech, a hazard): fewer pieces than the last snapshot said (not the page's own
+   // look-ahead, which may have taken the piece already), with no shot fired, no core hit and no repair.
+   const lastPieces=online.pieces??old.pieces.length;online.pieces=a.pieces.length;
+   if(a.alive&&old.alive&&!respawned&&a.hp===old.hp&&a.pieces.length<lastPieces&&!(a.lastShot>old.lastShot+.011))next.events.push({type:'lost'});
    if(a.alive&&!respawned)next.showSalvageTotal((a.fullSalvage||0)-(old.fullSalvage||0));
   }
   online.serverTime=next.time;
@@ -2219,7 +2224,7 @@ function reconcileMines(previous,next,now){
   if(sameRound){reconcileScrap(previous,next,receivedAt);reconcileMines(previous,next,receivedAt);}
   if(next.ball)reconcileBall(sameRound?previous:null,next,receivedAt);
   game=next;online.version=data.version;online.round=data.round;online.humans=data.humans;online.maxPlayers=data.maxPlayers;online.queued=data.motion.queued||0;online.dropped=data.motion.dropped||0;online.updateGap=sameRound?((online.updateGap||receivedAt-online.lastSnapshot)*.8+(receivedAt-online.lastSnapshot)*.2):0;online.lastSnapshot=receivedAt;online.failures=0;updateRoomStrip();
-  if(!initial&&!sameRound){cam.x=game.human.x;cam.y=game.human.y;show('playing');toast(`Fresh round on ${(MAPS[game.map]||MAPS[0]).name}.`);}
+  if(!initial&&!sameRound){cam.x=game.human.x;cam.y=game.human.y;show('playing');play('start');toast(`Fresh round on ${(MAPS[game.map]||MAPS[0]).name}.`);}
   if(!initial&&game.finished&&state!=='finished')finish();
   if(game.finished){$('finishCopy').textContent=`${finishBase} Next round starts in ${Math.ceil(data.restartIn)}s. Stay here to play again.`.trim();$('againBtn').textContent='Leave to lobby';}
   if(sameRound){for(const a of game.actors){const before=previous.actors.find(b=>b.id===a.id);if(before?.alive&&(!a.alive||a.hp<before.hp))game.burst(a.x,a.y,a.color,a.alive?7:15,120);}if(game.human.score>old.score)game.burst(game.human.x,game.human.y,'#f5c886',3,45);}
@@ -2528,9 +2533,62 @@ function reconcileMines(previous,next,now){
  })();
  $('closeHelpBtn').onclick=()=>show(helpFrom);
  function getAudio(){if(!audio&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return null;if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{audio=new AC();}catch{}}if(audio?.state==='suspended')audio.resume().catch(()=>{});return audio;}
- // Orbball adds kick (a thump that drops like a shot), catch, goal (played twice, the second 0.12 s later), concede and
- // a high post clink; `delay` starts a sound that many seconds later.
- function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);try{const o=ac.createOscillator(),g=ac.createGain();o.type=['hurt','death','boom'].includes(type)?'triangle':'sine';const f={stardust:1480,comet:1250,power:880,shot:330,collect:720,steal:980,strip:180,hurt:95,death:65,boom:90,kill:490,repair:620,repair2:830,repair3:1040,repairTick:520,repairTick2:690,start:430,finish:560,kick:210,catch:620,goal:760,concede:220,post:1400}[type]||440;o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(type==='death'?25:type==='boom'?22:type==='shot'?105:type==='kick'?70:f*1.5,now+.11);g.gain.setValueAtTime(type==='shot'?.022:type==='collect'?.02:type==='post'?.03:type==='boom'?.08:.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.19);o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);}catch{}}
+ // Sound effects, made in code (nothing to download). Each is one to four short layers: a tone (a sine or triangle with
+ // a pitch glide), filtered noise (a crunch, zip, whoosh or blast) and metal (three inharmonic partials: a clink or a
+ // clank). Phone and laptop speakers play almost nothing under about 600 and 200 Hz, so the low thuds of core hits,
+ // knockouts and blasts carry a bright layer too. Good news rises (score, power, notify), bad news falls (alert, armor
+ // lost), and your hit on a rival is a bright clink while a hit on your own core is a crunch. Orbball has kick, catch,
+ // goal (played twice, the second 0.12 s later), concede and a post clang; `delay` starts a sound that many seconds later.
+ let sfxNoise=null,tickN=99;
+ function sfx(ac,type,t){const out=ac.destination;
+  if(!sfxNoise||sfxNoise.sampleRate!==ac.sampleRate){const n=Math.floor(ac.sampleRate*1.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let s=12345;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1;}sfxNoise=b;}
+  const env=(g,at,v,a,d)=>{g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+a);g.gain.exponentialRampToValueAtTime(.0005,at+a+d);},
+   tone=(at,f,f1,v,d,w='sine',glide=.11,a=.004)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,at);if(f1!==f)o.frequency.exponentialRampToValueAtTime(f1,at+glide);env(g,at,v,a,d);o.connect(g);g.connect(out);o.start(at);o.stop(at+a+d+.03);},
+   noise=(at,kind,f,f1,q,v,d,a=.002)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=sfxNoise;fl.type=kind;fl.Q.value=q;fl.frequency.setValueAtTime(f,at);if(f1!==f)fl.frequency.exponentialRampToValueAtTime(f1,at+a+d);env(g,at,v,a,d);s.connect(fl);fl.connect(g);g.connect(out);s.start(at,Math.random()*1.2);s.stop(at+a+d+.03);},
+   metal=(at,f,v,d)=>[[1,1],[2.76,.5],[5.4,.25]].forEach(([r,k],i)=>{if(f*r<15000)tone(at,f*r,f*r,v*k,d/(1+i*.7),'sine',0,.001);}),
+   notes=(at,fs,v,d,step,w='sine')=>fs.forEach((f,i)=>tone(at+i*step,f,f,v,d,w,0,.004));
+  ({
+   shot:()=>{noise(t,'highpass',3500,1200,-3,.03,.045);tone(t,330,105,.014,.12);},
+   hit:()=>{metal(t,1700,.045,.12);noise(t,'bandpass',5000,5000,1.5,.03,.025);},
+   hurt:()=>{noise(t,'bandpass',1500,700,.9,.14,.1,.001);metal(t,480,.06,.2);tone(t,110,70,.08,.24,'triangle',.18);},
+   alarm:()=>{tone(t,1180,1180,.045,.07,'triangle',0);tone(t+.13,1180,1180,.045,.09,'triangle',0);},
+   death:()=>{noise(t,'lowpass',5000,200,-3,.13,.5,.001);tone(t,150,32,.09,.55,'triangle',.5);[[.07,1500],[.15,1100],[.24,1800],[.36,1250]].forEach(([dt,f])=>metal(t+dt,f,.022,.09));},
+   boom:()=>{noise(t,'lowpass',3000,110,-3,.14,.65,.001);noise(t,'bandpass',1200,500,.8,.08,.15,.001);tone(t,90,30,.1,.55,'sine',.45);},
+   strip:()=>{metal(t,1250,.045,.14);metal(t+.05,900,.035,.12);},
+   lost:()=>{metal(t,420,.042,.22);tone(t,640,300,.025,.18,'triangle',.14);noise(t,'bandpass',1000,1000,1,.025,.04);},
+   deflect:()=>{metal(t,2300,.04,.2);tone(t,1700,2600,.02,.12,'sine',.07);},
+   trade:()=>metal(t,700,.03,.16),
+   collect:()=>tone(t,720,1080,.02,.19),
+   steal:()=>{tone(t,980,1470,.045,.19);metal(t,1960,.012,.1);},
+   power:()=>{tone(t,880,1320,.04,.18);tone(t+.07,1320,1980,.028,.16);},
+   stardust:()=>{tone(t,1480,2220,.04,.19);noise(t,'highpass',6000,6000,-3,.012,.22);},
+   comet:()=>{noise(t,'bandpass',800,2600,2,.06,.38,.06);tone(t,1250,1875,.025,.2);},
+   kill:()=>{tone(t,490,980,.05,.22,'sine',.12);metal(t,980,.04,.25);noise(t,'bandpass',2600,2600,1.2,.035,.05,.001);},
+   score:()=>{notes(t,[660,880,1320],.042,.2,.075);metal(t+.15,1320,.015,.2);},
+   alert:()=>{tone(t,740,740,.045,.15,'triangle',0);tone(t+.13,523,523,.05,.22,'triangle',0);},
+   notify:()=>{tone(t,880,880,.034,.13,'sine',0);tone(t+.1,1175,1175,.03,.16,'sine',0);},
+   event:()=>{tone(t,440,660,.04,.22,'triangle',.18);tone(t+.16,660,990,.035,.25,'triangle',.18);noise(t,'bandpass',1500,4000,1.5,.02,.4,.05);},
+   eventGo:()=>{notes(t,[660,880,1175],.04,.16,.06,'triangle');noise(t,'highpass',4000,8000,-3,.015,.25);},
+   start:()=>{tone(t,430,645,.04,.18);tone(t+.08,645,968,.03,.2);},
+   finish:()=>{tone(t,560,840,.045,.2);metal(t+.04,1120,.02,.3);},
+   win:()=>{notes(t,[523,659,784,1047],.045,.28,.09);metal(t+.27,2094,.015,.35);},
+   lose:()=>{notes(t,[494,415,349],.045,.3,.13,'triangle');notes(t,[988,830,698],.012,.3,.13);},
+   levelup:()=>{notes(t,[784,988,1175,1568],.04,.22,.065);noise(t+.2,'highpass',7000,7000,-3,.01,.3);},
+   tick:()=>metal(t,1900,.028,.05),
+   tickLast:()=>{metal(t,2500,.04,.08);tone(t,1250,1250,.02,.08,'sine',0);},
+   repairTick:()=>tone(t,520,780,.04,.16,'triangle'),
+   repairTick2:()=>tone(t,690,1035,.04,.16,'triangle'),
+   repair:()=>tone(t,620,930,.05,.19),
+   repair2:()=>tone(t,830,1245,.05,.19),
+   repair3:()=>{tone(t,1040,1560,.05,.19);metal(t,2080,.012,.25);},
+   kick:()=>{noise(t,'bandpass',1800,600,1,.07,.06,.001);metal(t,900,.03,.07);tone(t,180,65,.06,.14,'triangle',.1);},
+   catch:()=>{tone(t,300,620,.04,.14,'triangle',.07);metal(t+.03,1240,.03,.12);},
+   goal:()=>{tone(t,760,1140,.05,.19);metal(t,1520,.012,.2);},
+   concede:()=>{tone(t,660,440,.045,.28,'triangle',.22);tone(t+.06,330,220,.03,.3,'triangle',.22);},
+   post:()=>metal(t,1400,.035,.35)
+  }[type]||(()=>tone(t,440,660,.04,.18)))();
+ }
+ function play(type,delay=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);try{sfx(ac,type,now);}catch{}}
  // Sound starts on (browsers only play it after the first tap or click); turning it off is remembered.
  function applySound(){$('soundBtn').classList.toggle('active',sound);$('soundBtn').setAttribute('aria-pressed',String(sound));$('soundBtn').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');$('soundBtn').title=sound?'Turn sound off':'Turn sound on';$('soundWaves').setAttribute('d',sound?'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'m16 9 6 6m0-6-6 6');updateMusic();}
  $('soundBtn').onclick=()=>{sound=!sound;try{localStorage.setItem('orbbitz-sound',sound?'on':'off');}catch{}applySound();if(sound){getAudio();play('start');}};
@@ -2556,7 +2614,7 @@ document.addEventListener('visibilitychange',updateMusic);
 // through the music): it sits about 5 dB under the title music, with the deepest bass 4 dB down and a gentle 3 dB dip
 // around 900 Hz where pickups and repairs sit, and it dips for a moment under core hits, knockouts, blasts, strips and
 // pickups. It loads after the first tap or key and follows the sound button and the Music setting.
-const MATCH=['music/collapse-of-the-core.ogg',0,128.8],MATCH_LEVEL=.29,MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,kill:.75,collect:.7};
+const MATCH=['music/collapse-of-the-core.ogg',0,128.8],MATCH_LEVEL=.29,MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,lost:.5,kill:.75,collect:.7,alarm:.5};
 let matchBuf=null,matchRetry=0,matchOn=false,matchKey=null,matchSrc=null,matchT0=0,matchPos=0,matchMix=null,matchIn=null,matchDipNode=null,matchStop=0;
 function inMatch(){return state==='playing'||state==='paused'||state==='help'&&(helpFrom==='playing'||helpFrom==='paused');}
 function matchHere(){return sound&&musicOn&&!document.hidden&&!!matchBuf;}
@@ -2712,7 +2770,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    const left=Math.max(0,Math.ceil(game.duration-game.time)),text=(ballOn&&game.overtime?'OT ':'')+clock(left),final=left>0&&left<=10&&!game.finished,el=$('timeValue');
    // Each digit gets a fixed-width slot (Chakra Petch's digits differ in width), so the clock never shifts sideways.
    if(el.dataset.t!==text){el.dataset.t=text;el.replaceChildren(...[...text].map(c=>{const s=document.createElement('span');if(c>='0'&&c<='9')s.className='digit';s.textContent=c;return s;}));if(final){el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick');}}$('clockStat').classList.toggle('final',final);}
-  $('clockStat').classList.toggle('urgent',game.duration-game.time<=30);$('hpValue').textContent=`CORE ${Math.max(0,a.hp)}/3`;
+  $('clockStat').classList.toggle('urgent',game.duration-game.time<=30);{const rem=game.duration-game.time,n=Math.floor(rem);if(rem>10.5)tickN=99;else if(state==='playing'&&!game.finished&&n>=1&&n<=10&&n<tickN&&rem-n<.14){tickN=n;play(n<=3?'tickLast':'tick',rem-n);}}$('hpValue').textContent=`CORE ${Math.max(0,a.hp)}/3`;
   Array.from($('healthBars').querySelectorAll('i')).forEach((el,i)=>{el.className=i<a.hp?(a.hp===1?'full hurt':'full'):'';});
   // Orbball: the board and minimap fade while you carry the ball (on screens where they can cover the goal; shell.html).
   document.body.classList.toggle('ball-carry',ballOn&&state==='playing'&&holdingBall(a));
@@ -2746,9 +2804,9 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
     grind:[[String(game.teamScore?.[mine]??0),'Team tags banked'],[String(me.caps||0),'Your tags banked'],[kills,'Knockouts']],inflation:[[cashText(me.cash||0),'Your cash'],[kills,'Knockouts'],[score,'Your score']],
     crown:[[String(Math.floor(game.teamScore?.[mine]??0)),'Team crown points'],[String(Math.floor(me.crown||0)),'Your crown points'],[kills,'Knockouts']],
     orbball:[[String(game.teamScore?.[mine]??0),'Team goals'],[String(me.caps||0),'Your goals'],[`${me.assists||0} / ${me.saves||0}`,'Assists / saves']]}[game.mode]||[];
-   [['resultScore','resultScoreLabel'],['resultKills','resultKillsLabel'],['resultSteals','resultStealsLabel']].forEach(([v,l],i)=>{$(v).parentElement.hidden=!tiles[i];if(!tiles[i])return;$(v).textContent=tiles[i][0];$(l).textContent=tiles[i][1];});}show('finished');updateHUD();play('finish');}
+   [['resultScore','resultScoreLabel'],['resultKills','resultKillsLabel'],['resultSteals','resultStealsLabel']].forEach(([v,l],i)=>{$(v).parentElement.hidden=!tiles[i];if(!tiles[i])return;$(v).textContent=tiles[i][0];$(l).textContent=tiles[i][1];});}show('finished');updateHUD();play(game.teamPlay()?(game.winner===-1?'finish':game.winner===game.human.team?'win':'lose'):rank===1?'win':'finish');}
  let ringToastFor=-1,holeToastFor=-1;
- function events(){for(const e of game.events){if(e.type==='jackpot'){toast('You cracked the jackpot! +'+e.bonus+' points.');play('kill');}if(e.type==='holeEat'){play('strip');const at=game.arenaEvent?.start??0;if(holeToastFor!==at){holeToastFor=at;toast('The black hole is eating your armor. Pull away before it swallows you!');}}if(e.type==='holeBurst'){play('strip');addShake(6,.3);}if(e.type==='shot')play('shot');if(e.type==='ring'){play('strip');const at=game.arenaEvent?.start??0;if(ringToastFor!==at){ringToastFor=at;toast('Outside the ring! You can\'t collect scrap and your armor is breaking off. Get inside.');}}if(e.type==='collect')play(e.stolen?'steal':'collect');if(e.type==='strip')play('strip');if(e.type==='hit'){play('hurt');buzz('hit');}if(e.type==='hurt'){addShake(7,.22);toast('Core hit! Your orbit blocks shots. A repair well restores your core, quicker the more orbit you bring.');play('hurt');buzz('hurt');}if(e.type==='kill'){addShake(4,.16);toast(`You scrapped ${e.name}. +${KNOCKOUT_REWARD} points!`);play('kill');buzz('kill');}if(e.type==='death'){addShake(12,.35);toast(`${e.name} scrapped your core. Rebuilding…`);play('death');buzz('death');}if(e.type==='respawn'){cam.x=game.human.x;cam.y=game.human.y;clearInput();toast('Fresh core. Six armor pieces. Get back in there.');play('start');}if(e.type==='repair'){toast(e.spent?`Orbit traded: ${e.spent} piece${e.spent===1?'':'s'} for a full core.`:'Core repaired.');play('strip');play('repair',.3);play('repair2',.38);play('repair3',.46);buzz('kill');}if(e.type==='power'){toast(POWER_TOASTS[e.kind]||'Power-up!');play('power');}if(e.type==='leech')play('collect');if(e.type==='leeched'){toast('A rival is leeching your armor. Get out of range!');play('strip');}if(e.type==='deflect')play('strip');if(e.type==='cometHit'){toast('A comet knocked your armor loose. Grab it back!');play('strip');}if(e.type==='cometShot')toast('Comet shattered! Grab the stardust for a speed rush.');if(e.type==='kick'){play('kick');buzz('kick');}if(e.type==='ballPost'&&visible(e.x,e.y,240))play('post');}game.events.length=0;}
+ function events(){for(const e of game.events){if(e.type==='jackpot'){toast('You cracked the jackpot! +'+e.bonus+' points.');play('score');}if(e.type==='holeEat'){play('lost');const at=game.arenaEvent?.start??0;if(holeToastFor!==at){holeToastFor=at;toast('The black hole is eating your armor. Pull away before it swallows you!');}}if(e.type==='holeBurst'){play('lost');addShake(6,.3);}if(e.type==='shot')play('shot');if(e.type==='ring'){play('lost');const at=game.arenaEvent?.start??0;if(ringToastFor!==at){ringToastFor=at;toast('Outside the ring! You can\'t collect scrap and your armor is breaking off. Get inside.');}}if(e.type==='collect')play(e.stolen?'steal':'collect');if(e.type==='strip')play('strip');if(e.type==='hit'){play('hit');buzz('hit');}if(e.type==='hurt'){addShake(7,.22);toast('Core hit! Your orbit blocks shots. A repair well restores your core, quicker the more orbit you bring.');play('hurt');if(game.human.hp===1)play('alarm',.2);buzz('hurt');}if(e.type==='kill'){addShake(4,.16);toast(`You scrapped ${e.name}. +${KNOCKOUT_REWARD} points!`);play('kill');buzz('kill');}if(e.type==='death'){addShake(12,.35);toast(`${e.name} scrapped your core. Rebuilding…`);play('death');buzz('death');}if(e.type==='respawn'){cam.x=game.human.x;cam.y=game.human.y;clearInput();toast('Fresh core. Six armor pieces. Get back in there.');play('start');}if(e.type==='repair'){toast(e.spent?`Orbit traded: ${e.spent} piece${e.spent===1?'':'s'} for a full core.`:'Core repaired.');play('trade');play('repair',.3);play('repair2',.38);play('repair3',.46);buzz('kill');}if(e.type==='power'){toast(POWER_TOASTS[e.kind]||'Power-up!');play('power');}if(e.type==='leech')play('collect');if(e.type==='leeched'){toast('A rival is leeching your armor. Get out of range!');play('lost');}if(e.type==='deflect')play('deflect');if(e.type==='cometHit'){toast('A comet knocked your armor loose. Grab it back!');play('lost');}if(e.type==='cometShot')toast('Comet shattered! Grab the stardust for a speed rush.');if(e.type==='kick'){play('kick');buzz('kick');}if(e.type==='ballPost'&&visible(e.x,e.y,240))play('post');if(e.type==='lost')play('lost');}game.events.length=0;}
  // Screen shake on big moments (your core hit, your knockout of a rival, being knocked out, a black hole bursting);
  // none when the device asks for reduced motion.
  const calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;let shake={until:0,amp:0,dur:1};
@@ -3548,10 +3606,10 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  // Flag messages, worked out from flag state changes (the same offline and online).
  let ctfSeen=null;function watchCtf(){if(game.mode!=='ctf'){ctfSeen=null;return;}const me=game.human,now={s:game.flags.map(f=>f.state),c:game.flags.map(f=>f.carrier),cap:[...game.captures]};const was=ctfSeen;ctfSeen=now;if(!was)return;
   for(let team=0;team<2;team++){const mine=team===me.team;
-   if(now.cap[team]>was.cap[team]){toast(`${CTF.names[team][0]+CTF.names[team].slice(1).toLowerCase()} scores! ${now.cap[0]} – ${now.cap[1]}`);play(team===me.team?'kill':'death');}
-   const fs=now.s,fw=was.s;if(fw[team]!==1&&fs[team]===1){const c=game.actors.find(a=>a.id===now.c[team]);if(!mine&&c===me)toast('You have their flag! Bring it to your base.');else if(!mine)toast(`${c?.name||'A teammate'} has their flag. Cover them!`);else toast('Your flag was taken! Stop the carrier.');play('power');}
-   else if(fw[team]===1&&fs[team]===2&&mine)toast('Your flag is down. Touch it to send it home.');
-   else if(fw[team]===2&&fs[team]===0&&now.cap[1-team]===was.cap[1-team])toast(mine?'Your flag is back home.':'Their flag went back home.');}}
+   if(now.cap[team]>was.cap[team]){toast(`${CTF.names[team][0]+CTF.names[team].slice(1).toLowerCase()} scores! ${now.cap[0]} – ${now.cap[1]}`);play(team===me.team?'score':'alert');}
+   const fs=now.s,fw=was.s;if(fw[team]!==1&&fs[team]===1){const c=game.actors.find(a=>a.id===now.c[team]);if(!mine&&c===me)toast('You have their flag! Bring it to your base.');else if(!mine)toast(`${c?.name||'A teammate'} has their flag. Cover them!`);else toast('Your flag was taken! Stop the carrier.');play(!mine&&c===me?'power':!mine?'notify':'alert');}
+   else if(fw[team]===1&&fs[team]===2&&mine){toast('Your flag is down. Touch it to send it home.');play('notify');}
+   else if(fw[team]===2&&fs[team]===0&&now.cap[1-team]===was.cap[1-team]){toast(mine?'Your flag is back home.':'Their flag went back home.');play(mine?'notify':'alert');}}}
  // Grind: each team's bank (a dashed ring on its side with a big tag in the middle and its name under it) and the loose
  // tags, each a small tag in its team's color that pops in where it lands, bobs, and blinks for its last 5 s (faint until
  // it can be taken). A carrier shows how many tags it holds over its name, in the color of the team they belong to.
@@ -3799,9 +3857,9 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   if(game.mode==='inflation'){const rate=inflationRate(game,game.time),ot=game.time>=game.duration-INFLATION.overtime,cash=me.cash||0,hvts=new Set(game.hvts().map(a=>a.id));
    const now={world:round,cash,ot,rate,hvts,hvtToastAt:was?.hvtToastAt??-99,announced:was?.announced||new Set()};modeSeen=now;if(!was)return;
    if(cash>was.cash)game.showSalvageTotal(cash-was.cash,true);else if(cash<was.cash)game.label(me.x,me.y-46,'−'+cashText(was.cash-cash),'#ff8d8d');
-   if(ot&&!was.ot){toast(`OVERTIME! Every cash pickup pays double for the last ${INFLATION.overtime} s.`);play('power');}
+   if(ot&&!was.ot){toast(`OVERTIME! Every cash pickup pays double for the last ${INFLATION.overtime} s.`);play('notify');}
    else if(!ot&&Math.floor(rate*2)>Math.floor(was.rate*2))toast(`Inflation! Debris is now worth ×${+rate.toFixed(2)}.`);
-   if(hvts.has(me.id)&&!was.hvts.has(me.id)){toast('You are your team\'s High Value Target! Both teams can see you. Stay alive.');play('power');}
+   if(hvts.has(me.id)&&!was.hvts.has(me.id)){toast('You are your team\'s High Value Target! Both teams can see you. Stay alive.');play('alert');}
    // Each new High Value Target is announced once, one at a time (at most every 4 s), so none is missed.
    for(const id of [...now.announced])if(!hvts.has(id))now.announced.delete(id);
    for(const id of hvts)if(id!==me.id&&!now.announced.has(id)&&game.time-now.hvtToastAt>4){const a=game.actors.find(b=>b.id===id);if(a){now.announced.add(id);now.hvtToastAt=game.time;toast(a.team===me.team?`${a.name} is your team's High Value Target. Protect them!`:`${a.name} is the enemy High Value Target (${cashText(a.cash)}). Hunt them down!`);break;}}
@@ -3819,12 +3877,12 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   // every 4 s), and a warning when the other team is close to winning.
   if(game.mode==='crown'&&game.crown){const c=game.crown,holder=c.state===1?c.holder:0,h=holder?game.actors.find(a=>a.id===holder):null,now={world:round,holder,team:h?.team??-1,state:c.state,warned:was?.warned||false,lastToast:was?.lastToast??-99};modeSeen=now;if(!was)return;
    const side=t=>CTF.names[t][0]+CTF.names[t].slice(1).toLowerCase();
-   if(was.state===-1&&c.state===0){toast('The crown is out! Grab it for your team.');play('power');}
+   if(was.state===-1&&c.state===0){toast('The crown is out! Grab it for your team.');play('notify');}
    else if(was.state===2&&c.state===0)toast('Nobody took the crown, so it went back to the middle.');
    if(holder!==was.holder){if(holder===me.id){toast('You have the crown! It slows you down, so stay near your team. Your team scores while you keep it.');play('power');now.lastToast=game.time;}
     else if(h&&h.team===me.team&&(was.holder===me.id||h.team!==was.team||game.time-now.lastToast>4)){toast(`${h.name} has the crown. Protect them!`);now.lastToast=game.time;}
-    else if(was.holder===me.id){toast('You lost the crown. Take it back!');play('strip');now.lastToast=game.time;}
-    else if(h&&h.team!==me.team&&(h.team!==was.team||game.time-now.lastToast>4)){toast(`${side(h.team)} has the crown. Knock out ${h.name}!`);if(was.team===me.team)play('strip');now.lastToast=game.time;}}
+    else if(was.holder===me.id){toast('You lost the crown. Take it back!');play('alert');now.lastToast=game.time;}
+    else if(h&&h.team!==me.team&&(h.team!==was.team||game.time-now.lastToast>4)){toast(`${side(h.team)} has the crown. Knock out ${h.name}!`);if(was.team===me.team)play('alert');now.lastToast=game.time;}}
    const sc=game.teamScore||[0,0],they=1-me.team;if(!now.warned&&sc[they]>=CROWN.toWin-30&&sc[they]>sc[me.team]){now.warned=true;toast(`${side(they)} is ${Math.max(1,Math.ceil(CROWN.toWin-sc[they]))} points from winning. Take the crown!`);}return;}
   // Orbball: goals first (the toast is one slot, so a goal frame says nothing else), then catches, losses, who has it,
   // saves, golden goal and the kickoff. Kept in ballSeen (no new object each frame); online every message comes from
@@ -3848,14 +3906,14 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    let lost=false;
    if(holder!==wasHolder){
     if(holder===me.id){s.catches++;const foe=actorById(wasTouch);if(s.catches<=2)toast('You have the ball! Fire to kick. A core hit or a rival\'s magnet takes it.');else game.label(me.x,me.y-40,foe&&foe.team!==me.team?'INTERCEPT!':'CAUGHT',O.color);play('catch');buzz('catch');s.lastToast=game.time;}
-    else if(wasHolder===me.id){const why=b.why;if(why===2||why===3||why===5){lost=true;toast(why===2?'Core hit! You lost the ball.':why===3?`${h?.name||'A rival'} pulled it off you with a magnet!`:'Too long! The ball slipped loose.');play('strip');buzz('hurt');s.lastToast=game.time;}}
-    if(h&&h!==me&&!lost){if(h.team!==me.team){if(h.team!==wasTeam||game.time-s.lastToast>5){toast(`${side(h.team)} has the ball. Stop ${h.name}!`);if(wasTeam===me.team)play('strip');s.lastToast=game.time;}}
+    else if(wasHolder===me.id){const why=b.why;if(why===2||why===3||why===5){lost=true;toast(why===2?'Core hit! You lost the ball.':why===3?`${h?.name||'A rival'} pulled it off you with a magnet!`:'Too long! The ball slipped loose.');play('alert');buzz('hurt');s.lastToast=game.time;}}
+    if(h&&h!==me&&!lost){if(h.team!==me.team){if(h.team!==wasTeam||game.time-s.lastToast>5){toast(`${side(h.team)} has the ball. Stop ${h.name}!`);if(wasTeam===me.team)play('alert');s.lastToast=game.time;}}
      else if(game.time-s.lastToast>6){toast(`${h.name} has the ball. Get open!`);s.lastToast=game.time;}}}
    if(saves>s.saves){toast('Great save!');if(online)game.label(me.x,me.y-34,'SAVE +'+O.savePoints,CTF.colors[me.team]);play('power');buzz('kill');addShake(4,.2);}s.saves=saves;
-   if(game.overtime&&!s.ot){s.ot=true;toast('Tied! Golden goal: the next goal wins.');play('power');}
+   if(game.overtime&&!s.ot){s.ot=true;toast('Tied! Golden goal: the next goal wins.');play('notify');}
    return;}
   if(game.mode==='ffa'){const b=game.bountyTarget?.(),now={world:round,bounty:b?.id||0,value:b?game.bountyValue(b):0,bounties:me.bounties||0,toastAt:was?.toastAt??-99};modeSeen=now;if(!was)return;
-   if(now.bounties>was.bounties){toast(`Bounty collected! +${was.value} on top of the knockout.`);play('kill');now.toastAt=game.time;}
+   if(now.bounties>was.bounties){toast(`Bounty collected! +${was.value} on top of the knockout.`);play('score');now.toastAt=game.time;}
    else if(now.bounty&&now.bounty!==was.bounty&&game.time-now.toastAt>6){now.toastAt=game.time;toast(now.bounty===me.id?`You're the bounty! Rivals get +${game.bountyValue(b)} for knocking you out.`:`${b.name} is the bounty: +${game.bountyValue(b)} for knocking them out.`);}return;}
   modeSeen=null;}
  function wellsAndCover(){
@@ -4517,7 +4575,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   $('xpGain').textContent=rivals?'+'+gain.toLocaleString()+' XP':'No XP without rivals';$('xpLevel').textContent=after>before?'Level '+before+' → '+after:'Level '+after;
   $('xpFill').style.width=(Math.max(0,Math.min(1,(xp-from)/(to-from)))*100).toFixed(1)+'%';
   const unlocked=[...SKINS.map(s=>[s,'orbit skin']),...CORES.map(s=>[s,'core style'])].filter(([s])=>s.level>before&&s.level<=after);
-  $('xpUnlock').hidden=!unlocked.length;$('xpUnlock').textContent=unlocked.length?'Unlocked: '+unlocked.map(([s,w])=>s.name+' '+w).join(', ')+'. Equip it in Customize.':'';}
+  if(after>before)play('levelup',.75);$('xpUnlock').hidden=!unlocked.length;$('xpUnlock').textContent=unlocked.length?'Unlocked: '+unlocked.map(([s,w])=>s.name+' '+w).join(', ')+'. Equip it in Customize.':'';}
  function orbitSprite(color,kind,focus,skin=0,variant=0){
   const key=color+':'+kind+':'+focus+':'+skin+':'+variant;if(spriteCache.has(key))return spriteCache.get(key);
   const sprite=document.createElement('canvas');sprite.width=42;sprite.height=38;const c=sprite.getContext('2d');c.translate(21,19);
@@ -4777,7 +4835,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   const head=cometPoint(e,Math.min(age,stop)/flight),tailLen=Math.min(Math.min(age,stop)*speed,big?340:260)*(flying?1:Math.max(0,1-after/.45));
   const impact=shot?head:{x:e.toX,y:e.toY};
   const sparks=cometSparks(e,head,ux,uy,flying,tailLen,impact,shot);
-  if(shot&&!cometSeen.has('s'+e.start+':'+e.toX)&&visible(impact.x,impact.y,60)){cometSeen.add('s'+e.start+':'+e.toX);play('kill');}
+  if(shot&&!cometSeen.has('s'+e.start+':'+e.toX)&&visible(impact.x,impact.y,60)){cometSeen.add('s'+e.start+':'+e.toX);play('boom');}
   if(!visible(head.x,head.y,tailLen+160))return;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   if(tailLen>2){
@@ -4904,12 +4962,12 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  let holeSeen=null;
  function holeBurstFx(h){const now=performance.now();shockwaves.push({x:h.x,y:h.y,color:EVENT_COLORS.hole,start:now,size:2.6},{x:h.x,y:h.y,color:'#ffb36b',start:now,size:1.5});ripples.push({x:h.x,y:h.y,start:now});
   for(let i=0;i<22;i++){const ang=Math.random()*Math.PI*2,sp=200+Math.random()*420;shards.push({x:h.x,y:h.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,rot:Math.random()*6,vr:(Math.random()-.5)*18,life:.9+Math.random()*.6,max:1.5,size:3+Math.random()*4,color:i%2?EVENT_COLORS.hole:'#ffb36b'});}
-  if(visible(h.x,h.y,700))play('kill');}
+  if(visible(h.x,h.y,700))play('boom');}
  function watchEvent(){const e=game.arenaEvent;
   if(holeSeen&&(e?.kind!=='hole'||e.start!==holeSeen.start)){if(game.time>=holeSeen.end-.3&&game.time<holeSeen.end+1.5)holeBurstFx(holeSeen);holeSeen=null;}
   if(e?.kind==='hole'&&game.time>=e.start)holeSeen={x:e.x,y:e.y,start:e.start,end:e.end};
   if(!e){eventSeen='';return;}const key=e.kind+':'+e.start,phase=game.time<e.start?'warn':'live';
-  if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'start':'power');}
+  if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'event':'eventGo');}
  // The mode's name and goal for the first seconds of a round (not during the guided first run).
  const MODE_GOALS={ffa:()=>'Top score when time runs out',ctf:()=>`Bring their flag home · first to ${CTF.toWin}`,teams:()=>'Every knockout scores · most when time runs out',
   grind:()=>'Bank enemy tags on your side · most when time runs out',crown:()=>`Hold the crown to score · first to ${CROWN.toWin}`,inflation:()=>'Most team cash wins',orbball:()=>`Kick the ball into their goal · first to ${ORBBALL.toWin}`};
