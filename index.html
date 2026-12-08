@@ -2665,31 +2665,37 @@ $('musicBtn').onclick=()=>{musicOn=!musicOn;try{localStorage.setItem('orbbitz-mu
 try{musicOn=localStorage.getItem('orbbitz-music')!=='off';}catch{}showMusic();
 for(const type of ['pointerdown','pointerup','keydown'])addEventListener(type,()=>{if(sound&&musicOn)getAudio();updateMusic();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',updateMusic);
-// Match music, "Collapse of the Core" (music/collapse-of-the-core.ogg: the loop version from AlkaKrab's 30 Sci-fi Space
-// Tracks pack, as the pack ships it; royalty-free, credit appreciated). It is decoded into a Web Audio buffer and loops
-// over the whole file with no gap (Ogg Vorbis decodes to the exact loop length). Safari plays Ogg from 18.4 (iOS and
-// macOS); an older Safari cannot decode it, so it plays no match music and the game carries on as usual. It plays
-// from the top of each round (online or practice), lower on the pause and help screens, and fades out when the round
-// ends. The game's sounds are quiet blips, so the music makes room for them (measured with each sound dropped all
-// through the music): it sits about 5 dB under the title music, with the deepest bass 4 dB down and a gentle 3 dB dip
-// around 900 Hz where pickups and repairs sit, and it dips for a moment under core hits, knockouts, blasts, strips and
-// pickups. It loads after the first tap or key and follows the sound button and the Music setting.
-const MATCH=['music/collapse-of-the-core.ogg',0,128.8],MATCH_LEVEL=.29,MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,lost:.5,kill:.75,collect:.7,alarm:.5};
-let matchBuf=null,matchRetry=0,matchOn=false,matchKey=null,matchSrc=null,matchT0=0,matchPos=0,matchMix=null,matchIn=null,matchDipNode=null,matchStop=0;
+// Match music: two loops from AlkaKrab's 30 Sci-fi Space Tracks pack, as the pack ships them (royalty-free, credit
+// appreciated): "Collapse of the Core" (music/collapse-of-the-core.ogg) and "Beyond the Star Gate"
+// (music/beyond-the-star-gate.ogg). Each round plays one, picked at random when the round before it ends (the first at
+// load), so it loads during the results screen; only that one is kept decoded. It loops over the whole file with no gap
+// (Ogg Vorbis decodes to the exact loop length). Safari plays Ogg from 18.4 (iOS and macOS); an older Safari cannot
+// decode it, so it plays no match music and the game carries on as usual. It plays from the top of each round (online
+// or practice), lower on the pause and help screens, and fades out when the round ends. The game's sounds are quiet
+// blips, so the music makes room for them (measured with each sound dropped all through each song): it sits about 5 dB
+// under the title music (both songs measure about -18 LUFS), with the deepest bass 4 dB down and a gentle 3 dB dip around
+// 900 Hz where pickups and repairs sit, and it dips for a moment under core hits, knockouts, blasts, strips and pickups.
+// It loads after the first tap or key and follows the sound button and the Music setting. MATCH_SONGS: [file, loop
+// length s, level].
+const MATCH_SONGS=[['music/collapse-of-the-core.ogg',128.8,.29],['music/beyond-the-star-gate.ogg',137,.3]],MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,lost:.5,kill:.75,collect:.7,alarm:.5};
+let matchSong=Math.floor(Math.random()*MATCH_SONGS.length),matchBuf=null,matchBufSong=-1,matchLoading=-1,matchRetry=0,matchOn=false,matchKey=null,matchSrc=null,matchT0=0,matchPos=0,matchMix=null,matchIn=null,matchDipNode=null,matchStop=0;
 function inMatch(){return state==='playing'||state==='paused'||state==='help'&&(helpFrom==='playing'||helpFrom==='paused');}
-function matchHere(){return sound&&musicOn&&!document.hidden&&!!matchBuf;}
-function matchLoad(ac){if(matchBuf||performance.now()<matchRetry)return;matchRetry=Infinity;fetch(MATCH[0]).then(r=>{if(!r.ok)throw new Error(MATCH[0]);return r.arrayBuffer();}).then(b=>ac.decodeAudioData(b)).then(buf=>{matchBuf=buf;updateMusic();}).catch(()=>{matchRetry=performance.now()+30000;});}
+function matchHere(){return sound&&musicOn&&!document.hidden&&!!matchBuf&&matchBufSong===matchSong;}
+function matchLoad(ac){if(matchBufSong===matchSong||matchLoading===matchSong||performance.now()<matchRetry)return;const song=matchSong,url=MATCH_SONGS[song][0];matchLoading=song;
+ fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.arrayBuffer();}).then(b=>ac.decodeAudioData(b)).then(buf=>{if(matchLoading===song)matchLoading=-1;if(song!==matchSong)return;matchBuf=buf;matchBufSong=song;updateMusic();}).catch(()=>{if(matchLoading===song)matchLoading=-1;matchRetry=performance.now()+30000;});}
+// The next round's song, picked when a round ends: a different one lets the old buffer go and loads the new one.
+function matchPick(){const n=Math.floor(Math.random()*MATCH_SONGS.length);if(n===matchSong)return;matchSong=n;matchBuf=null;matchBufSong=-1;matchPos=0;}
 // Start the loop `pos` seconds in at audio time `at`; stop it at `at`, keeping where it was.
-function matchPlay(pos,at){const ac=audio,[,start,len]=MATCH,src=ac.createBufferSource(),g=ac.createGain();src.buffer=matchBuf;src.loop=true;src.loopStart=start;src.loopEnd=start+len;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.02);src.connect(g);g.connect(matchMix);src.start(at,start+pos);matchSrc={src,g};matchT0=at-pos;}
-function matchHalt(at){if(!matchSrc)return;const {src,g}=matchSrc,len=MATCH[2];matchPos=((at-matchT0)%len+len)%len;g.gain.setValueAtTime(1,at);g.gain.linearRampToValueAtTime(0,at+.02);src.stop(at+.03);matchSrc=null;}
+function matchPlay(pos,at){const ac=audio,len=MATCH_SONGS[matchBufSong][1],src=ac.createBufferSource(),g=ac.createGain();src.buffer=matchBuf;src.loop=true;src.loopStart=0;src.loopEnd=len;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(1,at+.02);src.connect(g);g.connect(matchMix);src.start(at,pos%len);matchSrc={src,g,len};matchT0=at-pos;}
+function matchHalt(at){if(!matchSrc)return;const {src,g,len}=matchSrc;matchPos=((at-matchT0)%len+len)%len;g.gain.setValueAtTime(1,at);g.gain.linearRampToValueAtTime(0,at+.02);src.stop(at+.03);matchSrc=null;}
 function updateMatchMusic(ac){
  if(sound&&musicOn)matchLoad(ac);
  if(!matchMix){matchMix=ac.createGain();matchMix.gain.value=0;matchIn=ac.createBiquadFilter();matchIn.type='lowshelf';matchIn.frequency.value=160;matchIn.gain.value=-4;const mid=ac.createBiquadFilter();mid.type='peaking';mid.frequency.value=900;mid.Q.value=.9;mid.gain.value=-3;matchDipNode=ac.createGain();matchMix.connect(matchIn);matchIn.connect(mid);mid.connect(matchDipNode);matchDipNode.connect(ac.destination);}
  const t=ac.currentTime,live=inMatch(),key=online?online.round:game;
- // A new round (or a fresh one online) starts the loop from the top.
+ // A new round (or a fresh one online) starts its song from the top; the end of a round picks the next round's song.
  if(live&&(!matchOn||key!==matchKey)){matchHalt(t);matchOn=true;matchKey=key;matchPos=0;}
- else if(!live&&matchOn)matchOn=false;
- if(matchOn&&matchHere()){clearTimeout(matchStop);if(!matchSrc)matchPlay(matchPos,t+.05);matchMix.gain.cancelScheduledValues(t);matchMix.gain.setTargetAtTime(MATCH_LEVEL*(state==='playing'?1:.4),t,.12);}
+ else if(!live&&matchOn){matchOn=false;matchPick();if(sound&&musicOn)matchLoad(ac);}
+ if(matchOn&&matchHere()){clearTimeout(matchStop);if(!matchSrc)matchPlay(matchPos,t+.05);matchMix.gain.cancelScheduledValues(t);matchMix.gain.setTargetAtTime(MATCH_SONGS[matchSong][2]*(state==='playing'?1:.4),t,.12);}
  else if(matchSrc){matchMix.gain.cancelScheduledValues(t);matchMix.gain.setTargetAtTime(0,t,state==='finished'?.35:.25);clearTimeout(matchStop);matchStop=setTimeout(()=>{if(matchOn&&matchHere())return;matchHalt(audio.currentTime);if(!matchOn)matchPos=0;},2000);}}
 // A key sound (from play()) dips the match music for about a third of a second.
 function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;const g=matchDipNode.gain;g.cancelScheduledValues(at);g.setTargetAtTime(d,at,.012);g.setTargetAtTime(1,at+.16,.14);}
