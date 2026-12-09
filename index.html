@@ -2168,7 +2168,7 @@ function reconcileMines(previous,next,now){
   const receivedAt=performance.now();online.playback.push(data.world,receivedAt,!sameRound);
   if(!sameRound||!online.prediction||next.finished)online.prediction=new MovementPrediction(next.human,data.motion.ack);
   else online.prediction.reconcile(next,next.human,data.motion.ack);
-  if(!sameRound){online.pieces=next.human.pieces.length;online.attackAt=null;}
+  if(!sameRound){online.pieces=next.human.pieces.length;online.pieceIds=next.human.pieces.map(p=>p.item.id);online.attackAt=null;}
   if(sameRound){
    const a=next.human,respawned=a.alive&&(!old.alive||motionLife(a)!==motionLife(old));
    if(a.alive&&!respawned)a.shieldTightness=old.shieldTightness||0;
@@ -2189,15 +2189,17 @@ function reconcileMines(previous,next,now){
    const ballPoints=next.mode==='orbball'&&(a.caps>old.caps||a.assists>old.assists||a.saves>old.saves);
    if(a.alive&&a.score>old.score&&a.kills===old.kills&&!ballPoints){next.events.push({type:'collect',stolen:a.steals>old.steals,cash:Math.max(0,(a.cash||0)-(old.cash||0))});}
    // Armor knocked off you: fewer pieces than the last snapshot said (not the page's own look-ahead, which may have taken
-   // the piece already), with no shot fired, no core hit and no repair. It was shot off if, in the last 0.4 s, a rival's
-   // shot was on course for your orbit (within its reach in the next 0.3 s at the speeds sent), a rival close by fired
-   // your way, or in Orbball the ball was on course; otherwise a black hole, the ring, a comet, a leech or a mine took it.
-   const lastPieces=online.pieces??old.pieces.length;online.pieces=a.pieces.length;
+   // the piece already), with no shot fired, no core hit and no repair. A comet, the ring, a black hole bursting or a leech
+   // drops your piece marked as yours (ignoreId) and a black hole eats it: hazards. A piece dropped unmarked was shot off
+   // (or smashed by the Orbball) when, in the last 0.4 s, a rival's shot was on course for your orbit (within its reach in
+   // the next 0.3 s at the speeds sent), a rival close by fired your way, or the ball was on course; otherwise a mine.
+   const lastPieces=online.pieces??old.pieces.length,lastIds=online.pieceIds||[];online.pieces=a.pieces.length;online.pieceIds=a.pieces.map(p=>p.item.id);
    const reach=(lastPieces<=8?43:lastPieces<=18?66:lastPieces<=30?89:111)+30,foe=id=>{const t=next.teamOf(id);return id!==a.id&&(t===undefined||t!==a.team);},
     onCourse=(x,y,vx,vy)=>{const dx=x-a.x,dy=y-a.y,ux=vx-(a.vx||0),uy=vy-(a.vy||0),uu=ux*ux+uy*uy,k=uu?Math.max(0,Math.min(.3,-(dx*ux+dy*uy)/uu)):0;return hyp(dx+ux*k,dy+uy*k)<reach;};
    if(next.shots.some(s=>foe(s.owner)&&onCourse(s.x,s.y,s.vx,s.vy))||next.actors.some(b=>{const p=previous.actors.find(q=>q.id===b.id);return b.alive&&p&&b.lastShot>p.lastShot+.011&&foe(b.id)&&onCourse(b.x,b.y,Math.cos(b.aim)*MM.shotSpeed,Math.sin(b.aim)*MM.shotSpeed);})
     ||next.mode==='orbball'&&next.ball&&onCourse(next.ball.x,next.ball.y,next.ball.vx||0,next.ball.vy||0))online.attackAt=next.time;
-   if(a.alive&&old.alive&&!respawned&&a.hp===old.hp&&a.pieces.length<lastPieces&&!(a.lastShot>old.lastShot+.011))next.events.push({type:'lost',hazard:!(next.time-(online.attackAt??-99)<.4)});
+   if(a.alive&&old.alive&&!respawned&&a.hp===old.hp&&a.pieces.length<lastPieces&&!(a.lastShot>old.lastShot+.011)){const kept=new Set(online.pieceIds),gone=lastIds.filter(id=>!kept.has(id));
+    next.events.push({type:'lost',hazard:!(next.ground.some(g=>g.ignoreId!==a.id&&gone.includes(g.id))&&next.time-(online.attackAt??-99)<.4)});}
    if(a.alive&&!respawned)next.showSalvageTotal((a.fullSalvage||0)-(old.fullSalvage||0));
   }
   online.serverTime=next.time;
