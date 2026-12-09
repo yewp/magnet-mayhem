@@ -1054,7 +1054,7 @@ class MagnetWorld{
    const used=new Set(a.pieces.map(p=>p.slot));let slot=0;while(used.has(slot))slot++;
    item.dead=false;a.pieces.push({item,slot,x:a.x,y:a.y,prevX:null,prevY:null,angle:0});this.updateOrbits(a);
   }
-  if(credit&&!a.seen.has(item.id)){a.seen.add(item.id);const value=[6,10,18][item.kind];a.score+=value;if(this.mode==='inflation'&&!this.predictInteractions){a.cash=(a.cash||0)+(item.cash?Math.round(item.cash*overtimeRate(this,this.time)):full?Math.round(INFLATION.values[item.kind]*inflationRate(this,this.time)):0);item.cash=0;}if(a.human){const stolen=item.origin!==a.id;if(stolen)a.steals++;this.event('collect',{stolen,value});if(full){a.fullSalvage=(a.fullSalvage||0)+value;if(a===this.human&&this.mode!=='inflation')this.showSalvageTotal(value);}this.burst(item.x,item.y,item.color,3,45);}}
+  if(credit&&!a.seen.has(item.id)){a.seen.add(item.id);const value=[6,10,18][item.kind];a.score+=value;let paid=0;if(this.mode==='inflation'&&!this.predictInteractions){paid=item.cash?Math.round(item.cash*overtimeRate(this,this.time)):full?Math.round(INFLATION.values[item.kind]*inflationRate(this,this.time)):0;a.cash=(a.cash||0)+paid;item.cash=0;}if(a.human){const stolen=item.origin!==a.id;if(stolen)a.steals++;this.event('collect',{stolen,value,cash:paid});if(full){a.fullSalvage=(a.fullSalvage||0)+value;if(a===this.human&&this.mode!=='inflation')this.showSalvageTotal(value);}this.burst(item.x,item.y,item.color,3,45);}}
   return true;
  }
  // A dropped piece starts fresh: a Leech flight that brought it into an orbit ended there, so it never flies back to that
@@ -2168,7 +2168,7 @@ function reconcileMines(previous,next,now){
   const receivedAt=performance.now();online.playback.push(data.world,receivedAt,!sameRound);
   if(!sameRound||!online.prediction||next.finished)online.prediction=new MovementPrediction(next.human,data.motion.ack);
   else online.prediction.reconcile(next,next.human,data.motion.ack);
-  if(!sameRound)online.pieces=next.human.pieces.length;
+  if(!sameRound){online.pieces=next.human.pieces.length;online.attackAt=null;}
   if(sameRound){
    const a=next.human,respawned=a.alive&&(!old.alive||motionLife(a)!==motionLife(old));
    if(a.alive&&!respawned)a.shieldTightness=old.shieldTightness||0;
@@ -2187,11 +2187,17 @@ function reconcileMines(previous,next,now){
    if(a.alive&&a.powerAt>(old.powerAt||0)+.011&&POWERS[a.powerKind]){next.events.push({type:'power',kind:POWERS[a.powerKind]});next.label(a.x,a.y-30,POWER_LABELS[POWERS[a.powerKind]],POWER_COLORS[POWERS[a.powerKind]]);}
    // Orbball goal, assist and save points are not salvage, so they do not chime as a pickup.
    const ballPoints=next.mode==='orbball'&&(a.caps>old.caps||a.assists>old.assists||a.saves>old.saves);
-   if(a.alive&&a.score>old.score&&a.kills===old.kills&&!ballPoints){next.events.push({type:'collect',stolen:a.steals>old.steals});}
-   // Armor knocked off you (a shot, a leech, a hazard): fewer pieces than the last snapshot said (not the page's own
-   // look-ahead, which may have taken the piece already), with no shot fired, no core hit and no repair.
+   if(a.alive&&a.score>old.score&&a.kills===old.kills&&!ballPoints){next.events.push({type:'collect',stolen:a.steals>old.steals,cash:Math.max(0,(a.cash||0)-(old.cash||0))});}
+   // Armor knocked off you: fewer pieces than the last snapshot said (not the page's own look-ahead, which may have taken
+   // the piece already), with no shot fired, no core hit and no repair. It was shot off if, in the last 0.4 s, a rival's
+   // shot was on course for your orbit (within its reach in the next 0.3 s at the speeds sent), a rival close by fired
+   // your way, or in Orbball the ball was on course; otherwise a black hole, the ring, a comet, a leech or a mine took it.
    const lastPieces=online.pieces??old.pieces.length;online.pieces=a.pieces.length;
-   if(a.alive&&old.alive&&!respawned&&a.hp===old.hp&&a.pieces.length<lastPieces&&!(a.lastShot>old.lastShot+.011))next.events.push({type:'lost'});
+   const reach=(lastPieces<=8?43:lastPieces<=18?66:lastPieces<=30?89:111)+30,foe=id=>{const t=next.teamOf(id);return id!==a.id&&(t===undefined||t!==a.team);},
+    onCourse=(x,y,vx,vy)=>{const dx=x-a.x,dy=y-a.y,ux=vx-(a.vx||0),uy=vy-(a.vy||0),uu=ux*ux+uy*uy,k=uu?Math.max(0,Math.min(.3,-(dx*ux+dy*uy)/uu)):0;return hyp(dx+ux*k,dy+uy*k)<reach;};
+   if(next.shots.some(s=>foe(s.owner)&&onCourse(s.x,s.y,s.vx,s.vy))||next.actors.some(b=>{const p=previous.actors.find(q=>q.id===b.id);return b.alive&&p&&b.lastShot>p.lastShot+.011&&foe(b.id)&&onCourse(b.x,b.y,Math.cos(b.aim)*MM.shotSpeed,Math.sin(b.aim)*MM.shotSpeed);})
+    ||next.mode==='orbball'&&next.ball&&onCourse(next.ball.x,next.ball.y,next.ball.vx||0,next.ball.vy||0))online.attackAt=next.time;
+   if(a.alive&&old.alive&&!respawned&&a.hp===old.hp&&a.pieces.length<lastPieces&&!(a.lastShot>old.lastShot+.011))next.events.push({type:'lost',hazard:!(next.time-(online.attackAt??-99)<.4)});
    if(a.alive&&!respawned)next.showSalvageTotal((a.fullSalvage||0)-(old.fullSalvage||0));
   }
   online.serverTime=next.time;
@@ -2538,15 +2544,16 @@ function reconcileMines(previous,next,now){
  // clank). Phone and laptop speakers play almost nothing under about 600 and 200 Hz, so the low thuds of core hits,
  // knockouts and blasts carry a bright layer too. Good news rises (score, power, notify), bad news falls (alert, armor
  // lost), and your hit on a rival is a bright clink while a hit on your own core is a crunch. Orbball has kick, catch,
- // goal (played twice, the second 0.12 s later), concede and a post clang; `delay` starts a sound that many seconds later.
+ // goal (played twice, the second 0.12 s later), concede and a soft post ping; `delay` starts a sound that many seconds later.
  let sfxNoise=null,tickN=99;
  // Sampled sounds: the effects listed in FX are from Oryx Design Lab's 8-Bit Sounds (oryxdesignlab.com; used under
  // licence, credit in the README, not covered by this project's licence). They are packed into one file, music/fx.bin: an
  // MP3 of all of them with its bytes masked, so the pack's own files are not shipped. It is decoded once after the first
  // tap, and each sound starts at its onset as found in the decoded audio, so a decoder's delay does not matter. Until it
- // has loaded (or if it cannot) the synth versions play. FX: [start s, length s, gain]; repair2 and repair3 belong to the
- // sampled repair, so they stay quiet while it is in use.
- const FX_FILE='music/fx.bin',FX={collect:[0.15,0.3214,0.011],steal:[0.6215,0.4685,0.074],levelup:[1.24,0.8292,0.061],win:[2.2192,0.9545,0.364],lose:[3.3237,1.0944,0.114],repair:[4.5681,0.4685,0.078],click:[5.1866,0.0209,0.041],whoosh:[5.3576,0.361,0.021],comet:[5.8686,0.5619,0.034],death:[6.5805,0.5104,0.091],boom:[7.2409,1.4436,0.042],hit:[8.8345,0.1143,0.121],stardust:[9.0988,0.6999,0.047],shot:[9.9487,0.1476,0.012]},FX_QUIET={repair2:1,repair3:1};
+ // has loaded (or if it cannot) the synth versions play. FX: [start s, length s, gain]. hurt plays hit's sound at its own
+ // level. win, lose, whoosh and comet are off for now (MUTED) but keep theirs. The file also still holds round 3's steal,
+ // repair, click and stardust sounds, unused.
+ const FX_FILE='music/fx.bin',FX={money:[0.15,0.3214,0.011],powerup:[1.24,0.8292,0.034],win:[2.2192,0.9545,0.364],lose:[3.3237,1.0944,0.114],whoosh:[5.3576,0.361,0.021],comet:[5.8686,0.5619,0.034],death:[6.5805,0.5104,0.091],boom:[7.2409,1.4436,0.042],hit:[8.8345,0.1143,0.121],hurt:[8.8345,0.1143,0.149],shot:[9.9487,0.1476,0.012]};
  // With ?sfx=classic in the address the file is never loaded, so the code-made versions play (to compare; nothing is
  // saved). Taking music/fx.bin off the site does the same for everyone.
  const FX_OFF=/[?&]sfx=classic(&|$)/.test(location.search);
@@ -2555,7 +2562,7 @@ function reconcileMines(previous,next,now){
   fetch(FX_FILE).then(r=>{if(!r.ok)throw new Error(FX_FILE);return r.arrayBuffer();}).then(b=>{const u=new Uint8Array(b),k=[79,114,121,120];for(let i=0;i<u.length;i++)u[i]^=k[i&3];return ac.decodeAudioData(b);})
    .then(buf=>{const d=buf.getChannelData(0),sr=buf.sampleRate,at={};for(const [type,[st,len]] of Object.entries(FX)){const a=Math.max(0,Math.floor((st-.03)*sr)),e=Math.min(d.length,Math.floor((st+len+.1)*sr));let pk=0;for(let i=a;i<e;i++)pk=Math.max(pk,Math.abs(d[i]));let i=a;while(i<e&&Math.abs(d[i])<pk*.01)i++;at[type]=Math.max(0,i/sr-.001);}fxAt=at;fxBuf=buf;})
    .catch(()=>{fxWait=performance.now()+30000;});}
- function fxPlay(ac,type,t,out){if(FX_QUIET[type])return !!fxBuf;const f=FX[type];if(!f||!fxBuf)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=fxBuf;g.gain.value=f[2];s.connect(g);g.connect(out);s.start(t,fxAt[type],f[1]+.02);return true;}
+ function fxPlay(ac,type,t,out){const f=FX[type];if(!f||!fxBuf)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=fxBuf;g.gain.value=f[2];s.connect(g);g.connect(out);s.start(t,fxAt[type],f[1]+.02);return true;}
  function sfx(ac,type,t,pan=0){let out=ac.destination;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));p.connect(out);out=p;}if(fxPlay(ac,type,t,out))return;
   if(!sfxNoise||sfxNoise.sampleRate!==ac.sampleRate){const n=Math.floor(ac.sampleRate*1.5),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let s=12345;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1;}sfxNoise=b;}
   const env=(g,at,v,a,d)=>{g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+a);g.gain.exponentialRampToValueAtTime(.0005,at+a+d);},
@@ -2567,23 +2574,24 @@ function reconcileMines(previous,next,now){
    shot:()=>{noise(t,'highpass',3500,1200,-3,.03,.045);tone(t,330,105,.014,.12);},
    hit:()=>{metal(t,1700,.045,.12);noise(t,'bandpass',5000,5000,1.5,.03,.025);},
    hurt:()=>{noise(t,'bandpass',1500,700,.9,.14,.1,.001);metal(t,480,.06,.2);tone(t,110,70,.08,.24,'triangle',.18);},
-   alarm:()=>{tone(t,1180,1180,.045,.07,'triangle',0);tone(t+.13,1180,1180,.045,.09,'triangle',0);},
    death:()=>{noise(t,'lowpass',5000,200,-3,.13,.5,.001);tone(t,150,32,.09,.55,'triangle',.5);[[.07,1500],[.15,1100],[.24,1800],[.36,1250]].forEach(([dt,f])=>metal(t+dt,f,.022,.09));},
    boom:()=>{noise(t,'lowpass',3000,110,-3,.14,.65,.001);noise(t,'bandpass',1200,500,.8,.08,.15,.001);tone(t,90,30,.1,.55,'sine',.45);},
-   strip:()=>{metal(t,1250,.045,.14);metal(t+.05,900,.035,.12);},
+   strip:()=>R.lost(),
    lost:()=>{metal(t,420,.042,.22);tone(t,640,300,.025,.18,'triangle',.14);noise(t,'bandpass',1000,1000,1,.025,.04);},
    deflect:()=>{metal(t,2300,.04,.2);tone(t,1700,2600,.02,.12,'sine',.07);},
-   trade:()=>metal(t,700,.03,.16),
+   trade:()=>tone(t,180,270,.05,.19),
    collect:()=>tone(t,720,1080,.02,.19),
-   steal:()=>{tone(t,980,1470,.045,.19);metal(t,1960,.012,.1);},
+   steal:()=>R.collect(),
+   money:()=>{tone(t,980,1470,.019,.19);metal(t,1960,.005,.1);},
    power:()=>{tone(t,880,1320,.04,.18);tone(t+.07,1320,1980,.028,.16);},
-   stardust:()=>{tone(t,1480,2220,.04,.19);noise(t,'highpass',6000,6000,-3,.012,.22);},
+   powerup:()=>R.power(),
+   stardust:()=>tone(t,1480,2220,.05,.19),
    comet:()=>{noise(t,'bandpass',800,2600,2,.06,.38,.06);tone(t,1250,1875,.025,.2);},
    kill:()=>{tone(t,490,980,.05,.22,'sine',.12);metal(t,980,.04,.25);noise(t,'bandpass',2600,2600,1.2,.035,.05,.001);},
    score:()=>{notes(t,[660,880,1320],.042,.2,.075);metal(t+.15,1320,.015,.2);},
    alert:()=>{tone(t,740,740,.045,.15,'triangle',0);tone(t+.13,523,523,.05,.22,'triangle',0);},
    notify:()=>{tone(t,880,880,.034,.13,'sine',0);tone(t+.1,1175,1175,.03,.16,'sine',0);},
-   event:()=>{tone(t,440,660,.04,.22,'triangle',.18);tone(t+.16,660,990,.035,.25,'triangle',.18);noise(t,'bandpass',1500,4000,1.5,.02,.4,.05);},
+   event:()=>[0,.16,.32].forEach(dt=>tone(t+dt,1500,1500,.04,.08,'triangle',0)),
    eventGo:()=>{notes(t,[660,880,1175],.04,.16,.06,'triangle');noise(t,'highpass',4000,8000,-3,.015,.25);},
    start:()=>{tone(t,430,645,.04,.18);tone(t+.08,645,968,.03,.2);},
    finish:()=>{tone(t,560,840,.045,.2);metal(t+.04,1120,.02,.3);},
@@ -2592,34 +2600,29 @@ function reconcileMines(previous,next,now){
    levelup:()=>{notes(t,[784,988,1175,1568],.04,.22,.065);noise(t+.2,'highpass',7000,7000,-3,.01,.3);},
    tick:()=>metal(t,1900,.028,.05),
    tickLast:()=>{metal(t,2500,.04,.08);tone(t,1250,1250,.02,.08,'sine',0);},
-   repairTick:()=>tone(t,520,780,.04,.16,'triangle'),
-   repairTick2:()=>tone(t,690,1035,.04,.16,'triangle'),
+   repairTick:()=>tone(t,520,780,.05,.19),
+   repairTick2:()=>tone(t,690,1035,.05,.19),
    repair:()=>tone(t,620,930,.05,.19),
    repair2:()=>tone(t,830,1245,.05,.19),
-   repair3:()=>{tone(t,1040,1560,.05,.19);metal(t,2080,.012,.25);},
+   repair3:()=>tone(t,1040,1560,.05,.19),
    kick:()=>{noise(t,'bandpass',1800,600,1,.07,.06,.001);metal(t,900,.03,.07);tone(t,180,65,.06,.14,'triangle',.1);},
    catch:()=>{tone(t,300,620,.04,.14,'triangle',.07);metal(t+.03,1240,.03,.12);},
    goal:()=>{tone(t,760,1140,.05,.19);metal(t,1520,.012,.2);},
    concede:()=>{tone(t,660,440,.045,.28,'triangle',.22);tone(t+.06,330,220,.03,.3,'triangle',.22);},
-   post:()=>metal(t,1400,.035,.35),
-   click:()=>{noise(t,'highpass',5000,5000,-3,.032,.012,.001);tone(t,1800,1500,.02,.03,'sine',.02,.001);},
+   post:()=>tone(t,1400,2100,.03,.19),
+   click:()=>{tone(t,1250,620,.022,.045,'sine',.03,.001);noise(t,'bandpass',4200,4200,1.2,.006,.008,.0005);},
    bump:()=>{noise(t,'lowpass',900,300,-3,.06,.08,.001);metal(t,320,.045,.1);},
    whoosh:()=>noise(t,'bandpass',1400,3200,1.4,.045,.12,.02),
    mineLand:()=>{metal(t,260,.05,.18);noise(t,'lowpass',1800,300,-3,.06,.12,.001);},
    mineArm:()=>{tone(t,1500,1500,.035,.06,'triangle',0);tone(t+.08,2000,2000,.03,.06,'triangle',0);},
-   mineBeep:()=>tone(t,2100,2100,.03,.045,'triangle',0),
-   ev_rain:()=>{notes(t,[1047,1319,1568,2093,2637],.03,.18,.045);metal(t+.2,2637,.015,.3);},
-   ev_jackpot:()=>{[[0,1320],[.13,1320],[.26,1760]].forEach(([dt,f])=>metal(t+dt,f,.03,.25));tone(t+.4,220,110,.05,.25,'triangle',.2);},
-   ev_blackout:()=>{tone(t,900,60,.05,.75,'triangle',.65);noise(t+.62,'bandpass',600,600,1,.05,.06,.001);},
-   ev_polarity:()=>[0,.07,.14,.21,.28,.35].forEach((dt,i)=>tone(t+dt,i%2?620:930,i%2?930:620,.035,.08,'triangle',.06)),
-   ev_comet:()=>{noise(t,'bandpass',3200,500,1.5,.07,.8,.08);tone(t,2400,1200,.02,.5,'sine',.5);},
-   ev_collapse:()=>{noise(t,'lowpass',400,1500,-3,.07,.8,.3);notes(t+.1,[587,523,440],.04,.3,.16,'triangle');},
-   ev_hole:()=>{tone(t,420,45,.06,1,'sine',.9);noise(t,'bandpass',900,150,1.2,.05,.9,.1);noise(t,'highpass',4000,800,-3,.03,.85,.15);},
-   ev_items:()=>{notes(t,[784,1047,1319,1568],.032,.16,.06,'triangle');noise(t+.15,'highpass',6000,6000,-3,.012,.25);},
-   ev_mines:()=>[0,.16,.32].forEach(dt=>tone(t+dt,1500,1500,.04,.08,'triangle',0))
-  };(R[type]||R[type.startsWith('ev_')?'event':'start'])();
+   mineBeep:()=>tone(t,2100,2100,.03,.045,'triangle',0)
+  };(R[type]||R.start)();
  }
- function play(type,delay=0,pan=0){if(!sound)return;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);if(!fxBuf)fxLoad(ac);try{sfx(ac,type,now,pan);}catch{}}
+ // Off for now (2026-12-08): these names play nothing. Each keeps its sound (in R, and in FX for win, lose, whoosh and
+ // comet), so taking a name off MUTED brings it back. hazardLost is armor that a black hole, the ring, a comet or a leech
+ // takes, and eventBoom a comet shattering or the black hole bursting on screen; when on they play as lost and boom.
+ const MUTED={kill:1,whoosh:1,bump:1,score:1,alert:1,notify:1,comet:1,eventGo:1,win:1,lose:1,finish:1,hazardLost:1,eventBoom:1},SOUND_AS={hazardLost:'lost',eventBoom:'boom'};
+ function play(type,delay=0,pan=0){if(!sound||MUTED[type])return;type=SOUND_AS[type]||type;const ac=getAudio();if(!ac)return;const t0=ac.currentTime,now=t0+delay;if((type==='collect'||type==='strip'||type==='lost'||type==='money')&&t0-lastSound<.065)return;lastSound=t0;matchDuck(type,now);if(!fxBuf)fxLoad(ac);try{sfx(ac,type,now,pan);}catch{}}
  // The magnet hums while you hold it: two sawtooths a little apart through a band-pass that wobbles (it fades in and
  // out, and its nodes go after 3 s of quiet).
  let hum=null,humOff=0;
@@ -2677,7 +2680,7 @@ document.addEventListener('visibilitychange',updateMusic);
 // 900 Hz where pickups and repairs sit, and it dips for a moment under core hits, knockouts, blasts, strips and pickups.
 // It loads after the first tap or key and follows the sound button and the Music setting. MATCH_SONGS: [file, loop
 // length s, level].
-const MATCH_SONGS=[['music/collapse-of-the-core.ogg',128.8,.29],['music/beyond-the-star-gate.ogg',137,.3]],MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,lost:.5,kill:.75,collect:.7,alarm:.5};
+const MATCH_SONGS=[['music/collapse-of-the-core.ogg',128.8,.29],['music/beyond-the-star-gate.ogg',137,.3]],MATCH_DIP={hurt:.25,death:.2,boom:.3,strip:.6,lost:.5,kill:.75,collect:.7,money:.7};
 let matchSong=Math.floor(Math.random()*MATCH_SONGS.length),matchBuf=null,matchBufSong=-1,matchLoading=-1,matchRetry=0,matchOn=false,matchKey=null,matchSrc=null,matchT0=0,matchPos=0,matchMix=null,matchIn=null,matchDipNode=null,matchStop=0;
 function inMatch(){return state==='playing'||state==='paused'||state==='help'&&(helpFrom==='playing'||helpFrom==='paused');}
 function matchHere(){return sound&&musicOn&&!document.hidden&&!!matchBuf&&matchBufSong===matchSong;}
@@ -2872,7 +2875,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
     orbball:[[String(game.teamScore?.[mine]??0),'Team goals'],[String(me.caps||0),'Your goals'],[`${me.assists||0} / ${me.saves||0}`,'Assists / saves']]}[game.mode]||[];
    [['resultScore','resultScoreLabel'],['resultKills','resultKillsLabel'],['resultSteals','resultStealsLabel']].forEach(([v,l],i)=>{$(v).parentElement.hidden=!tiles[i];if(!tiles[i])return;$(v).textContent=tiles[i][0];$(l).textContent=tiles[i][1];});}show('finished');updateHUD();play(game.teamPlay()?(game.winner===-1?'finish':game.winner===game.human.team?'win':'lose'):rank===1?'win':'finish');}
  let ringToastFor=-1,holeToastFor=-1;
- function events(){for(const e of game.events){if(e.type==='jackpot'){toast('You cracked the jackpot! +'+e.bonus+' points.');play('score');}if(e.type==='holeEat'){play('lost');const at=game.arenaEvent?.start??0;if(holeToastFor!==at){holeToastFor=at;toast('The black hole is eating your armor. Pull away before it swallows you!');}}if(e.type==='holeBurst'){play('lost');addShake(6,.3);}if(e.type==='shot')play('shot');if(e.type==='ring'){play('lost');const at=game.arenaEvent?.start??0;if(ringToastFor!==at){ringToastFor=at;toast('Outside the ring! You can\'t collect scrap and your armor is breaking off. Get inside.');}}if(e.type==='collect')play(e.stolen?'steal':'collect');if(e.type==='strip')play('strip');if(e.type==='hit'){play('hit');buzz('hit');}if(e.type==='hurt'){addShake(7,.22);toast('Core hit! Your orbit blocks shots. A repair well restores your core, quicker the more orbit you bring.');play('hurt');if(game.human.hp===1)play('alarm',.2);buzz('hurt');}if(e.type==='kill'){addShake(4,.16);toast(`You scrapped ${e.name}. +${KNOCKOUT_REWARD} points!`);play('kill');buzz('kill');}if(e.type==='death'){addShake(12,.35);toast(`${e.name} scrapped your core. Rebuilding…`);play('death');buzz('death');}if(e.type==='respawn'){cam.x=game.human.x;cam.y=game.human.y;clearInput();toast('Fresh core. Six armor pieces. Get back in there.');play('start');}if(e.type==='repair'){toast(e.spent?`Orbit traded: ${e.spent} piece${e.spent===1?'':'s'} for a full core.`:'Core repaired.');play('trade');play('repair',.3);play('repair2',.38);play('repair3',.46);buzz('kill');}if(e.type==='power'){toast(POWER_TOASTS[e.kind]||'Power-up!');play('power');}if(e.type==='leech')play('collect');if(e.type==='leeched'){toast('A rival is leeching your armor. Get out of range!');play('lost');}if(e.type==='deflect')play('deflect');if(e.type==='cometHit'){toast('A comet knocked your armor loose. Grab it back!');play('lost');}if(e.type==='cometShot')toast('Comet shattered! Grab the stardust for a speed rush.');if(e.type==='kick'){play('kick');buzz('kick');}if(e.type==='ballPost'&&visible(e.x,e.y,240))play('post');if(e.type==='lost')play('lost');}game.events.length=0;}
+ function events(){for(const e of game.events){if(e.type==='jackpot'){toast('You cracked the jackpot! +'+e.bonus+' points.');play('score');}if(e.type==='holeEat'){play('hazardLost');const at=game.arenaEvent?.start??0;if(holeToastFor!==at){holeToastFor=at;toast('The black hole is eating your armor. Pull away before it swallows you!');}}if(e.type==='holeBurst'){play('hazardLost');addShake(6,.3);}if(e.type==='shot')play('shot');if(e.type==='ring'){play('hazardLost');const at=game.arenaEvent?.start??0;if(ringToastFor!==at){ringToastFor=at;toast('Outside the ring! You can\'t collect scrap and your armor is breaking off. Get inside.');}}if(e.type==='collect')play(e.cash>0?'money':e.stolen?'steal':'collect');if(e.type==='strip')play('strip');if(e.type==='hit'){play('hit');buzz('hit');}if(e.type==='hurt'){addShake(7,.22);toast('Core hit! Your orbit blocks shots. A repair well restores your core, quicker the more orbit you bring.');play('hurt');buzz('hurt');}if(e.type==='kill'){addShake(4,.16);toast(`You scrapped ${e.name}. +${KNOCKOUT_REWARD} points!`);play('kill');buzz('kill');}if(e.type==='death'){addShake(12,.35);toast(`${e.name} scrapped your core. Rebuilding…`);play('death');buzz('death');}if(e.type==='respawn'){cam.x=game.human.x;cam.y=game.human.y;clearInput();toast('Fresh core. Six armor pieces. Get back in there.');play('start');}if(e.type==='repair'){toast(e.spent?`Orbit traded: ${e.spent} piece${e.spent===1?'':'s'} for a full core.`:'Core repaired.');play('trade');play('repair',.3);play('repair2',.38);play('repair3',.46);buzz('kill');}if(e.type==='power'){toast(POWER_TOASTS[e.kind]||'Power-up!');play('powerup');}if(e.type==='leech')play('collect');if(e.type==='leeched'){toast('A rival is leeching your armor. Get out of range!');play('hazardLost');}if(e.type==='deflect')play('deflect');if(e.type==='cometHit'){toast('A comet knocked your armor loose. Grab it back!');play('hazardLost');}if(e.type==='cometShot')toast('Comet shattered! Grab the stardust for a speed rush.');if(e.type==='kick'){play('kick');buzz('kick');}if(e.type==='ballPost'&&visible(e.x,e.y,240))play('post');if(e.type==='lost')play(e.hazard?'hazardLost':'lost');}game.events.length=0;}
  // Screen shake on big moments (your core hit, your knockout of a rival, being knocked out, a black hole bursting);
  // none when the device asks for reduced motion.
  const calmMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;let shake={until:0,amp:0,dur:1};
@@ -4901,7 +4904,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   const head=cometPoint(e,Math.min(age,stop)/flight),tailLen=Math.min(Math.min(age,stop)*speed,big?340:260)*(flying?1:Math.max(0,1-after/.45));
   const impact=shot?head:{x:e.toX,y:e.toY};
   const sparks=cometSparks(e,head,ux,uy,flying,tailLen,impact,shot);
-  if(shot&&!cometSeen.has('s'+e.start+':'+e.toX)&&visible(impact.x,impact.y,60)){cometSeen.add('s'+e.start+':'+e.toX);play('boom');}
+  if(shot&&!cometSeen.has('s'+e.start+':'+e.toX)&&visible(impact.x,impact.y,60)){cometSeen.add('s'+e.start+':'+e.toX);play('eventBoom');}
   if(!visible(head.x,head.y,tailLen+160))return;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   if(tailLen>2){
@@ -5023,17 +5026,18 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
     ctx.globalAlpha=.8;polygon(d.x,d.y,9,4,0);ctx.stroke();ctx.beginPath();ctx.arc(d.x,d.y,3,0,Math.PI*2);ctx.fill();}ctx.restore();}
   ctx.restore();
  }
- // Event announcement: a sound when one is announced and when it starts, plus a banner.
+ // Event announcement: three warning beeps when one is announced (the same for every event) and a sound when it starts
+ // (off for now), plus a banner.
  let eventSeen='';
  let holeSeen=null;
  function holeBurstFx(h){const now=performance.now();shockwaves.push({x:h.x,y:h.y,color:EVENT_COLORS.hole,start:now,size:2.6},{x:h.x,y:h.y,color:'#ffb36b',start:now,size:1.5});ripples.push({x:h.x,y:h.y,start:now});
   for(let i=0;i<22;i++){const ang=Math.random()*Math.PI*2,sp=200+Math.random()*420;shards.push({x:h.x,y:h.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,rot:Math.random()*6,vr:(Math.random()-.5)*18,life:.9+Math.random()*.6,max:1.5,size:3+Math.random()*4,color:i%2?EVENT_COLORS.hole:'#ffb36b'});}
-  if(visible(h.x,h.y,700))play('boom');}
+  if(visible(h.x,h.y,700))play('eventBoom');}
  function watchEvent(){const e=game.arenaEvent;
   if(holeSeen&&(e?.kind!=='hole'||e.start!==holeSeen.start)){if(game.time>=holeSeen.end-.3&&game.time<holeSeen.end+1.5)holeBurstFx(holeSeen);holeSeen=null;}
   if(e?.kind==='hole'&&game.time>=e.start)holeSeen={x:e.x,y:e.y,start:e.start,end:e.end};
   if(!e){eventSeen='';return;}const key=e.kind+':'+e.start,phase=game.time<e.start?'warn':'live';
-  if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'ev_'+e.kind:'eventGo');}
+  if(eventSeen===key+':'+phase)return;const fresh=!eventSeen.startsWith(key);eventSeen=key+':'+phase;play(fresh&&phase==='warn'?'event':'eventGo');}
  // The mode's name and goal for the first seconds of a round (not during the guided first run).
  const MODE_GOALS={ffa:()=>'Top score when time runs out',ctf:()=>`Bring their flag home · first to ${CTF.toWin}`,teams:()=>'Every knockout scores · most when time runs out',
   grind:()=>'Bank enemy tags on your side · most when time runs out',crown:()=>`Hold the crown to score · first to ${CROWN.toWin}`,inflation:()=>'Most team cash wins',orbball:()=>`Kick the ball into their goal · first to ${ORBBALL.toWin}`};
