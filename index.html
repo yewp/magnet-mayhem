@@ -2436,7 +2436,7 @@ function reconcileMines(previous,next,now){
  // of fire over burning ground), Black Smokers (deep-sea vents pouring black smoke), Galactic Core (a galaxy's golden heart
  // behind dark dust lanes) and Shallows (a lagoon floor under a moving net of light). Drawing only: play and online are the
  // same in all of them.
- const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom','blood','dusk','wisps','phos','petals','star','spirit','silver','firewhirl','smokers','galaxy','shallows'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom',blood:'Blood Moon',dusk:'Golden Dusk',wisps:'Will-o\'-Wisps',phos:'Phosphor Deck',petals:'Petal Storm',star:'Starfall',spirit:'Spirit Lights',silver:'Silver Lining',firewhirl:'Fire Whirl',smokers:'Black Smokers',galaxy:'Galactic Core',shallows:'Shallows'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye',blood:'Blood Moon: crimson storm clouds under a red moon, where a shaft of moonlight sweeps across now and then',dusk:'Golden Dusk: a sea of clouds at sunset, gold on the tops and violet in the shadows, with sun rays fanning across now and then',wisps:'Will-o\'-Wisps: ghost lights drift through a dark cloud deck, lighting the cloud round them; now and then one flares and splits',phos:'Phosphor Deck: clouds that glow faintly from within, where a ripple of light spreads across now and then',petals:'Petal Storm: streams of pale petals blow across a dusky rose deck, and now and then a gust sends a river of them through',star:'Starfall: golden motes of starlight fall softly into an indigo cloud deck, landing in rings of light; now and then a shower comes down',spirit:'Spirit Lights: lights in pink, gold and cyan drift through a violet cloud deck, colouring it; now and then two meet and bloom into white',silver:'Silver Lining: dark clouds with a hidden sun behind them, so the edges near it glow white-gold; now and then the sun brightens and the linings flare',firewhirl:'Fire Whirl: a vast whirl of smoke turns round a disc of fire far below, the burning ground glowing between its arms; now and then the core flares and a ring of light runs out',smokers:'Black Smokers: the deep sea floor, where vents pour black smoke lit orange at the base and streams of blue sparks drift past; now and then a vent surges',galaxy:'Galactic Core: the heart of a galaxy, a golden swarm of stars behind dark dust lanes; now and then a nova flashes',shallows:'Shallows: a moonlit lagoon floor under a moving net of light from the waves; now and then a swell passes and sweeps a bright band across it'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10',blood:'#0a0305',dusk:'#0c0610',wisps:'#04060a',phos:'#03070a',petals:'#0c060c',star:'#060614',spirit:'#08040e',silver:'#040508',firewhirl:'#070405',smokers:'#02060b',galaxy:'#040308',shallows:'#030b0f'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
+ const ARENA_STYLES=['classic','neon','storm','ion','meteor','ash','snow','toxicg','toxics','swarm','nursery','maelstrom','blood','dusk','wisps','phos','petals','star','spirit','silver','firewhirl','smokers','galaxy','shallows','dustwall','fireworks','airglow','cometcore'],ARENA_NAMES={classic:'Classic',neon:'Neon',storm:'Thunderhead',ion:'Ion Storm',meteor:'Meteor Shower',ash:'Ashfall',snow:'Thundersnow',toxicg:'Toxic Geysers',toxics:'Toxic Spores',swarm:'Murmuration',nursery:'Star Nursery',maelstrom:'Maelstrom',blood:'Blood Moon',dusk:'Golden Dusk',wisps:'Will-o\'-Wisps',phos:'Phosphor Deck',petals:'Petal Storm',star:'Starfall',spirit:'Spirit Lights',silver:'Silver Lining',firewhirl:'Fire Whirl',smokers:'Black Smokers',galaxy:'Galactic Core',shallows:'Shallows',dustwall:'Dust Wall',fireworks:'Hidden Fireworks',airglow:'Airglow',cometcore:'Comet Core'},ARENA_TITLES={classic:'Classic: the original arena look',neon:'Neon: a violet arena with a glowing grid',storm:'Thunderhead: the arena floats above a storm lit by lightning',ion:'Ion Storm: charged gas clouds in deep space, with electric arcs leaping between them',meteor:'Meteor Shower: meteors streak above a cloud deck, and now and then a fireball lights it up',ash:'Ashfall: an eruption under the arena, with ash clouds glowing red and volcanic lightning',snow:'Thundersnow: a blizzard under the arena, with lightning flashing inside the snow clouds',toxicg:'Toxic Geysers: an acid-green storm under the arena, where acid geysers burst up through the clouds',toxics:'Toxic Spores: an acid-green storm under the arena, where spore pods burst in glowing rings',swarm:'Murmuration: a huge swarm of glowing creatures swirls far below, forming and reforming in waves',nursery:'Star Nursery: a gas cloud in deep space where new stars ignite and blow glowing bubbles',maelstrom:'Maelstrom: a giant whirlpool far below the arena, its foam spiralling in towards a dark eye',blood:'Blood Moon: crimson storm clouds under a red moon, where a shaft of moonlight sweeps across now and then',dusk:'Golden Dusk: a sea of clouds at sunset, gold on the tops and violet in the shadows, with sun rays fanning across now and then',wisps:'Will-o\'-Wisps: ghost lights drift through a dark cloud deck, lighting the cloud round them; now and then one flares and splits',phos:'Phosphor Deck: clouds that glow faintly from within, where a ripple of light spreads across now and then',petals:'Petal Storm: streams of pale petals blow across a dusky rose deck, and now and then a gust sends a river of them through',star:'Starfall: golden motes of starlight fall softly into an indigo cloud deck, landing in rings of light; now and then a shower comes down',spirit:'Spirit Lights: lights in pink, gold and cyan drift through a violet cloud deck, colouring it; now and then two meet and bloom into white',silver:'Silver Lining: dark clouds with a hidden sun behind them, so the edges near it glow white-gold; now and then the sun brightens and the linings flare',firewhirl:'Fire Whirl: a vast whirl of smoke turns round a disc of fire far below, the burning ground glowing between its arms; now and then the core flares and a ring of light runs out',smokers:'Black Smokers: the deep sea floor, where vents pour black smoke lit orange at the base and streams of blue sparks drift past; now and then a vent surges',galaxy:'Galactic Core: the heart of a galaxy, a golden swarm of stars behind dark dust lanes; now and then a nova flashes',shallows:'Shallows: a moonlit lagoon floor under a moving net of light from the waves; now and then a swell passes and sweeps a bright band across it',dustwall:'Dust Wall: a vast dark cloud of dust, its edge lit gold by a star hidden behind it, glowing gas beyond; now and then the hidden star flares and its rays stream out',fireworks:'Hidden Fireworks: a moody cloud deck at night over a festival, lit from below in colours by fireworks bursting unseen beneath it; now and then the finale lights the whole deck',airglow:'Airglow: from orbit at night, a dark cloud deck with city lights in its gaps under rippling bands of green airglow; now and then a fresh wave ripples out',cometcore:'Comet Core: close over the nucleus of a comet, its jets curling round as it turns and its tail streaming away; now and then an outburst throws out a bright shell'},ARENA_CLEAR={classic:'#07111d',neon:'#06040f',storm:'#05060d',ion:'#03040a',meteor:'#04060c',ash:'#060406',snow:'#05070c',toxicg:'#050805',toxics:'#050805',swarm:'#07061a',nursery:'#03030a',maelstrom:'#030a10',blood:'#0a0305',dusk:'#0c0610',wisps:'#04060a',phos:'#03070a',petals:'#0c060c',star:'#060614',spirit:'#08040e',silver:'#040508',firewhirl:'#070405',smokers:'#02060b',galaxy:'#040308',shallows:'#030b0f',dustwall:'#040306',fireworks:'#04050b',airglow:'#020407',cometcore:'#030409'},NEON_FLOORS=['rgba(16,11,38,.9)','rgba(26,9,38,.9)','rgba(10,13,40,.9)'],NEON_DUST=['rgba(150,70,255,1)','rgba(255,63,180,1)','rgba(41,150,255,1)'];
  let arenaStyle=(()=>{try{const s=localStorage.getItem('orbbitz-arena');return ARENA_STYLES.includes(s)?s:'classic';}catch{return 'classic';}})();
  function showArenaStyle(){for(const id of ['arenaBtn','pauseArenaBtn']){const b=$(id);if(b){b.textContent='Arena: '+ARENA_NAMES[arenaStyle];b.title=ARENA_TITLES[arenaStyle];}}}
  function nextArenaStyle(){arenaStyle=ARENA_STYLES[(ARENA_STYLES.indexOf(arenaStyle)+1)%ARENA_STYLES.length];try{localStorage.setItem('orbbitz-arena',arenaStyle);}catch{}showArenaStyle();toast('Arena: '+ARENA_NAMES[arenaStyle]+'.');}
@@ -3149,10 +3149,12 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  // fall into), Spirit Lights (a violet deck lit by drifting coloured lights), Silver Lining (dark slate clouds whose
  // edges glow white-gold round a hidden sun), Fire Whirl (smoke over burning ground, and a whirl of smoke round a disc of
  // fire), Black Smokers (a sea floor with vents pouring black smoke), Galactic Core (deep space over the stars, and a
- // galaxy's heart) and Shallows (a lagoon floor under a moving net of light). Each sky is one seamless tile (def.tile px,
- // drawn at 2x, moving at SKY_DEPTH of the
- // camera's speed), made a few rows per frame the first time it is needed, from tileable value noise; a second tile
- // holds how much light each spot takes (dense cloud more than the gaps), which a flash adds through a soft round mask.
+ // galaxy's heart), Shallows (a lagoon floor under a moving net of light), Dust Wall (deep space, and a dark dust cloud
+ // rim-lit by a hidden star), Hidden Fireworks (a cloud deck lit from below in colours), Airglow (a deck seen from orbit
+ // under green wave bands) and Comet Core (deep space, and a comet's coma, jets and tail). Each sky is one seamless tile
+ // (def.tile px, drawn at 2x, moving at SKY_DEPTH of the camera's speed), made a few rows per frame the first time it is
+ // needed, from tileable value noise; a second tile holds how much light each spot takes (dense cloud more than the
+ // gaps), which a flash adds through a soft round mask.
  // A sky can draw on its tile once it is made (post) and add layers of its own (events). Reduced motion makes the events
  // rarer, softer and steadier. Team-coloured labels on the floor get a dark halo in them (labelHalo).
  const STORM={tile:512,period:4,cloud:[[7,9,20],[26,30,54],[50,54,76]],flash:[170,185,255]},STORM_HALO='#05060d',SKY_DEPTH=.3;
@@ -3169,6 +3171,8 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  const FIRE={tile:512,period:4,cloud:[[9,5,5],[30,18,16],[44,28,24]],flash:[255,150,70],whirl:320,zoom:2.5,turn:.07};
  const SMOKER={tile:512,period:4,flash:[255,120,50],vents:[[110,150,1],[330,350,1.6],[440,90,.85]],cur:[-.8,-.6]};
  const GALAXY={tile:512,period:4,flash:[0,0,0],w:1000,h:370,zoom:2.5,tilt:-.36,at:[240,-60]},SHALLOW={tile:512,period:4,flash:[150,235,255]};
+ const DUSTW={tile:512,period:4,flash:[255,214,150],wall:340,zoom:3.2,at:[150,-60],star:[150,-140]},FWORK={tile:512,period:4,cloud:[[3,4,10],[18,20,36],[34,36,60]],flash:[255,255,255],cols:['255,60,150','70,255,160','255,196,70','110,140,255','255,120,60','200,90,255']};
+ const AIRG={tile:512,period:4,cloud:[[2,4,8],[12,16,26],[18,22,34]],flash:[0,0,0],src:[-900,900],wave:80},COMET={tile:512,period:4,flash:[0,0,0],w:700,h:420,zoom:3.7,at:[550,-20],nuc:[-700,-100],jet:200,jz:2.6,sun:[-.94,-.34]};
  const sat01=v=>v<0?0:v>1?1:v,smooth01=(a,b,v)=>{const t=sat01((v-a)/(b-a));return t*t*(3-2*t);};
  const STORM_PERM=(()=>{const r=seeded(4242),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}return Uint8Array.from(p);})();
  function stormNoise(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),x0=(xi%p+p)%p,x1=(x0+1)%p,y0=(yi%p+p)%p,y1=(y0+1)%p,P=STORM_PERM,
@@ -3295,8 +3299,10 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  // Galactic Core's deep space: a faint violet glow here and there (tileable noise), with a scatter of faint stars drawn on
  // once it is made (galaxyPost); added over the star layers. The galaxy's heart is one more texture (galaxyCorePixel).
  function galaxyPixel(x,y,o){const p=GALAXY.period,k=p/GALAXY.tile,m=smooth01(.5,.8,stormFbm(x*k+3,y*k+1,4,p));o[0]=46*m;o[1]=34*m;o[2]=80*m;o[3]=64*m;o[4]=0;return m;}
- function galaxyPost(c){const g=c.getContext('2d'),r=seeded(1161),T=c.width,cols=['255,244,224','255,217,160','207,224,255','255,178,122','255,255,255'];
-  for(let i=0;i<420;i++){const x=r()*T,y=r()*T,b=r(),z=b>.95?1:.65;g.fillStyle='rgba('+cols[Math.floor(r()*5)]+','+(.3+.6*b).toFixed(2)+')';g.fillRect(x,y,z,z);}}
+ // Faint stars scattered on a deep-space tile once it is made (Galactic Core, Dust Wall, Comet Core; each its own seed).
+ const starsPost=seed=>c=>{const g=c.getContext('2d'),r=seeded(seed),T=c.width,cols=['255,244,224','255,217,160','207,224,255','255,178,122','255,255,255'];
+  for(let i=0;i<420;i++){const x=r()*T,y=r()*T,b=r(),z=b>.95?1:.65;g.fillStyle='rgba('+cols[Math.floor(r()*5)]+','+(.3+.6*b).toFixed(2)+')';g.fillRect(x,y,z,z);}};
+ const galaxyPost=starsPost(1161);
  // Galactic Core's heart (GALAXY.w x GALAXY.h px along the galaxy's plane, drawn at GALAXY.zoom and tilted): a golden bulge
  // of unresolved stars, grainy, fading along a long faint band, cut by dark dust lanes (warped ridged noise, reddened at
  // their edges), with pink and blue star clouds; its alpha is high where it is bright or dusty, so dust hides the stars
@@ -3327,6 +3333,52 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  function causticPixel(x,y,o){const T=512,k=1/T,N=14,s=T/N,P=STORM_PERM,wx=x+27*(stormFbm(x*k*8,y*k*8,3,8)-.5)+6*(stormFbm(x*k*26+3,y*k*26,2,26)-.5),wy=y+27*(stormFbm(x*k*8+7,y*k*8+3,3,8)-.5)+6*(stormFbm(x*k*26+9,y*k*26+5,2,26)-.5),gx=Math.floor(wx/s),gy=Math.floor(wy/s);let d1=1e9,d2=1e9;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=gx+i,cy=gy+j,mx=((cx%N)+N)%N,my=((cy%N)+N)%N,d=Math.hypot(wx-(cx+.1+.8*P[(P[mx]+my)&255]/255)*s,wy-(cy+.1+.8*P[(P[(mx*7+3)&255]+my*13)&255]/255)*s);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
   o[0]=o[1]=o[2]=255;o[3]=255*sat01(Math.exp(-(d2-d1)/1.2)*(.2+1.2*smooth01(.3,.75,stormFbm(x*k*11+2,y*k*11+6,3,11))));}
+ // Dust Wall's deep space: faint pink gas here and there (tileable noise), with faint stars drawn on once it is made;
+ // added over the star layers. The wall itself is one more texture (dustWallPixel) near the arena's centre.
+ function dustPixel(x,y,o){const p=DUSTW.period,k=p/DUSTW.tile,m=smooth01(.45,.8,stormFbm(x*k+5,y*k+2,5,p));o[0]=60*m;o[1]=22*m;o[2]=36*m;o[3]=90*m;o[4]=0;return m;}
+ // Dust Wall's wall (DUSTW.wall px from its centre to its edge, drawn at DUSTW.zoom): a vast cloud of dark dust (warped
+ // noise plus a slope, so it fills the lower left) with a ragged edge; a star hidden just behind the edge (DUSTW.star)
+ // lights the rim gold-white and the thin dust near it warm, and its rays stream out over glowing pink and orange gas
+ // beyond. The dust is opaque, so it hides the stars; the gas lets them through. Its light texture is the rim and the
+ // rays, for the flare.
+ function dustWallPixel(x,y,o){const W=DUSTW.wall,Z=DUSTW.zoom,X=(x-W+.5)*Z,Y=(y-W+.5)*Z,[sx,sy]=DUSTW.star,dx=X-sx,dy=Y-sy,r=Math.hypot(dx,dy)+1,an=Math.atan2(dy,dx),
+   g=((dx-130)*-.6+(dy-30)*.8)/560,q=skyFbm(X/340+20,Y/340+20,3),q2=skyFbm(X/340+26,Y/340+22,3),e=.85*skyFbm(X/260+1.2*q+30,Y/260+1.2*q2+30,5)+.15*Math.abs(2*skyFbm(X/110+34,Y/110+39,3)-1)+.55*g-.44,
+   D=smooth01(-.02,.2,e),L=Math.exp(-r/520),near=Math.exp(-r/320),gas=skyFbm(X/160+41,Y/160+44,5),gk=(.2+.6*smooth01(.35,.75,gas))*(.7+.9*L)*.42,gm=smooth01(.3,.8,gas)*(.4+.6*L),
+   rays=smooth01(.58,.82,skyFbm(Math.cos(an)*26+53,Math.sin(an)*26+51,3))*Math.exp(-r/480)*smooth01(40,160,r)*.16,core=Math.exp(-r/90)*.35,rim=Math.exp(-(((e-.03)/.09)**2))*(.12+near);
+  let c0=3+(200+55*gm)*gk+255*rays+255*core,c1=2+(50+100*gm)*gk+210*rays+236*core,c2=6+(96-26*gm)*gk+150*rays+200*core;
+  const tex=skyFbm(X/36+60,Y/36+66,4),lit=sat01((tex-skyFbm((X-dx/r*5)/36+60,(Y-dy/r*5)/36+66,4))*10+.5),dk=tex*(.3+.7*lit)*(.25+1.2*near),warm=Math.exp(-Math.max(0,e-.02)/.07)*(.25+1.2*near)*.5;
+  c0+=(4+34*dk+150*warm-c0)*D;c1+=(3+20*dk+64*warm-c1)*D;c2+=(5+18*dk+38*warm-c2)*D;c0+=170*rim;c1+=142*rim;c2+=100*rim;
+  const a=sat01(Math.max(D,Math.max(c0,c1,c2)/255*1.15)),ef=smooth01(W*Z,W*Z*.7,Math.abs(X))*smooth01(W*Z,W*Z*.7,Math.abs(Y));
+  o[0]=a>0?c0/a:0;o[1]=a>0?c1/a:0;o[2]=a>0?c2/a:0;o[3]=255*a*ef;o[4]=255*ef*sat01(rim*1.1+rays*2.2);return D;}
+ // Hidden Fireworks' deck: dark blue-violet clouds (another part of the same noise); fireworks light it from below.
+ function fireworkPixel(x,y,o){const k=FWORK.period/FWORK.tile;return cloudPixel(FWORK,x*k+13.7,y*k+5.3,.3,o);}
+ // Airglow's deck, seen from orbit: dark clouds (another part of the same noise) with city lights in clusters in the gaps.
+ function airglowPixel(x,y,o){const p=AIRG.period,k=p/AIRG.tile,d=cloudPixel(AIRG,x*k+19.3,y*k+29.1,.33,o);
+  if(d<.2){const cl=smooth01(.58,.72,stormFbm(x*k*3+40,y*k*3+7,4,p*3)),h=Math.sin(x*12.9898+y*78.233)*43758.5453;if(cl>0&&h-Math.floor(h)>.99-.03*cl){const v=(.5+.5*cl)*(1-d/.2);o[0]+=230*v;o[1]+=150*v;o[2]+=70*v;}}
+  return d;}
+ // Airglow's patches: a seamless 256 px tile of soft blotches (alpha), so the bands break up as the real glow does.
+ function airPatchTile(){const T=256,c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),im=g.createImageData(T,T),D=im.data;
+  for(let y=0;y<T;y++)for(let x=0;x<T;x++){const i=(y*T+x)*4;D[i]=D[i+1]=D[i+2]=255;D[i+3]=255*smooth01(.36,.7,stormFbm(x*4/T,y*4/T,4,4))*(.45+.55*stormFbm(x*12/T+3,y*12/T+5,3,12));}
+  g.putImageData(im,0,0);return c;}
+ // Comet Core's deep space: a faint blue haze here and there, with faint stars drawn on; added over the star layers. The
+ // coma and tail are one more texture (cometCorePixel), the jets another (cometJetPixel), turning with the nucleus.
+ function cometPixel(x,y,o){const p=COMET.period,k=p/COMET.tile,m=smooth01(.52,.8,stormFbm(x*k+9,y*k+4,4,p));o[0]=24*m;o[1]=38*m;o[2]=62*m;o[3]=60*m;o[4]=0;return m;}
+ // The coma and tail (COMET.w x COMET.h px, drawn at COMET.zoom, added): a cyan-white glow round the nucleus (COMET.nuc
+ // from the texture's centre), brighter on the sun side (COMET.sun points at the sun); a broad pale dust tail and a thin
+ // blue ion tail streaming away from the sun, streaked; all fading out towards the texture's edges.
+ function cometCorePixel(x,y,o){const {w,h,zoom:Z,nuc:[nx,ny],sun:[sx,sy]}=COMET,X=(x-w/2+.5)*Z,Y=(y-h/2+.5)*Z,dx=X-nx,dy=Y-ny,r=Math.hypot(dx,dy)+1,sd=(dx*sx+dy*sy)/r,
+   coma=Math.exp(-r/200)*(.7+.5*sd)+.4*Math.exp(-r/560),tu=-(dx*sx+dy*sy),tv=-dx*sy+dy*sx,
+   tail=smooth01(0,200,tu)*Math.exp(-((tv/(60+.45*Math.max(0,tu)))**2))*Math.exp(-Math.max(0,tu)/900)*(.6+.5*skyFbm(tu/120+10,tv/30+10,4)),
+   ion=smooth01(0,120,tu)*Math.exp(-(((tv+10)/(10+.05*Math.max(0,tu)))**2))*Math.exp(-Math.max(0,tu)/1400)*(.5+.6*skyFbm(tu/40+20,tv/6+20,3)),
+   e=smooth01(w*Z/2,w*Z*.4,Math.abs(X))*smooth01(h*Z/2,h*Z*.35,Math.abs(Y));
+  o[0]=(36*coma+83*tail+38*ion)*e;o[1]=(57*coma+77*tail+60*ion)*e;o[2]=(63*coma+61*tail+90*ion)*e;o[3]=255;}
+ // The jets (COMET.jet px from the nucleus to the edge, drawn at COMET.jz, added): three fans of gas and dust curling back
+ // as the nucleus turns, and faint spiral shells of dust round it.
+ function cometJetPixel(x,y,o){const J=COMET.jet,Z=COMET.jz,X=(x-J+.5)*Z,Y=(y-J+.5)*Z,r=Math.hypot(X,Y)+1,a=Math.atan2(Y,X),aj=a-r/260;let jets=0;
+  for(const j of [0,2.1,4])jets+=Math.exp(-((Math.atan2(Math.sin(aj-j),Math.cos(aj-j))/(.1+r/2400))**2));
+  jets*=Math.exp(-r/240)*smooth01(20,50,r)*(.6+.6*skyFbm(X/30+80,Y/30+80,3));
+  const sp=.5+.5*Math.sin(a*2-r/36+2*skyFbm(X/200+90,Y/200+90,3)),v=(sp*sp*(.4+.6*skyFbm(X/60+95,Y/60+95,3))*Math.exp(-r/380)*smooth01(30,80,r)*.14+jets*.55)*smooth01(J*Z,J*Z*.75,r);
+  o[0]=200*v;o[1]=230*v;o[2]=255*v;o[3]=255;}
  const SKIES={storm:{def:STORM,pixel:stormPixel,events:stormEvents,floors:['rgba(8,10,24,.32)','rgba(14,9,26,.32)','rgba(6,12,26,.32)'],grid:['rgba(169,184,255,.07)','rgba(169,184,255,.11)','#a9b8ff66']},
   ion:{def:ION,pixel:ionPixel,events:ionEvents,stars:true,add:true,floors:['rgba(6,6,16,.32)','rgba(10,6,18,.32)','rgba(4,8,18,.32)'],grid:['rgba(201,184,255,.07)','rgba(201,184,255,.11)','#c9b8ff66']},
   meteor:{def:METEOR,pixel:meteorPixel,events:meteorEvents,floors:['rgba(4,6,14,.32)','rgba(8,6,16,.32)','rgba(4,8,16,.32)'],grid:['rgba(169,196,255,.07)','rgba(169,196,255,.11)','#a9c4ff66']},
@@ -3348,7 +3400,11 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   firewhirl:{def:FIRE,pixel:firePixel,events:fireEvents,floors:['rgba(10,5,6,.3)','rgba(12,5,8,.3)','rgba(8,5,8,.3)'],grid:['rgba(255,208,184,.06)','rgba(255,208,184,.1)','#ffd0b866']},
   smokers:{def:SMOKER,pixel:smokerPixel,events:smokerEvents,floors:['rgba(2,6,12,.26)','rgba(4,6,14,.26)','rgba(2,8,14,.26)'],grid:['rgba(191,230,255,.06)','rgba(191,230,255,.1)','#bfe6ff66']},
   galaxy:{def:GALAXY,pixel:galaxyPixel,events:galaxyEvents,post:galaxyPost,stars:true,add:true,floors:['rgba(4,3,6,.28)','rgba(6,3,8,.28)','rgba(4,4,8,.28)'],grid:['rgba(232,224,255,.06)','rgba(232,224,255,.1)','#e8e0ff66']},
-  shallows:{def:SHALLOW,pixel:shallowPixel,events:shallowEvents,floors:['rgba(2,8,12,.26)','rgba(4,8,14,.26)','rgba(2,10,12,.26)'],grid:['rgba(216,244,255,.06)','rgba(216,244,255,.1)','#d8f4ff66']}};
+  shallows:{def:SHALLOW,pixel:shallowPixel,events:shallowEvents,floors:['rgba(2,8,12,.26)','rgba(4,8,14,.26)','rgba(2,10,12,.26)'],grid:['rgba(216,244,255,.06)','rgba(216,244,255,.1)','#d8f4ff66']},
+  dustwall:{def:DUSTW,pixel:dustPixel,events:dustEvents,post:starsPost(1261),stars:true,add:true,floors:['rgba(4,3,6,.28)','rgba(6,3,8,.28)','rgba(4,4,8,.28)'],grid:['rgba(255,228,208,.06)','rgba(255,228,208,.1)','#ffe4d066']},
+  fireworks:{def:FWORK,pixel:fireworkPixel,events:fireworkEvents,floors:['rgba(4,4,10,.3)','rgba(6,4,12,.3)','rgba(4,6,12,.3)'],grid:['rgba(240,232,255,.06)','rgba(240,232,255,.1)','#f0e8ff66']},
+  airglow:{def:AIRG,pixel:airglowPixel,events:airglowEvents,floors:['rgba(2,4,6,.28)','rgba(4,4,8,.28)','rgba(2,6,6,.28)'],grid:['rgba(216,255,232,.06)','rgba(216,255,232,.1)','#d8ffe866']},
+  cometcore:{def:COMET,pixel:cometPixel,events:cometEvents,post:starsPost(1311),stars:true,add:true,floors:['rgba(2,3,8,.28)','rgba(4,3,10,.28)','rgba(2,4,10,.28)'],grid:['rgba(224,242,255,.06)','rgba(224,242,255,.1)','#e0f2ff66']}};
  const skyState={};
  // Fills tile rows until budget ms have passed; true once both tiles are made (the density stays for Ion Storm's arcs).
  function skyStep(s,budget){const T=s.def.tile,t0=performance.now(),B=s.base.data,L=s.light.data,o=s.o,[fr,fg,fb]=s.def.flash;
@@ -3886,6 +3942,86 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   shallowMotes??=glowTile(1171,90,'168,240,255',1,2.6,.12,.4);ctx.globalAlpha=1;drawScroll(shallowMotes,2,.42,5,-3,now,px,py);
   if(bk>.01){ctx.save();ctx.globalAlpha=bk*.07;ctx.translate(bx,by);ctx.rotate(e.a);ctx.drawImage(swellLight,-200,-len,400,2*len);ctx.restore();swellDark??=bandSprite('2,10,14');ctx.globalCompositeOperation='source-over';ctx.globalAlpha=bk*.35;ctx.translate(bx-Math.cos(e.a)*170,by-Math.sin(e.a)*170);ctx.rotate(e.a);ctx.drawImage(swellDark,-160,-len,320,2*len);}
   ctx.restore();}
+ // Dust Wall: the wall lies near the arena's centre (its texture and light texture made a few rows per frame like the
+ // tiles, then faded in); the hidden star behind its edge shines through as a soft glow with spikes that breathes
+ // slowly, and golden motes drift in its light. Every 8-14 s the star flares for 3.5 s: its glow swells and the rim and
+ // rays flare (the light texture added). Reduced motion: flares every 16-24 s, slower and softer.
+ let dustMotes=null;
+ function dustEvents(s,now,px,py){const W=DUSTW.wall,Z=DUSTW.zoom,N=2*W,R=W*Z,cm=calmMotion,[ax,ay]=DUSTW.at,[sx,sy]=DUSTW.star;
+  const w=s.w??={def:{tile:N,flash:DUSTW.flash},sky:{pixel:dustWallPixel},row:0,base:new ImageData(N,N),light:new ImageData(N,N),dens:new Float32Array(N*N),o:new Float64Array(5)};
+  if(!w.baseTile){if(skyStep(w,4))s.wallAt=now;return;}
+  const x=width/2+((MM.width/2-cam.x)*SKY_DEPTH+ax)*cam.zoom,y=height/2+((MM.height/2-cam.y)*SKY_DEPTH+ay)*cam.zoom,X=x+sx,Y=y+sy,t=now/1000,fade=Math.min(1,(now-s.wallAt)/600);
+  ctx.save();ctx.globalAlpha=fade;ctx.drawImage(w.baseTile,x-R,y-R,2*R,2*R);
+  if(now>=s.next){s.next=now+(cm?16000+Math.random()*8000:8000+Math.random()*6000);s.ev={at:now};}
+  const u=s.ev?(now-s.ev.at)/(cm?5000:3500):2;if(u>1)s.ev=null;const f=u<=1?Math.sin(Math.PI*u)*(cm?.5:1):0,br=.8+.12*Math.sin(t*1.3)+.08*Math.sin(t*3.1);
+  ctx.globalCompositeOperation='lighter';novaSpikes??=spikeSprite();let G=300+200*f;
+  ctx.globalAlpha=fade*(.2*br+.3*f);ctx.drawImage(softSprite('rgba(255,176,112,1)'),X-G,Y-G,2*G,2*G);G=60+30*f;ctx.globalAlpha=fade*Math.min(1,.5*br+.4*f);ctx.drawImage(softSprite('rgba(255,240,216,1)'),X-G,Y-G,2*G,2*G);
+  G=14+8*f;ctx.globalAlpha=fade;ctx.drawImage(softSprite('rgba(255,255,255,1)'),X-G,Y-G,2*G,2*G);G=110+90*f;ctx.globalAlpha=fade*Math.min(1,.5+.5*f);ctx.drawImage(novaSpikes,X-G,Y-G,2*G,2*G);
+  if(f>.01){ctx.globalAlpha=f*.5*fade;ctx.drawImage(w.lightTile,x-R,y-R,2*R,2*R);}
+  dustMotes??=glowTile(1263,70,'255,214,160',1,2.4,.08,.3);ctx.globalAlpha=fade;drawScroll(dustMotes,2,.4,-4,3,now,px,py);ctx.restore();}
+ // Hidden Fireworks: fireworks burst unseen beneath the deck, every 0.5-1.6 s somewhere in view, in pink, green, gold,
+ // blue, orange or violet; each lights the cloud round it from below (a quick flash fading over 1.7-2.3 s, some
+ // crackling) through one quarter-resolution light layer a frame (the light tile, coloured where the bursts' glows are:
+ // source-in), drawn added, with a few sparks glinting through the gaps. Every 16-28 s the finale goes up: nine big
+ // bursts in 2 s across the view. Reduced motion: a burst every 2.2-4.4 s, a gentle finale of four every 40-50 s, softer.
+ function fireworkEvents(s,now,px,py,ox,oy,S){const cm=calmMotion,b=s.b??=[],cols=FWORK.cols;
+  const burst=(big,mg)=>b.push({x:width*(mg+(1-2*mg)*Math.random())+px,y:height*(mg+(1-2*mg)*Math.random())+py,at:now,c:Math.floor(Math.random()*cols.length),R:(big?260:180)+Math.random()*110,I:(cm?.45:1)*(big?1:.7+.3*Math.random()),life:(cm?2600:1700)+Math.random()*600,cr:!cm&&Math.random()<.35,sp:Array.from({length:cm?4:9},()=>[Math.random()*6.283,.3+.7*Math.random()])});
+  if(now>=s.next){s.next=now+(cm?2200+Math.random()*2200:500+Math.random()*1100);burst(Math.random()<.3,.05);}
+  s.fin??=now+(cm?40000:16000+Math.random()*8000);if(now>=s.fin){s.fin=now+(cm?40000+Math.random()*10000:20000+Math.random()*8000);s.fq=Array.from({length:cm?4:9},(_,i)=>now+i*(cm?500:220)+Math.random()*150);}
+  if(s.fq?.length&&now>=s.fq[0]){s.fq.shift();burst(true,.1);}
+  for(let i=b.length-1;i>=0;i--)if(now-b[i].at>b[i].life)b.splice(i,1);if(b.length>14)b.splice(0,b.length-14);if(!b.length)return;
+  const LW=Math.max(1,Math.ceil(width/4)),LH=Math.max(1,Math.ceil(height/4)),L=s.fl??=document.createElement('canvas'),M=s.fm??=document.createElement('canvas');if(L.width!==LW||L.height!==LH){L.width=M.width=LW;L.height=M.height=LH;}
+  const mk=M.getContext('2d'),kOf=f=>{const a=(now-f.at)/f.life,k=a<.04?a/.04:Math.exp(-(a-.04)*2.8);return k*f.I*(f.cr?.75+.25*Math.sin(now*.06+f.x):1);};
+  mk.globalCompositeOperation='source-over';mk.globalAlpha=1;mk.clearRect(0,0,LW,LH);mk.globalCompositeOperation='lighter';
+  for(const f of b){const x=f.x-px,y=f.y-py,R=f.R;if(x<-R||y<-R||x>width+R||y>height+R)continue;mk.globalAlpha=Math.min(1,kOf(f));mk.drawImage(softSprite('rgba('+cols[f.c]+',1)'),(x-R)/4,(y-R)/4,R/2,R/2);}
+  const l=L.getContext('2d');l.globalCompositeOperation='source-over';l.clearRect(0,0,LW,LH);for(let tx=ox;tx<width;tx+=S)for(let ty=oy;ty<height;ty+=S)l.drawImage(s.lightTile,tx/4,ty/4,S/4,S/4);
+  l.globalCompositeOperation='source-in';l.drawImage(M,0,0);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(L,0,0,width,height);ctx.drawImage(L,0,0,width,height);const core=softSprite('rgba(255,255,255,1)');
+  for(const f of b){const a=(now-f.at)/900;if(a>1)continue;const x=f.x-px,y=f.y-py,g=softSprite('rgba('+cols[f.c]+',1)');
+   for(const [an,d] of f.sp){const r=f.R*.7*d*(.35+.65*a),qx=x+Math.cos(an)*r,qy=y+Math.sin(an)*r+22*a*a;ctx.globalAlpha=(1-a)*.7*f.I;ctx.drawImage(g,qx-6,qy-6,12,12);ctx.globalAlpha=(1-a)*.9*f.I;ctx.drawImage(core,qx-2,qy-2,4,4);}}
+  ctx.restore();}
+ // Airglow: the glow of the upper air over the deck, green, rippled into bands by a storm far off (AIRG.src from the
+ // arena's centre): one quarter-resolution layer a frame, a radial gradient of bands round the storm (its stops made
+ // afresh each frame, so the waves creep outward), kept where a seamless tile of soft patches is (moving with the deck),
+ // drawn added. Every 9-16 s a fresh wave packet runs out through the bands for 6 s. Reduced motion: the waves creep at a
+ // third of the speed, a fresh wave every 20-30 s, softer.
+ let airPatch=null;
+ function airglowEvents(s,now,px,py){const cm=calmMotion,t=now/1000*(cm?.33:1),W4=Math.max(1,Math.ceil(width/4)),H4=Math.max(1,Math.ceil(height/4)),L=s.al??=document.createElement('canvas'),M=s.am??=document.createElement('canvas');
+  if(L.width!==W4||L.height!==H4){L.width=M.width=W4;L.height=M.height=H4;}
+  const cx=width/2+((MM.width/2-cam.x)*SKY_DEPTH+AIRG.src[0])*cam.zoom,cy=height/2+((MM.height/2-cam.y)*SKY_DEPTH+AIRG.src[1])*cam.zoom,near=Math.hypot(Math.max(0,-cx,cx-width),Math.max(0,-cy,cy-height)),
+   far=Math.max(Math.hypot(cx,cy),Math.hypot(width-cx,cy),Math.hypot(cx,height-cy),Math.hypot(width-cx,height-cy)),lam=AIRG.wave;
+  if(now>=s.next){s.next=now+(cm?20000+Math.random()*10000:9000+Math.random()*7000);s.ev={at:now};}
+  const ea=s.ev?(now-s.ev.at)/(cm?9000:6000):2;if(ea>1)s.ev=null;const eR=near-300+ea*(far-near+600),ek=ea<=1?Math.sin(Math.PI*ea)*(cm?.5:1):0;
+  const l=L.getContext('2d');l.globalCompositeOperation='source-over';l.globalAlpha=1;l.clearRect(0,0,W4,H4);
+  const n=Math.min(320,Math.ceil((far-near)/lam*6)+2),gr=l.createRadialGradient(cx/4,cy/4,near/4,cx/4,cy/4,Math.max(near+4,far)/4);
+  for(let i=0;i<=n;i++){const R=near+(far-near)*i/n,wv=.5+.5*Math.sin((R-t*14)/lam*Math.PI*2),a=(.08+.92*wv*wv*wv)*smooth01(2800,700,R)*.3+ek*.4*Math.exp(-(((R-eR)/60)**2))*(.4+.6*wv);gr.addColorStop(i/n,'rgba(90,255,165,'+Math.min(1,a).toFixed(3)+')');}
+  l.fillStyle=gr;l.fillRect(0,0,W4,H4);
+  airPatch??=airPatchTile();const m=M.getContext('2d'),P=192,pox=-wrap(px/4,P),poy=-wrap(py/4,P);m.globalCompositeOperation='source-over';m.clearRect(0,0,W4,H4);for(let x=pox;x<W4;x+=P)for(let y=poy;y<H4;y+=P)m.drawImage(airPatch,x,y,P,P);
+  l.globalCompositeOperation='destination-in';l.drawImage(M,0,0);
+  s.gAt??=now;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,(now-s.gAt)/800)*(cm?.7:1);ctx.drawImage(L,0,0,width,height);ctx.restore();}
+ // Comet Core: the coma and tail lie near the arena's centre (one texture, added, made a few rows per frame and faded in),
+ // the jets turn slowly with the nucleus (a second texture, turned into one half-resolution layer a frame and kept on the
+ // sun side through a cached mask), the nucleus itself is a small sprite, and dust grains drift away from the sun. Every
+ // 9-15 s an outburst throws out a bright shell (a cached ring sprite growing for 4 s) and the coma brightens. Reduced
+ // motion: a third of the turn, outbursts every 18-26 s, slower and softer.
+ let cometNuc=null,cometMask=null,cometDust=null;
+ function cometNucleus(){const N=96,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),D=im.data,[sx,sy]=COMET.sun;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=x-N/2,dy=y-N/2,b=Math.max(Math.exp(-(((dx+8)/26)**2)-((dy/19)**2)),Math.exp(-(((dx-15)/19)**2)-(((dy-5)/15)**2))),a=smooth01(.4,.6,b);if(a<=0)continue;
+   const v=(.35+.65*skyFbm(x/5+100,y/5+100,3))*(.25+.75*sat01(.5+(dx*sx+dy*sy)/24)),i=(y*N+x)*4;D[i]=96*v;D[i+1]=88*v;D[i+2]=80*v;D[i+3]=255*a;}
+  g.putImageData(im,0,0);return c;}
+ function cometSunMask(W){const c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),[sx,sy]=COMET.sun,gr=g.createLinearGradient(W/2-sx*W/2,W/2-sy*W/2,W/2+sx*W/2,W/2+sy*W/2);
+  gr.addColorStop(0,'rgba(0,0,0,.15)');gr.addColorStop(.45,'rgba(0,0,0,.35)');gr.addColorStop(.6,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,W,W);return c;}
+ function cometEvents(s,now,px,py){const cm=calmMotion,{w,h,zoom:Z,at,nuc,jet:J,jz}=COMET;s.core??=progressive(w,h,cometCorePixel);const c=s.core(4);if(!c)return;s.jets??=progressive(2*J,2*J,cometJetPixel);const jt=s.jets(4);if(!jt)return;
+  s.cAt??=now;const fade=Math.min(1,(now-s.cAt)/700),x=width/2+((MM.width/2-cam.x)*SKY_DEPTH+at[0])*cam.zoom,y=height/2+((MM.height/2-cam.y)*SKY_DEPTH+at[1])*cam.zoom,nx=x+nuc[0],ny=y+nuc[1],rot=now/1000*.05*(cm?.33:1);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade;ctx.drawImage(c,x-w*Z/2,y-h*Z/2,w*Z,h*Z);
+  const JS=J*jz,JW=Math.ceil(JS),JL=s.jl??=document.createElement('canvas');if(JL.width!==JW)JL.width=JL.height=JW;const g=JL.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,JW,JW);g.translate(JW/2,JW/2);g.rotate(rot);g.drawImage(jt,-JW/2,-JW/2,JW,JW);g.setTransform(1,0,0,1,0,0);
+  cometMask??=cometSunMask(JW);g.globalCompositeOperation='destination-in';g.drawImage(cometMask,0,0);ctx.drawImage(JL,nx-JS,ny-JS,2*JS,2*JS);
+  if(now>=s.next){s.next=now+(cm?18000+Math.random()*8000:9000+Math.random()*6000);s.ev={at:now};}
+  let gk=0;const e=s.ev;if(e){const u=(now-e.at)/(cm?5500:4000);if(u>1)s.ev=null;else{const k=Math.min(1,u*8)*(1-u)*(cm?.5:1),RR=40+520*(1-(1-u)*(1-u));phosRing??=ringSprite();ctx.globalAlpha=.45*k*fade;ctx.drawImage(phosRing,nx-RR,ny-RR,2*RR,2*RR);gk=k;}}
+  const G=90+40*gk;ctx.globalAlpha=fade*(.3+.4*gk);ctx.drawImage(softSprite('rgba(224,246,255,1)'),nx-G,ny-G,2*G,2*G);
+  cometDust??=glowTile(1313,60,'230,240,255',1,2,.06,.25);ctx.globalAlpha=fade;drawScroll(cometDust,2,.42,-COMET.sun[0]*10,-COMET.sun[1]*10,now,px,py);
+  ctx.globalCompositeOperation='source-over';cometNuc??=cometNucleus();ctx.globalAlpha=fade;ctx.drawImage(cometNuc,nx-36,ny-36,72,72);ctx.restore();}
  // A jagged line (midpoint displacement) as flat x,y pairs, and a bolt: one across the flash plus four branches.
  function stormJag(ax,ay,bx,by,rough,depth){let pts=[ax,ay,bx,by];for(let d=0;d<depth;d++){const nx=[];for(let i=0;i<pts.length-2;i+=2){const x0=pts[i],y0=pts[i+1],x1=pts[i+2],y1=pts[i+3],l=Math.hypot(x1-x0,y1-y0)||1,o=(Math.random()-.5)*l*rough;
    nx.push(x0,y0,(x0+x1)/2-(y1-y0)/l*o,(y0+y1)/2+(x1-x0)/l*o);}nx.push(pts[pts.length-2],pts[pts.length-1]);pts=nx;}return pts;}
