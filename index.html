@@ -4615,10 +4615,13 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   20:(c,k,m,col,variant)=>{const r=EYE_R[k];c.fillStyle='#f3f6f8';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowBlur=0;
    c.strokeStyle='#ff5a5a55';c.lineWidth=.4;for(const a of [2.4,3.4,3.9]){c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*r*.7,Math.sin(a)*r*.7);c.stroke();}
    if(variant!==1)drawIris(c,k,0,-r*.32);skinShade(c,r);c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=1.1;c.beginPath();c.arc(0,0,r+.35,0,7);c.stroke();},
-  // Lanterns: variant 1 = lit (the ship's magnet is on).
+  // Lanterns: variant 1 = lit (the ship's magnet is on). The body and the tassel have a 1 px dark ring stroked behind
+  // them (the body is a little smaller for it); the dark caps sit over the ring.
   21:(c,k,m,col,variant)=>{if(variant===1){const g=c.createRadialGradient(0,0,1,0,0,11);g.addColorStop(0,'rgba(255,214,120,.55)');g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,11,0,7);c.fill();}
-   c.fillStyle=m;c.beginPath();c.ellipse(0,0,5,6,0,0,7);c.fill();c.shadowBlur=0;if(variant===1){c.fillStyle='rgba(255,236,170,.6)';c.beginPath();c.ellipse(0,0,4,5,0,0,7);c.fill();}skinShade(c,6);c.beginPath();c.ellipse(0,0,5,6,0,0,7);c.fill();
-   c.strokeStyle='rgba(9,19,31,.35)';c.lineWidth=.5;for(const y of [-3,0,3]){const w=Math.sqrt(1-(y/6)**2)*5;c.beginPath();c.moveTo(-w,y);c.lineTo(w,y);c.stroke();}c.fillStyle=SKIN_DARK;c.fillRect(-2.6,-6.8,5.2,1.6);c.fillRect(-2.6,5.2,5.2,1.6);c.fillStyle=col;c.fillRect(-.5,6.8,1,2.4);},
+   const body=()=>{c.beginPath();c.ellipse(0,0,4.4,5.4,0,0,7);},tassel=()=>skinPoly(c,[[-.6,6.6],[.6,6.6],[1.1,8.9],[-1.1,8.9]]);
+   c.shadowBlur=0;c.strokeStyle=SKIN_DARK;c.lineWidth=2;c.lineJoin='round';body();c.stroke();tassel();c.stroke();c.fillStyle=col;tassel();c.fill();
+   c.fillStyle=m;body();c.fill();if(variant===1){c.fillStyle='rgba(255,236,170,.6)';c.beginPath();c.ellipse(0,0,3.5,4.5,0,0,7);c.fill();}skinShade(c,5.4);body();c.fill();
+   c.strokeStyle='rgba(9,19,31,.35)';c.lineWidth=.5;for(const y of [-2.7,0,2.7]){const w=Math.sqrt(1-(y/5.4)**2)*4.4;c.beginPath();c.moveTo(-w,y);c.lineTo(w,y);c.stroke();}c.fillStyle=SKIN_DARK;c.fillRect(-2.6,-6.8,5.2,1.6);c.fillRect(-2.6,5.2,5.2,1.6);},
   // Balls: shaded metal balls with a pilot-colored glint.
   22:(c,k,m,col)=>{const r=[6,6.8,7.5][k],g=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.45,m);g.addColorStop(1,COMET_DARK[k]);
    c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowBlur=0;c.strokeStyle=SKIN_DARK;c.lineWidth=1;c.stroke();c.fillStyle=col;c.globalAlpha=.8;c.beginPath();c.arc(r*.35,-r*.3,r*.22,0,7);c.fill();c.globalAlpha=1;},
