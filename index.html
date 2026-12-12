@@ -4567,7 +4567,8 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   else if(skin===3){c.beginPath();c.moveTo(0,-8.5);c.lineTo(4.6,-1.5);c.lineTo(0,8.5);c.lineTo(-4.6,-1.5);c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.strokeStyle='#ffffff70';c.beginPath();c.moveTo(0,-8.5);c.lineTo(0,8.5);c.moveTo(-4.6,-1.5);c.lineTo(4.6,-1.5);c.stroke();c.fillStyle=color;c.beginPath();c.moveTo(0,8.5);c.lineTo(1.8,5.5);c.lineTo(-1.8,5.5);c.closePath();c.fill();}
   else if(skin===6){c.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,r=k%2?2.6:8.5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.shadowBlur=0;c.stroke();c.fillStyle='#09131f';c.beginPath();c.arc(0,0,1.6,0,Math.PI*2);c.fill();}
   else if(skin===7){c.fillStyle='#f3ead7';c.fillRect(-4,-8,8,16);c.shadowBlur=0;c.fillStyle=metal;c.fillRect(-4,-8,8,3);c.strokeRect(-4,-8,8,16);c.strokeStyle='#d6402f';c.lineWidth=1.1;c.beginPath();c.moveTo(-2,-3);c.lineTo(2,-3);c.moveTo(0,-3);c.lineTo(0,5);c.moveTo(-2.5,1);c.quadraticCurveTo(0,3,2.5,1);c.moveTo(-1.5,6);c.lineTo(1.5,6);c.moveTo(0,-8);c.lineTo(0,-10.5);c.stroke();}
-  else if(skin===9){for(let k=0;k<5;k++){const a=k*Math.PI*2/5;c.beginPath();c.ellipse(Math.cos(a)*3.6,Math.sin(a)*3.6,2.9,2.3,a,0,Math.PI*2);c.fill();}c.shadowBlur=0;c.fillStyle='#fff7d6';c.beginPath();c.arc(0,0,1.9,0,Math.PI*2);c.fill();}
+  // Flower pins: a 1 px dark border stroked behind the petals (only its outer half shows), the flower drawn at .9.
+  else if(skin===9){const petal=k=>{const a=k*Math.PI*2/5;c.beginPath();c.ellipse(Math.cos(a)*3.24,Math.sin(a)*3.24,2.61,2.07,a,0,Math.PI*2);};c.lineWidth=2;c.lineJoin='round';for(let k=0;k<5;k++){petal(k);c.stroke();}for(let k=0;k<5;k++){petal(k);c.fill();}c.shadowBlur=0;c.fillStyle='#fff7d6';c.beginPath();c.arc(0,0,1.75,0,Math.PI*2);c.fill();}
   else if(skin===4){hexPath(c,0,0,6.8,Math.PI/6);c.fill();c.shadowBlur=0;c.stroke();c.strokeStyle='#ffffff55';hexPath(c,0,0,3.9,Math.PI/6);c.stroke();c.fillStyle=color;c.beginPath();c.arc(0,0,1.6,0,Math.PI*2);c.fill();}
   else{c.fillRect(-6.5,-4.5,13,9);c.shadowBlur=0;c.strokeRect(-6.5,-4.5,13,9);c.fillStyle='#ffffff4d';c.fillRect(-5.5,-3.5,10,1.3);c.fillStyle=color;c.fillRect(-2.5,2.5,5,2);}
  }
@@ -4577,9 +4578,13 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  function skinPoly(c,pts){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();}
  const SKIN_FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',ASTEROID_R=[6.4,5.2,6.8,5.6,6.2,4.9,6.6,5.4,6];
  const SKIN_DRAW={
-  11:(c,k,m,col)=>{c.scale(1.3,1.3);if(k===0){c.fillStyle='#355a85';for(const sd of [-1,1])c.fillRect(sd*3.2-(sd<0?6:0),-2.4,6,4.8);c.strokeStyle='#9cc4ee';c.lineWidth=.5;for(const sd of [-1,1])for(const x of [2,4]){c.beginPath();c.moveTo(sd*(3.2+x),-2.4);c.lineTo(sd*(3.2+x),2.4);c.stroke();}c.fillStyle=m;c.fillRect(-3,-3,6,6);skinShade(c,4);c.fillRect(-3,-3,6,6);c.strokeStyle=m;c.lineWidth=.8;c.beginPath();c.moveTo(0,-3);c.lineTo(0,-6.5);c.stroke();c.strokeStyle=SKIN_DARK;c.lineWidth=.55;for(const sd of [-1,1])c.strokeRect(sd*3.2-(sd<0?6:0),-2.4,6,4.8);c.strokeRect(-3,-3,6,6);c.fillStyle=col;c.beginPath();c.arc(0,-6.8,1,0,7);c.fill();}
-   else if(k===1){c.fillStyle=m;c.beginPath();c.arc(0,-.5,6.2,Math.PI*.05,Math.PI*.95);c.closePath();c.fill();skinShade(c,6);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.7;c.stroke();c.strokeStyle=m;c.lineWidth=.9;c.beginPath();c.moveTo(0,-.2);c.lineTo(0,-5.5);c.stroke();c.fillStyle=col;c.beginPath();c.arc(0,-5.8,1.1,0,7);c.fill();c.fillStyle=SKIN_DARK;c.fillRect(-1.5,5,3,1.6);}
-   else{c.fillStyle=m;c.beginPath();c.moveTo(0,-7.5);c.quadraticCurveTo(5.5,-1,4.2,5.5);c.lineTo(-4.2,5.5);c.quadraticCurveTo(-5.5,-1,0,-7.5);c.fill();skinShade(c,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.55;c.stroke();c.fillStyle='#b9772e';c.fillRect(-4.6,5.2,9.2,1.6);c.strokeRect(-4.6,5.2,9.2,1.6);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=4;c.beginPath();c.arc(0,-.5,2,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#ffffffaa';c.beginPath();c.arc(-.6,-1.1,.7,0,7);c.fill();}},
+  // Space junk is drawn at 1.3, so R = 1 game pixel of dark ring. The antenna and the dish's mast (with their tips) get
+  // the ring too: a dark line and dot under them, shortened a little so the piece barely grows.
+  11:(c,k,m,col)=>{c.scale(1.3,1.3);const R=1/1.3;if(k===0){c.strokeStyle=SKIN_DARK;c.lineWidth=.7+2*R;c.beginPath();c.moveTo(0,-3);c.lineTo(0,-5.9);c.stroke();c.fillStyle=SKIN_DARK;c.beginPath();c.arc(0,-6.2,1+R,0,7);c.fill();
+    c.fillStyle='#355a85';for(const sd of [-1,1])c.fillRect(sd*3.2-(sd<0?6:0),-2.4,6,4.8);c.strokeStyle='#9cc4ee';c.lineWidth=.5;for(const sd of [-1,1])for(const x of [2,4]){c.beginPath();c.moveTo(sd*(3.2+x),-2.4);c.lineTo(sd*(3.2+x),2.4);c.stroke();}c.fillStyle=m;c.fillRect(-3,-3,6,6);skinShade(c,4);c.fillRect(-3,-3,6,6);c.strokeStyle=m;c.lineWidth=.7;c.beginPath();c.moveTo(0,-3);c.lineTo(0,-5.9);c.stroke();c.strokeStyle=SKIN_DARK;c.lineWidth=R;for(const sd of [-1,1])c.strokeRect(sd*3.2-(sd<0?6:0),-2.4,6,4.8);c.strokeRect(-3,-3,6,6);c.fillStyle=col;c.beginPath();c.arc(0,-6.2,1,0,7);c.fill();}
+   else if(k===1){c.strokeStyle=SKIN_DARK;c.lineWidth=.8+2*R;c.beginPath();c.moveTo(0,.5);c.lineTo(0,-4.9);c.stroke();c.fillStyle=SKIN_DARK;c.beginPath();c.arc(0,-5.2,1.1+R,0,7);c.fill();
+    c.fillStyle=m;c.beginPath();c.arc(0,-.5,6.2,Math.PI*.05,Math.PI*.95);c.closePath();c.fill();skinShade(c,6);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=R;c.stroke();c.strokeStyle=m;c.lineWidth=.8;c.beginPath();c.moveTo(0,.5);c.lineTo(0,-4.9);c.stroke();c.fillStyle=col;c.beginPath();c.arc(0,-5.2,1.1,0,7);c.fill();c.fillStyle=SKIN_DARK;c.fillRect(-1.5,5,3,1.6);}
+   else{c.fillStyle=m;c.beginPath();c.moveTo(0,-7.5);c.quadraticCurveTo(5.5,-1,4.2,5.5);c.lineTo(-4.2,5.5);c.quadraticCurveTo(-5.5,-1,0,-7.5);c.fill();skinShade(c,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=R;c.stroke();c.fillStyle='#b9772e';c.fillRect(-4.6,5.2,9.2,1.6);c.strokeRect(-4.6,5.2,9.2,1.6);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=4;c.beginPath();c.arc(0,-.5,2,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#ffffffaa';c.beginPath();c.arc(-.6,-1.1,.7,0,7);c.fill();}},
   12:(c,k,m,col)=>{const f=k===2?.9:1,pts=ASTEROID_R.map((r,i)=>{const a=i/ASTEROID_R.length*Math.PI*2;return [Math.cos(a)*r*f,Math.sin(a)*r*f];});skinPoly(c,pts);c.fillStyle=m;c.fill();skinShade(c,6.5);c.fill();
    c.fillStyle='rgba(9,19,31,.35)';for(const [x,y,r] of [[-2,-1.5,1.3],[2.3,1.6,1],[1,-3,.7]]){c.beginPath();c.arc(x,y,r,0,7);c.fill();}
    if(k===2){c.fillStyle='#fffbe8';for(const [x,y] of [[-1.5,2],[2.5,-1.8],[0,0]]){skinPoly(c,[[x,y-1.4],[x+.7,y],[x,y+1.4],[x-.7,y]]);c.fill();}}
@@ -4616,12 +4621,12 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    c.strokeStyle='rgba(9,19,31,.35)';c.lineWidth=.5;for(const y of [-3,0,3]){const w=Math.sqrt(1-(y/6)**2)*5;c.beginPath();c.moveTo(-w,y);c.lineTo(w,y);c.stroke();}c.fillStyle=SKIN_DARK;c.fillRect(-2.6,-6.8,5.2,1.6);c.fillRect(-2.6,5.2,5.2,1.6);c.fillStyle=col;c.fillRect(-.5,6.8,1,2.4);},
   // Balls: shaded metal balls with a pilot-colored glint.
   22:(c,k,m,col)=>{const r=[6,6.8,7.5][k],g=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.45,m);g.addColorStop(1,COMET_DARK[k]);
-   c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowBlur=0;c.strokeStyle=SKIN_DARK;c.lineWidth=.8;c.stroke();c.fillStyle=col;c.globalAlpha=.8;c.beginPath();c.arc(r*.35,-r*.3,r*.22,0,7);c.fill();c.globalAlpha=1;},
+   c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowBlur=0;c.strokeStyle=SKIN_DARK;c.lineWidth=1;c.stroke();c.fillStyle=col;c.globalAlpha=.8;c.beginPath();c.arc(r*.35,-r*.3,r*.22,0,7);c.fill();c.globalAlpha=1;},
   // Cogs (slot 1, replaced Gears): spun each frame, faster with the ship's speed.
   1:(c,k,m,col)=>{const R=[6.3,7.2,8.1][k],n=8;c.beginPath();for(let i=0;i<n;i++){const a=i/n*Math.PI*2;for(const [da,rr] of [[-.33,.82],[-.17,1.16],[.17,1.16],[.33,.82]])c.lineTo(Math.cos(a+da)*R*rr,Math.sin(a+da)*R*rr);}c.closePath();
-   c.fillStyle=m;c.fill();c.shadowBlur=0;skinShade(c,R);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.8;c.stroke();c.fillStyle=SKIN_DARK;c.beginPath();c.arc(0,0,R*.4,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(0,0,R*.18,0,7);c.fill();},
+   c.fillStyle=m;c.fill();c.shadowBlur=0;skinShade(c,R);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=1;c.stroke();c.fillStyle=SKIN_DARK;c.beginPath();c.arc(0,0,R*.4,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(0,0,R*.18,0,7);c.fill();},
   // Moods: variant 0 calm, 1 angry (firing), 2 dizzy (just hit).
-  23:(c,k,m,col,v)=>{c.scale(1.15,1.15);const r=[5.6,6.2,6.8][k];c.fillStyle=m;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowBlur=0;skinShade(c,r);c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.8;c.stroke();
+  23:(c,k,m,col,v)=>{c.scale(1.15,1.15);const r=[5.6,6.2,6.8][k];c.fillStyle=m;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowBlur=0;skinShade(c,r);c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=1/1.15;c.stroke();
    c.fillStyle=SKIN_DARK;c.strokeStyle=SKIN_DARK;c.lineCap='round';
    if(v===2){c.lineWidth=.9;for(const x of [-2.2,2.2]){c.beginPath();c.moveTo(x-1,-1.9);c.lineTo(x+1,-.1);c.moveTo(x+1,-1.9);c.lineTo(x-1,-.1);c.stroke();}
     c.beginPath();c.moveTo(-2.2,2.6);c.quadraticCurveTo(-1.1,1.6,0,2.6);c.quadraticCurveTo(1.1,3.6,2.2,2.6);c.stroke();
@@ -4643,33 +4648,44 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  function skinStar(c,x,y,r,f,rot=0){c.fillStyle=f;c.beginPath();for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,rr=i%2?r*.32:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}c.closePath();c.fill();}
  Object.assign(SKIN_DRAW,{
   25:(c,k,m,col,v)=>{const s=[1,1.1,1.2][k];c.scale(s,s);const pts=[[-6,4],[-6,-3.4],[-3,-.4],[0,-5.6],[3,-.4],[6,-3.4],[6,4]];
-   if(v){c.save();c.shadowColor='#fff3b0';c.shadowBlur=9;}c.fillStyle=m;skinPoly(c,pts);c.fill();if(v)c.restore();c.shadowBlur=0;skinShade(c,7);skinPoly(c,pts);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.8;c.lineJoin='round';c.stroke();
+   if(v){c.save();c.shadowColor='#fff3b0';c.shadowBlur=9;}c.fillStyle=m;skinPoly(c,pts);c.fill();if(v)c.restore();c.shadowBlur=0;skinShade(c,7);skinPoly(c,pts);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=1/s;c.lineJoin='round';c.stroke();
    c.fillStyle='rgba(9,19,31,.28)';c.fillRect(-6,1.4,12,2.6);c.fillStyle=col;c.beginPath();c.arc(0,2.7,1.25,0,7);c.fill();for(const x of [-3.7,3.7]){c.beginPath();c.arc(x,2.7,.8,0,7);c.fill();}
-   for(const [x,y] of [[-6,-3.4],[0,-5.6],[6,-3.4]]){c.fillStyle=m;c.beginPath();c.arc(x,y,1.05,0,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.5;c.stroke();}
+   for(const [x,y] of [[-6,-3.4],[0,-5.6],[6,-3.4]]){c.fillStyle=m;c.beginPath();c.arc(x,y,1.2,0,7);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=1/s;c.stroke();}
    if(v){const t=v===2;skinStar(c,4.4,-6.6,t?2.2:3,'#fffbe0',t?.4:0);skinStar(c,-5.2,-6.4,t?1.9:1.4,'#fffbe0',t?0:.4);}},
-  26:(c,k,m,col,v)=>{if(!v){const s=[1.1,1.2,1.3][k];c.scale(s,s);c.fillStyle=m;c.beginPath();c.moveTo(0,-5.8);c.bezierCurveTo(4.6,-4.6,4.4,3.8,0,5.2);c.bezierCurveTo(-4.4,3.8,-4.6,-4.6,0,-5.8);c.fill();c.shadowBlur=0;skinShade(c,5.6);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.7;c.stroke();
+  26:(c,k,m,col,v)=>{if(!v){const s=[1.1,1.2,1.3][k];c.scale(s,s);c.fillStyle=m;c.beginPath();c.moveTo(0,-5.8);c.bezierCurveTo(4.6,-4.6,4.4,3.8,0,5.2);c.bezierCurveTo(-4.4,3.8,-4.6,-4.6,0,-5.8);c.fill();c.shadowBlur=0;skinShade(c,5.6);c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=1/s;c.stroke();
     c.fillStyle='#ffffff88';c.beginPath();c.ellipse(-1.3,-2,.8,1.7,.3,0,7);c.fill();c.fillStyle=col;c.globalAlpha=.7;c.beginPath();c.arc(1.2,2.4,.7,0,7);c.fill();c.globalAlpha=1;return;}
    const s=[1.1,1.2,1.3][k];c.scale(s,s);const P=[[-2.7,-1.9,3.2],[2.5,-2.5,3.3],[0,1.7,3.6],[-3.3,2.1,2.6],[3.5,1.7,2.6]];
    c.fillStyle='#fff3d6';for(const [x,y,r] of P){c.beginPath();c.arc(x,y,r,0,7);c.fill();}c.shadowBlur=0;c.strokeStyle=SKIN_DARK;c.lineWidth=1.6;for(const [x,y,r] of P){c.beginPath();c.arc(x,y,r,0,7);c.stroke();}
    c.fillStyle='#fff3d6';for(const [x,y,r] of P){c.beginPath();c.arc(x,y,r-.05,0,7);c.fill();}c.fillStyle='#e9d3a6';for(const [x,y,r] of P){c.beginPath();c.arc(x+r*.25,y+r*.3,r*.55,0,7);c.fill();}
    c.fillStyle=m;c.beginPath();c.ellipse(.5,.8,2,1.4,.5,0,7);c.fill();c.fillStyle='#ffffffdd';c.beginPath();c.arc(-3.3,-3,1,0,7);c.fill();}});
- // Snowflakes: six-armed flakes in the metal with a hexagon of the pilot's color at the heart. Mushrooms: toadstools, the
- // cap in the metal, spotted in the pilot's color. UFOs: saucers with a glass dome and rim lights in the pilot's color;
- // variant 1 = a tractor beam toward the ship while its magnet is on.
+ // Snowflakes: six-armed flakes in the metal with a hexagon of the pilot's color at the heart. Mushrooms and UFOs below.
  Object.assign(SKIN_DRAW,{
-  27:(c,k,m,col)=>{const arms=w=>{c.lineWidth=w;c.lineCap='round';c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);c.moveTo(0,0);c.lineTo(ca*7,sa*7);
+  // The flake's dark is 2 px wider than its metal arms (a 1 px ring), drawn at .94 so its size stays as it was.
+  27:(c,k,m,col)=>{const arms=w=>{c.lineWidth=w;c.lineCap='round';c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2,ca=Math.cos(a)*.94,sa=Math.sin(a)*.94;c.moveTo(0,0);c.lineTo(ca*7,sa*7);
      for(const [d,b] of [[3.4,1.8],[5.2,1.3]]){const ex=ca*(d+b*.8),ey=sa*(d+b*.8);c.moveTo(ca*d,sa*d);c.lineTo(ex-sa*b,ey+ca*b);c.moveTo(ca*d,sa*d);c.lineTo(ex+sa*b,ey-ca*b);}}c.stroke();};
-   c.strokeStyle=SKIN_DARK;arms(2.4);c.shadowBlur=0;c.strokeStyle=m;arms(1.25);c.strokeStyle='rgba(255,255,255,.6)';arms(.45);
+   c.strokeStyle=SKIN_DARK;arms(3.25);c.shadowBlur=0;c.strokeStyle=m;arms(1.25);c.strokeStyle='rgba(255,255,255,.6)';arms(.45);
    c.fillStyle=col;c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;c.lineTo(Math.cos(a)*1.9,Math.sin(a)*1.9);}c.closePath();c.fill();c.strokeStyle=SKIN_DARK;c.lineWidth=.4;c.stroke();},
-  28:(c,k,m,col)=>{c.scale(1.05,1.05);const stem=()=>{c.beginPath();c.roundRect(-1.9,-1.2,3.8,7.6,1.4);},cap=()=>{c.beginPath();c.moveTo(-6.4,.2);c.bezierCurveTo(-6.4,-7.6,6.4,-7.6,6.4,.2);c.quadraticCurveTo(0,1.6,-6.4,.2);c.closePath();};
-   c.fillStyle=m;cap();c.fill();c.shadowBlur=0;c.fillStyle='#efe6d6';stem();c.fill();c.save();stem();c.clip();skinShade(c,4,0,2.6);c.fillRect(-3,-2,6,10);c.restore();c.strokeStyle=SKIN_DARK;c.lineWidth=.55;stem();c.stroke();
-   c.fillStyle=m;cap();c.fill();c.save();cap();c.clip();skinShade(c,7,0,-2.6);c.fillRect(-7,-8,14,10);c.restore();c.strokeStyle=SKIN_DARK;c.lineWidth=.6;cap();c.stroke();
-   c.fillStyle=col;for(const [x,y,r] of [[-3,-2.6,1.2],[1.2,-4.4,1.4],[3.8,-1.6,.9],[-.8,-.6,.7]]){c.beginPath();c.arc(x,y,r,0,7);c.fill();}c.fillStyle='#ffffff66';c.beginPath();c.ellipse(-3.6,-4,1.2,.6,-.6,0,7);c.fill();},
-  29:(c,k,m,col,v)=>{c.scale(1.05,1.05);const disc=()=>{c.beginPath();c.ellipse(0,.6,7.2,2.5,0,0,7);};
-   if(v){c.save();c.shadowBlur=0;const g=c.createLinearGradient(0,1,0,9);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;skinPoly(c,[[-2.6,1.6],[2.6,1.6],[5,9],[-5,9]]);c.fill();c.restore();}
-   c.fillStyle=m;disc();c.fill();c.shadowBlur=0;c.fillStyle='rgba(170,230,255,.75)';c.beginPath();c.arc(0,-.4,3.1,Math.PI,Math.PI*2);c.fill();c.fillStyle='#ffffffbb';c.beginPath();c.ellipse(-1.2,-1.8,.9,.5,-.5,0,7);c.fill();
-   c.fillStyle=m;disc();c.fill();c.save();disc();c.clip();skinShade(c,7,0,-.6);c.fillRect(-8,-3,16,7);c.restore();c.strokeStyle=SKIN_DARK;c.lineWidth=.55;disc();c.stroke();
-   c.fillStyle='rgba(9,19,31,.4)';c.beginPath();c.ellipse(0,2.2,3.4,1,0,0,7);c.fill();c.fillStyle=col;for(const x of [-5,-2.5,0,2.5,5]){c.beginPath();c.arc(x,1.1-Math.abs(x)*.06,.55,0,7);c.fill();}}});
+  // Mushrooms (second version, 2026-12-12): a round metal cap with three big spots in the pilot's color over a short,
+  // fat cream stem. Each part has a 1 px dark ring stroked behind it, so the cap's ring also draws the line over the stem.
+  28:(c,k,m,col)=>{const S=.92,R=1/S;c.scale(S,S);c.shadowBlur=0;c.lineJoin='round';c.strokeStyle=SKIN_DARK;c.lineWidth=2*R;
+   const stem=()=>{c.beginPath();c.roundRect(-2.7,-1,5.4,8,2.2);},cap=()=>{c.beginPath();c.moveTo(-7,.8);c.bezierCurveTo(-7.2,-8.8,7.2,-8.8,7,.8);c.quadraticCurveTo(0,3.2,-7,.8);c.closePath();};
+   stem();c.stroke();c.fillStyle='#efe6d6';c.fill();c.save();stem();c.clip();skinShade(c,5,0,3.4);c.fillRect(-3,-1,6,8);c.restore();
+   cap();c.stroke();c.fillStyle=m;c.fill();c.save();cap();c.clip();skinShade(c,8,0,-3.2);c.fillRect(-8,-9,16,13);
+   c.strokeStyle='rgba(9,19,31,.3)';c.lineWidth=1.6;c.beginPath();c.moveTo(-7,.8);c.quadraticCurveTo(0,3.2,7,.8);c.stroke();c.restore();
+   c.fillStyle=col;for(const [x,y,r] of [[-3.5,-2.4,1.55],[1.1,-4.9,1.35],[4,-1.5,1.15]]){c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+   c.fillStyle='#ffffff80';c.beginPath();c.ellipse(-3.6,-5,1.5,.7,-.75,0,7);c.fill();},
+  // UFOs (second version, 2026-12-12): a deeper saucer seen from a little above: a glass dome, the metal disc with a
+  // groove of rim lights in the pilot's color, and a dark belly, each part with a 1 px dark ring stroked behind it.
+  // Variant 1 = a tractor beam toward the ship while its magnet is on.
+  29:(c,k,m,col,v)=>{const S=.95,R=1/S;c.scale(S,S);c.shadowBlur=0;c.lineJoin='round';
+   const dome=()=>{c.beginPath();c.ellipse(0,-1.2,3.8,3.6,0,Math.PI,Math.PI*2);c.closePath();},disc=()=>{c.beginPath();c.ellipse(0,1,7.8,3,0,0,7);},belly=()=>{c.beginPath();c.ellipse(0,3.3,3.5,1.6,0,0,7);};
+   if(v){const g=c.createLinearGradient(0,3,0,11);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;skinPoly(c,[[-2.6,3.4],[2.6,3.4],[5.6,11],[-5.6,11]]);c.fill();}
+   c.strokeStyle=SKIN_DARK;c.lineWidth=2*R;belly();c.stroke();c.fillStyle=m;c.fill();c.fillStyle='rgba(9,19,31,.45)';c.fill();
+   dome();c.stroke();const gl=c.createLinearGradient(-2.4,-4.6,1.6,-1.2);gl.addColorStop(0,'#f4fcff');gl.addColorStop(1,'#86cbe8');c.fillStyle=gl;c.fill();
+   disc();c.stroke();c.fillStyle=m;c.fill();c.save();disc();c.clip();skinShade(c,8,0,-1.2);c.fillRect(-9,-3,18,8);c.restore();
+   c.strokeStyle='rgba(9,19,31,.35)';c.lineWidth=1.5;c.beginPath();c.ellipse(0,1,6.2,1.7,0,.15,Math.PI-.15);c.stroke();
+   c.fillStyle=col;for(const x of [-4.8,-2.4,0,2.4,4.8]){c.beginPath();c.arc(x,1+1.7*Math.sqrt(1-(x/6.2)**2),.75,0,7);c.fill();}
+   c.fillStyle='#ffffffcc';c.beginPath();c.ellipse(-1.5,-3,1,.55,-.5,0,7);c.fill();}});
  // Popcorn remembers when each ship's magnet last switched, so pieces pop (and close) one after another.
  const popStates=new Map();
  function popState(a,now){const on=!!a.magnet;let st=popStates.get(a.id);if(!st){st={on,at:-1e9};popStates.set(a.id,st);}if(st.on!==on){st.on=on;st.at=now;}return st;}
@@ -4679,7 +4695,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  const cogSpins=new Map();
  function cogSpin(a,now,speed){let st=cogSpins.get(a.id);if(!st){st={ang:0,last:now};cogSpins.set(a.id,st);}st.ang+=Math.min(.1,(now-st.last)/1000)*(.8+speed/45);st.last=now;return st.ang;}
  function drawIris(c,k,x,y){const r=EYE_R[k];c.fillStyle=METAL[k];c.beginPath();c.arc(x,y,r*.55,0,7);c.fill();c.fillStyle=SKIN_DARK;c.beginPath();c.arc(x,y,r*.26,0,7);c.fill();c.fillStyle='#ffffffdd';c.beginPath();c.arc(x-r*.18,y-r*.2,r*.1,0,7);c.fill();}
- function irisSprite(k){const key='iris:'+k;let sp=spriteCache.get(key);if(sp)return sp;sp=document.createElement('canvas');sp.width=sp.height=12;const c=sp.getContext('2d');c.translate(6,6);drawIris(c,k,0,0);spriteCache.set(key,sp);return sp;}
+ function irisSprite(k){const z=pictureScale(),key='iris:'+k+':'+z;let sp=spriteCache.get(key);if(sp)return sp;sp=document.createElement('canvas');sp.width=sp.height=12*z;const c=sp.getContext('2d');c.scale(z,z);c.translate(6,6);drawIris(c,k,0,0);spriteCache.set(key,sp);return sp;}
  // Planets skin: the metal picks the planet - steel a cratered moon, copper a banded gas giant, gold a ringed planet.
  // Gold's ring has a 1 px dark edge: drawn whole behind the planet, then its front half again, only over the planet.
  function planetPiece(c,metal,color,kind){
@@ -5085,7 +5101,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  function drawCustomize(){const now=performance.now(),t=now/1000;drawPreview(now,t);
   for(const b of document.querySelectorAll('.cz-tile')){if(b.offsetParent===null)continue;const c=b.querySelector('canvas').getContext('2d'),i=Number(b.dataset.id);if(b.dataset.kind==='tail'){tailTile(b,c,i,t,now);continue;}const skin=b.dataset.kind==='skin'?i:look.skin,core=b.dataset.kind==='core'?i:look.core;
    c.clearRect(0,0,88,88);c.save();c.translate(44,44);
-   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+t*.9;c.save();c.translate(Math.cos(a)*28,Math.sin(a)*28);c.rotate(a+Math.PI/2);c.drawImage(orbitSprite('#64eee0',k%5===2?1:k%5===4?2:0,false,skin),-21,-19);c.restore();}
+   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+t*.9;c.save();c.translate(Math.cos(a)*28,Math.sin(a)*28);c.rotate(a+Math.PI/2);c.drawImage(orbitSprite('#64eee0',k%5===2?1:k%5===4?2:0,false,skin),-21,-19,42,38);c.restore();}
    hexPath(c,0,0,15,t*.3);c.fillStyle='#102d3d';c.fill();c.strokeStyle='#64eee0';c.lineWidth=2;c.stroke();
    coreStyle(c,0,0,core,'#64eee0',t*1.3,now);c.restore();}}
  function awardXp(){const key=online?online.code+':'+online.round:game;if(xpAwarded===key)return;xpAwarded=key;
@@ -5097,16 +5113,27 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   $('xpFill').style.width=(Math.max(0,Math.min(1,(xp-from)/(to-from)))*100).toFixed(1)+'%';
   const unlocked=[...SKINS.map(s=>[s,'orbit skin']),...CORES.map(s=>[s,'core style'])].filter(([s])=>s.level>before&&s.level<=after);
   if(after>before)play('levelup',.75);$('xpUnlock').hidden=!unlocked.length;$('xpUnlock').textContent=unlocked.length?'Unlocked: '+unlocked.map(([s,w])=>s.name+' '+w).join(', ')+'. Equip it in Customize.':'';}
+ // Orbit pieces are made once as pictures and stamped every frame: drawing their shapes live, with the glow, ran at 7-23
+ // fps against a steady 60 in a crowded fight (300 pieces). The picture is made at the scale that came closest to the
+ // live drawing for how sharp the game draws (dpr): 2x above 1.2, 1.5x around 1, 1x below (shrinking a picture past half
+ // its size loses detail). It is always drawn at its 42x38 game size.
+ function pictureScale(){return dpr>1.2?2:dpr>=.9?1.5:1;}
+ // A skin's own light (shadowBlur in its code) is scaled with the picture, so it keeps its size.
+ const BLUR=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
+ function blurScaled(g,z){if(z!==1)Object.defineProperty(g,'shadowBlur',{get(){return BLUR.get.call(this)/z;},set(v){BLUR.set.call(this,v*z);},configurable:true});return g;}
+ const orbitPictures=new Map();
  function orbitSprite(color,kind,focus,skin=0,variant=0){
   // A deleted skin (an old cached page or an old server can still send its number) is drawn as Plain.
   if(SKINS[skin]?.gone)skin=0;
-  const key=color+':'+kind+':'+focus+':'+skin+':'+variant;if(spriteCache.has(key))return spriteCache.get(key);
+  const z=pictureScale(),key=color+':'+kind+':'+focus+':'+skin+':'+variant+':'+z;let sprite=orbitPictures.get(key);if(sprite)return sprite;
+  // At most 400 are kept (about 10 MB at 2x): the oldest goes first and is simply made again if it is still in use.
+  if(orbitPictures.size>=400)orbitPictures.delete(orbitPictures.keys().next().value);
   // The piece is drawn crisp first and then cast once with the glow, so only its outline glows and the details stay
-  // sharp. A skin can still light part of itself (shadowBlur in its own code). Gold Plain and Hex plates get a sparkle.
-  const art=document.createElement('canvas');art.width=42;art.height=38;const a=art.getContext('2d');a.translate(21,19);a.shadowColor=color+'55';a.shadowBlur=0;
-  skinShape(a,skin,METAL[kind],color,kind,variant);if(kind===2&&(skin===0||skin===4)){a.shadowBlur=0;a.fillStyle='#ffffffd8';a.fillRect(3,-5,2.2,2.2);}
-  const sprite=document.createElement('canvas');sprite.width=42;sprite.height=38;const c=sprite.getContext('2d');c.shadowColor=color+'55';c.shadowBlur=focus?7:3;c.drawImage(art,0,0);
-  spriteCache.set(key,sprite);return sprite;
+  // sharp. A skin can still light part of itself (shadowBlur in its own code). Gold Hex plates get a sparkle.
+  const w=42*z,h=38*z,art=document.createElement('canvas');art.width=w;art.height=h;const a=blurScaled(art.getContext('2d'),z);a.scale(z,z);a.translate(21,19);a.shadowColor=color+'55';a.shadowBlur=0;
+  skinShape(a,skin,METAL[kind],color,kind,variant);if(kind===2&&skin===4){a.shadowBlur=0;a.fillStyle='#ffffffd8';a.fillRect(3,-5,2.2,2.2);}
+  sprite=document.createElement('canvas');sprite.width=w;sprite.height=h;const c=sprite.getContext('2d');c.shadowColor=color+'55';c.shadowBlur=(focus?7:3)*z;c.drawImage(art,0,0);
+  orbitPictures.set(key,sprite);return sprite;
  }
  // Hit feedback. Hits are detected by a ship's lastHurt changing and knockouts by new
  // kill-feed entries, so the same code works offline and with online snapshots.
@@ -5260,8 +5287,8 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
     else if(skin===24)variant=firing?1+Math.floor(now/70)%2:0;
     else if(skin===1)spin=cogSpin(a,now,speed);
     for(let k=0;k<a.pieces.length;k++){const p=a.pieces[k],x=spots[2*k],y=spots[2*k+1],ang=p.angle+Math.PI/2+spin,c=Math.cos(ang)*beat,sn=Math.sin(ang)*beat,flip=skin===14&&orbitSlot(p.slot).spin<0?-1:1;
-     ctx.setTransform(flip*(m.a*c+m.c*sn),flip*(m.b*c+m.d*sn),m.c*c-m.a*sn,m.d*c-m.b*sn,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f);ctx.drawImage(orbitSprite(a.color,p.item.kind,isYou,skin,pop?(pop.on?now-pop.at>k*55:now-pop.at<k*55)?1:0:skin===25&&variant?1+(Math.floor(now/260)+k)%2:variant),-21,-19);
-     if(skin===20){const look=aim-p.angle-Math.PI/2,r=EYE_R[p.item.kind]*.32;ctx.drawImage(irisSprite(p.item.kind),Math.cos(look)*r-6,Math.sin(look)*r-6);}}
+     ctx.setTransform(flip*(m.a*c+m.c*sn),flip*(m.b*c+m.d*sn),m.c*c-m.a*sn,m.d*c-m.b*sn,m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f);ctx.drawImage(orbitSprite(a.color,p.item.kind,isYou,skin,pop?(pop.on?now-pop.at>k*55:now-pop.at<k*55)?1:0:skin===25&&variant?1+(Math.floor(now/260)+k)%2:variant),-21,-19,42,38);
+     if(skin===20){const look=aim-p.angle-Math.PI/2,r=EYE_R[p.item.kind]*.32;ctx.drawImage(irisSprite(p.item.kind),Math.cos(look)*r-6,Math.sin(look)*r-6,12,12);}}
     ctx.setTransform(m);}
    if(a.shieldUntil>game.time){ctx.strokeStyle=a.color+'9a';ctx.lineWidth=1.4;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(a.x,a.y,outer+13,game.time,Math.PI*2+game.time);ctx.stroke();ctx.setLineDash([]);}
    const speed=hyp(a.vx,a.vy);if(speed>15){const angle=Math.atan2(a.vy,a.vx);ctx.strokeStyle=a.color+'70';ctx.lineWidth=3;for(const offset of [-.3,.3]){const x=a.x-Math.cos(angle+offset)*19,y=a.y-Math.sin(angle+offset)*19;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.cos(angle)*(7+speed*.04),y-Math.sin(angle)*(7+speed*.04));ctx.stroke();}}
