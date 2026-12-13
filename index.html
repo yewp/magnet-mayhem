@@ -1843,8 +1843,29 @@ const WIRE3_EXACT=new Set(['x','y','vx','vy']);
 const wireDigits=(n,d)=>{const f=10**d;return Math.round((Number(n)||0)*f)/f;};
 // Trailing zeros are implied by the decoder's defaults.
 const wireTrim=list=>{let end=list.length;while(end>1&&!list[end-1])end--;return end===list.length?list:list.slice(0,end);};
+// Coasting scrap, for receivers that ask for it ({coast: true}; the page sends coast:1): loose scrap that only slides to a
+// stop is not sent again while it does. The receiver moves it on from what it was last sent, the way the room does
+// (engine.js updateScrap, each 1/60 s step: x += v/60, then v *= e^(-2.4/60)), and the sender checks that guess against
+// the room's own every update: a piece more than WIRE3_COAST_OFF (px, px/s) away from it (pulled by a magnet, stopped by
+// cover...) or with anything else changed is sent again. A guess that is wrong only costs the bytes it saved.
+const WIRE3_COAST_STEP=1/60,WIRE3_COAST_DECAY=Math.exp(-2.4/60),WIRE3_COAST_OFF=[.5,3];
+// Where entry e (as sent) has coasted to after dt seconds: [x, y, vx, vy] in out.
+function wire3Coast(e,dt,out){
+ const vx=e[5]||0,vy=e[6]||0,n=Math.max(0,Math.round(dt/WIRE3_COAST_STEP));
+ if(!n||!vx&&!vy){out[0]=e[1];out[1]=e[2];out[2]=vx;out[3]=vy;return out;}
+ const left=WIRE3_COAST_DECAY**n,along=WIRE3_COAST_STEP*(1-left)/(1-WIRE3_COAST_DECAY);
+ out[0]=e[1]+vx*along;out[1]=e[2]+vy*along;out[2]=vx*left;out[3]=vy*left;return out;
+}
+const COASTED=[0,0,0,0];
+// Whether the receiver's guess from the last entry sent (sent at time 'at') matches entry, the piece as the room has it now.
+function wire3Coasting(last,at,entry,t){
+ const c=wire3Coast(last,t-at,COASTED),[off,offV]=WIRE3_COAST_OFF;
+ if(Math.abs(c[0]-entry[1])>off||Math.abs(c[1]-entry[2])>off||Math.abs(c[2]-(entry[5]||0))>offV||Math.abs(c[3]-(entry[6]||0))>offV)return false;
+ for(let i=3,end=Math.max(last.length,entry.length);i<end;i++)if(i!==5&&i!==6&&(last[i]||0)!==(entry[i]||0))return false;
+ return true;
+}
 class WireSender{
- constructor({delta=false}={}){this.delta=delta;this.ticks=0;this.feed=null;this.roster=null;this.pieces=new Map();this.values=new Map();this.ground=new Map();}
+ constructor({delta=false,coast=false}={}){this.delta=delta;this.coast=delta&&coast;this.ticks=0;this.feed=null;this.roster=null;this.pieces=new Map();this.values=new Map();this.ground=new Map();}
  encode(w,selfId,view){
   // A new world (the next round, maybe on another arena) starts with a keyframe so its cover and wells arrive at once.
   const key=this.ticks++%WIRE3_KEYFRAME_TICKS===0||this.world!==w,visible=wireVisibility(w,selfId,view),t=w.time,delta=this.delta;
@@ -1854,7 +1875,7 @@ class WireSender{
   // Grind's loose tags change only when one drops, is taken or fades: between keyframes a change-only client gets the
   // list only when it changed (the receiver keeps the last one).
   const tags=wireTags(w);if(tags){const text=JSON.stringify(tags);if(!delta||key||text!==this.tagText){out.gt=tags;this.tagText=text;}}
-  if(key)Object.assign(out,{key:1,duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,by:wireBays(w)});
+  if(key)Object.assign(out,{key:1,duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers,by:wireBays(w),...(this.coast?{co:1}:{})});
   out.mq=wireBayWait(w);
   const feed=JSON.stringify(w.feed);if(key||feed!==this.feed){out.feed=w.feed;this.feed=feed;}
   // Empty seats (a room without bots) are left out: clients only ever see the pilots in play.
@@ -1885,7 +1906,9 @@ class WireSender{
    const ignoring=p.ignoreUntil>t,entry=wireTrim([p.id,wireDigits(p.x,1),wireDigits(p.y,1),p.kind,wireDigits(p.expiresAt,1),
     wireDigits(p.vx,1),wireDigits(p.vy,1),p.pickupAt>t?wireDigits(p.pickupAt,2):0,ignoring?p.ignoreId:0,ignoring?wireDigits(p.ignoreUntil,2):0,p.hot?1:0,p.repelUntil>t?r2(p.repelUntil):0,p.origin||0,...(p.leechTo&&p.leechUntil>t?[p.leechTo,r2(p.leechUntil)]:p.cash>0?[0,0]:[]),...(p.cash>0?[p.cash]:[])]),text=entry.join(',');
    if(!delta){out.g.push(entry);continue;}
-   seen.add(p.id);if(this.ground.get(p.id)===text)continue;
+   seen.add(p.id);const last=this.ground.get(p.id);
+   if(this.coast){if(last&&wire3Coasting(last.entry,last.at,entry,t))continue;this.ground.set(p.id,{entry,at:t});out.g.push(entry);continue;}
+   if(last===text)continue;
    this.ground.set(p.id,text);out.g.push(entry);}
   const gone=[];for(const id of this.ground.keys())if(!seen.has(id)){gone.push(id);this.ground.delete(id);}
   if(gone.length)out.gx=gone;
@@ -1893,42 +1916,54 @@ class WireSender{
   return out;
  }
 }
+// Decoding builds every ship, piece, loose scrap and shot afresh 20 times a second, so it reads arrays by index and builds
+// each object in one go (array destructuring with defaults and object spreads made most of a page's garbage online).
+const WIRE3_FLAGS=new Map([WIRE3_ACTOR_FIELDS,WIRE3_ACTOR_FIELDS_OB,WIRE3_ACTOR_FIELDS_GD].map(fields=>[fields,fields.map(k=>WIRE3_BOOLEANS.has(k))]));
+function wire3Ground(e){const kind=e[3],item={id:e[0],x:e[1],y:e[2],kind,origin:e[12]||0,color:WIRE_METALS[kind],vx:e[5]||0,vy:e[6]||0,pickupAt:e[7]||0,ignoreId:e[8]||0,ignoreUntil:e[9]||0,expiresAt:e[4],hot:e[10]||0,repelUntil:e[11]||0,leechTo:e[13]||0,leechUntil:e[14]||0};if(e[15])item.cash=e[15];return item;}
+function wire3Shot(e){const kind=e[1],x=e[3],y=e[4];return {item:{id:e[0],kind,color:WIRE_METALS[kind]},owner:e[2],x,y,prevX:x,prevY:y,vx:e[5]||0,vy:e[6]||0,life:e[7]||0,bounces:e[8]||0,deflectTrailUntil:e[10]||0,pierce:!!e[11],passId:e[12]||0,seek:e[9]===1};}
 class WireReceiver{
  constructor(){this.statics=null;this.feed=[];this.roster=new Map();this.pieces=new Map();this.values=new Map();this.ground=new Map();}
  // Returns null when a message refers to state this receiver never got; the next keyframe recovers.
  decode(w){
   if(w?.wire!==3)return decodeWireWorld(w);
-  if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.bayAt=w.by;this.pieces.clear();this.values.clear();this.ground.clear();this.tags=null;}
+  if(w.key){this.statics={duration:w.duration,difficulty:w.difficulty,map:w.map||0,wells:w.wells,covers:w.covers};this.bayAt=w.by;this.pieces.clear();this.values.clear();this.ground.clear();this.tags=null;this.coastAt=w.co?new Map():null;}
   if(!this.statics)return null;
   if(w.n!=null){if(!w.key&&w.n!==this.n+1)return this.lost();this.n=w.n;}
   if(w.feed)this.feed=w.feed;
   if(w.gt)this.tags=w.gt;
   if(w.roster)this.roster=new Map(w.roster.map(([id,name,color,human,skin=0,core=0,tail=0,team=0])=>[id,{name,color,human:human===1,skin,core,tail,team}]));
-  const actors=[],ids=[...this.roster.keys()],fields=w.ob?WIRE3_ACTOR_FIELDS_OB:w.gd?WIRE3_ACTOR_FIELDS_GD:WIRE3_ACTOR_FIELDS;
-  if(w.ad&&ids.length!==w.a.length)return this.lost();
+  const actors=[],fields=w.ob?WIRE3_ACTOR_FIELDS_OB:w.gd?WIRE3_ACTOR_FIELDS_GD:WIRE3_ACTOR_FIELDS,flags=WIRE3_FLAGS.get(fields);
+  if(w.ad&&this.roster.size!==w.a.length)return this.lost();
+  const ids=w.ad?[...this.roster.keys()]:null;
   for(let n=0;n<w.a.length;n++){
-   const [sent,flat]=w.a[n];let values=sent;
-   if(w.ad){const before=this.values.get(ids[n]);if(!before)return this.lost();values=before.slice();for(let i=0;i<sent.length;i+=2)values[sent[i]]=sent[i+1];}
+   const entry=w.a[n],sent=entry[0],flat=entry[1];let values=sent;
+   // A change-only ship updates its last values in place (nothing else holds them).
+   if(w.ad){values=this.values.get(ids[n]);if(!values)return this.lost();for(let i=0;i<sent.length;i+=2)values[sent[i]]=sent[i+1];}
    this.values.set(values[0],values);
-   const a=Object.fromEntries(fields.map((k,i)=>[k,WIRE3_BOOLEANS.has(k)?values[i]===1:values[i]]));
+   const a={};for(let i=0;i<fields.length;i++)a[fields[i]]=flags[i]?values[i]===1:values[i];
    const who=this.roster.get(a.id);if(!who)return this.lost();Object.assign(a,who);
    if(flat)this.pieces.set(a.id,flat);
    const pieces=this.pieces.get(a.id);if(!pieces)return this.lost();
-   a.pieces=[];for(let i=0;i<pieces.length;i+=3)a.pieces.push({slot:pieces[i],item:{id:pieces[i+1],kind:pieces[i+2],color:WIRE_METALS[pieces[i+2]]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0});
+   a.pieces=[];for(let i=0;i<pieces.length;i+=3){const kind=pieces[i+2];a.pieces.push({slot:pieces[i],item:{id:pieces[i+1],kind,color:WIRE_METALS[kind]},x:a.x,y:a.y,prevX:null,prevY:null,angle:0});}
    actors.push(a);
   }
   return {time:w.time,finished:w.finished,...this.statics,feed:this.feed,pads:unwirePads(w.pads),vortices:unwireVortices(w.vx),comets:unwireComets(w.cm),arenaEvent:unwireEvent(w.ev),...unwireMode(w.cf,w.tb,w.gd,w.cr,w.ic,w.ob,w.gt??this.tags),effects:[],labels:[],actors,
-   stardust:unwireDust(w.sd),mines:unwireMines(w.mn),bays:unwireBays(this.bayAt,w.mq),ground:this.groundList(w).map(([id,x,y,kind,expiresAt,vx=0,vy=0,pickupAt=0,ignoreId=0,ignoreUntil=0,hot=0,repelUntil=0,origin=0,leechTo=0,leechUntil=0,cash=0])=>({id,x,y,kind,origin,color:WIRE_METALS[kind],vx,vy,pickupAt,ignoreId,ignoreUntil,expiresAt,hot,repelUntil,leechTo,leechUntil,...(cash?{cash}:{})})),
-   shots:w.s.map(([id,kind,owner,x,y,vx=0,vy=0,life=0,bounces=0,seek=0,deflectTrailUntil=0,pierce=0,passId=0])=>({item:{id,kind,color:WIRE_METALS[kind]},owner,x,y,prevX:x,prevY:y,vx,vy,life,bounces,deflectTrailUntil,pierce:!!pierce,passId,seek:seek===1}))};
+   stardust:unwireDust(w.sd),mines:unwireMines(w.mn),bays:unwireBays(this.bayAt,w.mq),ground:this.groundList(w),shots:w.s.map(wire3Shot)};
  }
  // After any gap, ignore updates until the next keyframe rather than building on stale state.
  lost(){this.statics=null;return null;}
  // Loose scrap the receiver knows about: keyframes replace it, other updates add, change and remove pieces.
  groundList(w){
-  if(w.n==null)return w.g;
-  for(const id of w.gx||[])this.ground.delete(id);
-  for(const entry of w.g)this.ground.set(entry[0],entry);
-  return [...this.ground.values()];
+  if(w.n==null)return w.g.map(wire3Ground);
+  const coastAt=this.coastAt;
+  for(const id of w.gx||[]){this.ground.delete(id);coastAt?.delete(id);}
+  for(const entry of w.g){this.ground.set(entry[0],entry);coastAt?.set(entry[0],w.time);}
+  const ground=[];
+  for(const entry of this.ground.values()){const item=wire3Ground(entry);
+   // A coasting piece (see WIRE3_COAST_OFF) moved on from where it was last sent.
+   if(coastAt&&(entry[5]||entry[6])){const c=wire3Coast(entry,w.time-coastAt.get(entry[0]),COASTED);item.x=c[0];item.y=c[1];item.vx=c[2];item.vy=c[3];}
+   ground.push(item);}
+  return ground;
  }
 }
 // Shared fixed-step movement. Render interpolation never changes this state.
@@ -2023,12 +2058,14 @@ class MovementPrediction {
 
 // Remote entities play back a short, monotonic history instead of being
 // extrapolated forward and snapped backward on every response.
+// shipsOnly (online pages, which move scrap and shots themselves): samples keep only the ships.
+const NONE = new Map();
 class SnapshotPlayback {
-  constructor() { this.samples = []; this.interval = .12; this.jitter = 0; this.delay = .06; this.time = 0; this.rendered = new Map(); }
+  constructor({shipsOnly = false} = {}) { this.samples = []; this.interval = .12; this.jitter = 0; this.delay = .06; this.time = 0; this.rendered = {actors:new Map(), ground:new Map(), shots:new Map()}; this.shipsOnly = shipsOnly; }
   push(world, receivedAt, reset = false) {
     const previous = this.samples.at(-1);
     if (reset || previous && (world.time < previous.time || world.time - previous.time > 1.5)) {
-      this.samples = []; this.interval = .12; this.jitter = 0; this.delay = .06; this.rendered.clear();
+      this.samples = []; this.interval = .12; this.jitter = 0; this.delay = .06; for (const shown of Object.values(this.rendered)) shown.clear();
     }
     const last = this.samples.at(-1);
     if (last && world.time < last.time) return;
@@ -2041,11 +2078,20 @@ class SnapshotPlayback {
     }
     const sample = {time:world.time,receivedAt,
       actors:new Map(world.actors.map(a=>[a.id,{x:a.x,y:a.y,vx:a.vx,vy:a.vy,life:motionLife(a),alive:a.alive}])),
-      ground:new Map(world.ground.map(a=>[a.id,{x:a.x,y:a.y,vx:a.vx,vy:a.vy}])),
-      shots:new Map(world.shots.map(a=>[a.item.id,{x:a.x,y:a.y,vx:a.vx,vy:a.vy,age:Math.max(0,1.2-a.life)}]))};
+      ground:this.shipsOnly?NONE:new Map(world.ground.map(a=>[a.id,{x:a.x,y:a.y,vx:a.vx,vy:a.vy}])),
+      shots:this.shipsOnly?NONE:new Map(world.shots.map(a=>[a.item.id,{x:a.x,y:a.y,vx:a.vx,vy:a.vy,age:Math.max(0,1.2-a.life)}]))};
     if (!this.samples.length) this.time = Math.max(0, world.time - this.delay);
     this.samples.push(sample);
     if (this.samples.length > 16) this.samples.shift();
+    // A new sample can move where a ship belongs at the playback time (it was moved on from the newest sample at its
+    // speed, and now sits between two). It stays where it is drawn, and present() eases that difference out. (Easing
+    // every drawn position instead, as before, drew ships about 26 ms behind where they belong.)
+    const probe = {x:0, y:0};
+    for (const [kind, rendered] of Object.entries(this.rendered)) for (const [key, shown] of rendered) {
+      if (!this.place(kind, key, probe) || kind === 'actors' && sample.actors.get(key)?.life !== shown.life) { rendered.delete(key); continue; }
+      const ox = shown.x - probe.x, oy = shown.y - probe.y, near = ox * ox + oy * oy < 180 * 180;
+      shown.ox = near ? ox : 0; shown.oy = near ? oy : 0;
+    }
   }
   advance(dt, now, roundTripMs = 0) {
     this.lastDt=dt;const latest = this.samples.at(-1); if (!latest) return;
@@ -2055,32 +2101,42 @@ class SnapshotPlayback {
     const rate = Math.min(1.2, Math.max(.8, 1 + (desired - this.time) * 3));
     this.time = Math.max(this.time, Math.min(latest.time + .35, this.time + dt * rate));
   }
-  present(world, selfId, dt = this.lastDt || 0) {
-    if (!this.samples.length) return;
+  // The samples on either side of the playback time (worked out once per playback time and newest sample).
+  bracket() {
+    const latest = this.samples.at(-1), cached = this.bracketed;
+    if (cached && cached.time === this.time && cached.latest === latest) return cached;
     let lo = this.samples[0], hi = lo;
     for (const sample of this.samples) { if (sample.time <= this.time) lo = sample; if (sample.time >= this.time) { hi = sample; break; } hi = sample; }
-    const latest = this.samples.at(-1), span = hi.time - lo.time;
-    const alpha = span > 1e-7 ? Math.min(1,Math.max(0,(this.time-lo.time)/span)) : 0;
-    const interpolate = (actor, key, kind) => {
-      const current = latest[kind].get(key); if (!current) return;
-      const a = lo[kind].get(key), b = hi[kind].get(key);
-      if (kind === 'actors' && (!a?.alive || !b?.alive || a.life !== current.life || b.life !== current.life || Math.hypot(a.x-b.x,a.y-b.y)>180)) {
-        actor.x=current.x; actor.y=current.y; return;
-      }
-      if (a && b && span > 1e-7) { actor.x=a.x+(b.x-a.x)*alpha; actor.y=a.y+(b.y-a.y)*alpha; }
-      else {
-        const delta = Math.min(.35,Math.max(kind==='shots'?-Math.min(.2,current.age):-.2,this.time-latest.time));
-        actor.x=current.x+current.vx*delta; actor.y=current.y+current.vy*delta;
-      }
-    };
+    const span = hi.time - lo.time;
+    return this.bracketed = {time:this.time, latest, lo, hi, span, alpha:span > 1e-7 ? Math.min(1,Math.max(0,(this.time-lo.time)/span)) : 0};
+  }
+  // Where an entity belongs at the playback time (into out.x/out.y): between the samples around it, or moved on from the
+  // newest at its speed. A ship that died, respawned or jumped far shows where the newest sample has it. False if gone.
+  place(kind, key, out) {
+    if (!this.samples.length) return false;
+    const {latest, lo, hi, span, alpha} = this.bracket(), current = latest[kind].get(key); if (!current) return false;
+    const a = lo[kind].get(key), b = hi[kind].get(key);
+    if (kind === 'actors' && (!a?.alive || !b?.alive || a.life !== current.life || b.life !== current.life || Math.hypot(a.x-b.x,a.y-b.y)>180)) {
+      out.x=current.x; out.y=current.y; return true;
+    }
+    if (a && b && span > 1e-7) { out.x=a.x+(b.x-a.x)*alpha; out.y=a.y+(b.y-a.y)*alpha; }
+    else {
+      const delta = Math.min(.35,Math.max(kind==='shots'?-Math.min(.2,current.age):-.2,this.time-latest.time));
+      out.x=current.x+current.vx*delta; out.y=current.y+current.vy*delta;
+    }
+    return true;
+  }
+  present(world, selfId, dt = this.lastDt || 0) {
+    if (!this.samples.length) return;
+    const decay = Math.exp(-Math.max(0,dt)*30);
     const draw = (actor,key,kind) => {
-      interpolate(actor,key,kind);
-      const id=kind+':'+key,previous=this.rendered.get(id),life=kind==='actors'?motionLife(actor):'';
-      if(previous&&previous.life===life&&Math.hypot(actor.x-previous.x,actor.y-previous.y)<180){
-        const f=1-Math.exp(-Math.max(0,dt)*30);actor.x=previous.x+(actor.x-previous.x)*f;actor.y=previous.y+(actor.y-previous.y)*f;
-      }
+      if(!this.place(kind,key,actor))return;
+      const rendered=this.rendered[kind],life=kind==='actors'?motionLife(actor):'';let shown=rendered.get(key);
+      // The jump a new sample made (see push) eases out over about 1/30 s.
+      if(shown&&shown.life===life){shown.ox*=decay;shown.oy*=decay;actor.x+=shown.ox;actor.y+=shown.oy;}
+      else rendered.set(key,shown={life,ox:0,oy:0});
       if(kind==='actors')world.bound?.(actor);
-      this.rendered.set(id,{x:actor.x,y:actor.y,life});
+      shown.x=actor.x;shown.y=actor.y;
     };
     for (const actor of world.actors) if (actor.id!==selfId && actor.alive) draw(actor,actor.id,'actors');
     if (!world.predictInteractions) for (const item of world.ground) draw(item,item.id,'ground');
@@ -2097,17 +2153,14 @@ function carryScrapPosition(piece,x,y,now){
  piece.blendX=dx;piece.blendY=dy;piece.blendAt=now;
 }
 function reconcileScrap(previous,next,now){
- const positions=new Map();
- function remember(id,p){
-  const blend=scrapBlend(p,now);
-  positions.set(id,[p.x+(p.blendX||0)*blend,p.y+(p.blendY||0)*blend]);
- }
- function restore(id,p){
-  const old=positions.get(id);
-  if(old)carryScrapPosition(p,old[0],old[1],now);
- }
- for(const item of previous.ground)remember(item.id,item);
- for(const actor of previous.actors)for(const p of actor.pieces)remember(p.item.id,p);
+ // Each piece of the new update starts where the same piece was drawn (the last update's objects are not changed meanwhile).
+ const drawn=new Map();
+ for(const item of previous.ground)drawn.set(item.id,item);
+ for(const actor of previous.actors)for(const p of actor.pieces)drawn.set(p.item.id,p);
+ const restore=(id,p)=>{
+  const old=drawn.get(id);if(!old)return;
+  const blend=scrapBlend(old,now);carryScrapPosition(p,old.x+(old.blendX||0)*blend,old.y+(old.blendY||0)*blend,now);
+ };
  for(const item of next.ground)restore(item.id,item);
  for(const actor of next.actors)for(const p of actor.pieces)restore(p.item.id,p);
 }
@@ -2151,7 +2204,16 @@ function reconcileMines(previous,next,now){
  joinInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();connectOnline('join',joinInput.value);}});
  $('copyRoomBtn').onclick=async()=>{if(!online)return;const link=new URL(location.pathname,location.origin);link.searchParams.set('room',online.code);try{await navigator.clipboard.writeText(link.href);toast('Room link copied. Send it to a friend.');}catch{const field=$('shareLink');field.hidden=false;field.value=link.href;field.focus();field.select();toast('Copy the selected room link to invite a friend.');}};
  function lobbyBusy(busy){joining=busy;for(const id of ['onlinePlayBtn','createRoomBtn','joinRoomBtn','offlineBtn'])$(id).disabled=busy;onlineButton.textContent=busy?'Connecting…':onlineLabel();roomLinkUi();}
- function disconnectOnline(){const previous=online;online=null;if(previous){clearTimeout(previous.timer);clearInterval(previous.timer);if(previous.socket){if(previous.socket.readyState===WebSocket.OPEN)previous.socket.send(JSON.stringify({action:'leave'}));previous.socket.close();}}try{sessionStorage.removeItem('magnet-online-session');}catch{}$('roomStrip').hidden=true;$('shareLink').hidden=true;}
+ // A dropped socket is tried again (after 0.25, 0.5 and 1 s, then every 2 s) for RECONNECT_FOR, inside the 25 s a room
+ // keeps the seat of a player it stopped hearing from (server.js DISCONNECT). A socket still not open after OPEN_WAIT, or
+ // one the arena has sent nothing on for SILENT_FOR (it sends 20 updates a second), counts as dropped: a phone moving
+ // between networks can leave a dead socket looking open for a minute.
+ const RECONNECT_FOR=20000,OPEN_WAIT=6000,SILENT_FOR=2500;
+ // keep: the connection was lost, not left, so the room may still hold the seat: no goodbye, and the saved session stays
+ // so that Join takes the player back to it.
+ function disconnectOnline(keep=false){const previous=online;online=null;if(previous){clearInterval(previous.timer);clearTimeout(previous.retry);clearTimeout(previous.openTimer);const socket=previous.socket;previous.socket=null;if(socket){socket.onopen=socket.onmessage=socket.onclose=null;if(!keep&&socket.readyState===WebSocket.OPEN)try{socket.send(JSON.stringify({action:'leave'}));}catch{}try{socket.close();}catch{}}}if(!keep)try{sessionStorage.removeItem('magnet-online-session');}catch{}$('roomStrip').hidden=true;$('shareLink').hidden=true;}
+ // The online game ends here: back to the menu with a message.
+ function endOnline(message,keep=false){disconnectOnline(keep);show('menu');lobbyStatus.classList.remove('error');lobbyStatus.textContent=message;}
  async function connectOnline(action,code=''){
   if(joining)return;code=String(code||'').trim().toUpperCase();if(action==='join'&&!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){lobbyStatus.textContent='Enter the six-character room code.';joinInput.focus();return;}
   let resume=null;try{const saved=JSON.parse(sessionStorage.getItem('magnet-online-session')||'null');if(action==='join'&&saved?.code===code)resume=saved;}catch{}
@@ -2162,7 +2224,7 @@ function reconcileMines(previous,next,now){
    const body={action,code,protocol:2,wire:2,orbball:1,grind:1,mines:1,name:$('playerName').value.trim()||'Pilot',difficulty:$('difficulty').value,mode:action==='create'?$('gameMode').value:'ffa',...(action==='create'?practiceChoices():{}),skin:look.skin,core:look.core,tail:look.tail,token:resume?.token};let data;
    // A code the Steam version cannot find among player-hosted rooms may be an arena room (shared from the web version).
    try{data=await socketLobby(link,body,AbortSignal.timeout(12000));}catch(error){if(!error.notHosted)throw error;link=webLink;data=await socketLobby(link,body,AbortSignal.timeout(12000));}
-   const session={link,code:data.code,token:data.token,seq:Math.max(resume?.seq||0,data.ack||0),shot:Math.max(resume?.shot||0,data.shotAck||0),round:0,version:0,lastSnapshot:performance.now(),timer:null,sentMove:0,sentPrediction:null,failures:0,prediction:null,playback:new SnapshotPlayback()};online=session;
+   const session={link,action,code:data.code,token:data.token,seq:Math.max(resume?.seq||0,data.ack||0),shot:Math.max(resume?.shot||0,data.shotAck||0),round:0,version:0,lastSnapshot:performance.now(),timer:null,retry:null,openTimer:null,heardAt:0,lostAt:0,sentMove:0,sentPrediction:null,failures:0,prediction:null,playback:new SnapshotPlayback({shipsOnly:true}),shotSounds:[],pickupSoundAt:-1e9,collected:new Set()};online=session;
    try{sessionStorage.setItem('magnet-online-session',JSON.stringify({code:session.code,token:session.token,seq:session.seq,shot:session.shot}));}catch{}
    preferredRoom='';onlineButton.textContent='Play online';joinInput.value=data.code;const url=new URL(location.href);url.searchParams.set('room',data.code);history.replaceState(null,'',url.pathname+url.search);
    // A fresh join forgets what the mode watchers saw before (a rejoin of the same room and round is not one long look).
@@ -2181,8 +2243,12 @@ function reconcileMines(previous,next,now){
   const next=Object.assign(Object.create(MagnetWorld.prototype),data.world);next.human=next.actors.find(a=>a.id===data.playerId);
   if(!next.human)throw new Error('Your pilot left the arena. Please join again.');
   if(data.motion?.protocol!==2)throw new Error('Please refresh to update the multiplayer connection.');
-  next.random=Math.random;next.events=[];
+  // Events the page has not played yet carry over: when two updates land between frames, the first one's kills, hits and
+  // pickups still sound (ui.js events() plays them once a frame).
+  next.random=Math.random;next.events=sameRound?previous.events:[];
   if(sameRound){next.effects=previous.effects;next.labels=previous.labels;}
+  // The pieces you have held this round: picking one of them up again scores nothing (engine.js attach, a pilot's seen).
+  if(!sameRound)online.collected=new Set();for(const p of next.human.pieces)online.collected.add(p.item.id);
   // Simulate visible contacts between replies. Each snapshot supplies canonical inventory and damage.
   next.predictInteractions=true;
   next.attach=function(actor,item){
@@ -2190,13 +2256,18 @@ function reconcileMines(previous,next,now){
    const contested=this.actors.some(other=>other!==actor&&other.alive&&canCollectScrap(other,item,this.time)&&
     !(item.ignoreId===other.id&&this.time<item.ignoreUntil)&&hyp(other.x-item.x,other.y-item.y)<28);
    if(contested)return false;
-   const previousCount=actor.pieces.length;
+   const previousCount=actor.pieces.length,stolen=!!item.origin&&item.origin!==actor.id,cash=item.cash>0?item.cash:0;
    const added=MagnetWorld.prototype.attach.call(this,actor,item,false);
    if(added&&actor.pieces.length>previousCount){
     const now=performance.now(),blend=scrapBlend(item,now);
     carryScrapPosition(actor.pieces.at(-1),item.x+(item.blendX||0)*blend,item.y+(item.blendY||0)*blend,now);
    }
-   if(added&&actor===this.human)this.burst(actor.x,actor.y,item.color,4,55);
+   if(added&&actor===this.human){
+    this.burst(actor.x,actor.y,item.color,4,55);
+    // A new piece chimes now, as offline, not a round trip later when the room's score arrives (applySnapshot then
+    // stays quiet for it).
+    if(online&&!online.collected.has(item.id)){online.collected.add(item.id);online.pickupSoundAt=performance.now();this.events.push({type:'collect',stolen,cash});}
+   }
    return added;
   };
   next.hitCore=function(actor){
@@ -2227,7 +2298,8 @@ function reconcileMines(previous,next,now){
    if(a.alive&&a.powerAt>(old.powerAt||0)+.011&&POWERS[a.powerKind]){next.events.push({type:'power',kind:POWERS[a.powerKind]});next.label(a.x,a.y-30,POWER_LABELS[POWERS[a.powerKind]],POWER_COLORS[POWERS[a.powerKind]]);}
    // Orbball goal, assist and save points are not salvage, so they do not chime as a pickup.
    const ballPoints=next.mode==='orbball'&&(a.caps>old.caps||a.assists>old.assists||a.saves>old.saves);
-   if(a.alive&&a.score>old.score&&a.kills===old.kills&&!ballPoints){next.events.push({type:'collect',stolen:a.steals>old.steals,cash:Math.max(0,(a.cash||0)-(old.cash||0))});}
+   // (A pickup this page already chimed for, in about the last round trip, is not chimed again.)
+   if(a.alive&&a.score>old.score&&a.kills===old.kills&&!ballPoints&&receivedAt-online.pickupSoundAt>Math.max(400,(online.rtt||0)+250)){next.events.push({type:'collect',stolen:a.steals>old.steals,cash:Math.max(0,(a.cash||0)-(old.cash||0))});}
    // Armor knocked off you: fewer pieces than the last snapshot said (not the page's own look-ahead, which may have taken
    // the piece already), with no shot fired, no core hit and no repair. A comet, the ring, a black hole bursting or a leech
    // drops your piece marked as yours (ignoreId) and a black hole eats it: hazards. A piece dropped unmarked was shot off
@@ -2243,7 +2315,9 @@ function reconcileMines(previous,next,now){
    if(a.alive&&!respawned)next.showSalvageTotal((a.fullSalvage||0)-(old.fullSalvage||0));
   }
   online.serverTime=next.time;
-  next.time=next.finished?next.duration:sameRound?Math.max(previous.time,next.time):next.time;
+  // The page's clock runs on smoothly (onlineVisualStep eases it toward the room's): an update leaves it where it is,
+  // unless the room is more than 0.25 s ahead (after a stall), when it jumps there. It never runs backwards.
+  next.time=next.finished?next.duration:sameRound&&next.time-previous.time<=.25?previous.time:next.time;
   for(const actor of next.actors)actor.orbitDelay=(actor.orbitDelay||0)+(next.time-online.serverTime)*(.75*(actor.shieldTightness||0)-STARDUST.spin*rushStrength(actor,next.time));
   if(!sameRound||!next.human.alive||motionLife(next.human)!==motionLife(old)){online.nextTriggerFlash=0;online.flashUntil=0;online.shot=data.shotAck||0;}
   if(sameRound){
@@ -2264,14 +2338,16 @@ function reconcileMines(previous,next,now){
   if(sameRound&&next.human.alive&&motionLife(next.human)===motionLife(old)&&next.human.lastShot>old.lastShot+.011){
    // In Orbball, firing while you held the ball was a kick.
    const kicked=previous.ball?.state===1&&previous.ball.holder===old.id;
-   next.events.push({type:kicked?'kick':'shot'});
+   // Your shots and kicks sound on the press (requestShot); one sounded there in the last second was this one.
+   const heard=online.shotSounds;while(heard.length&&receivedAt-heard[0]>1000)heard.shift();
+   if(heard.length)heard.shift();else next.events.push({type:kicked?'kick':'shot'});
    if(receivedAt>=online.flashUntil)online.flashUntil=receivedAt+85;
    online.nextTriggerFlash=receivedAt+1000*(kicked?ORBBALL.kickCooldown:MM.fireDelay*(rapidRail(next.human,next.time)?.5:1));
   }
   online.playback.present(next,next.human.id,0);for(const a of next.actors)next.updateOrbits(a,true);
   if(sameRound){reconcileScrap(previous,next,receivedAt);reconcileMines(previous,next,receivedAt);}
   if(next.ball)reconcileBall(sameRound?previous:null,next,receivedAt);
-  game=next;online.version=data.version;online.round=data.round;online.humans=data.humans;online.maxPlayers=data.maxPlayers;online.queued=data.motion.queued||0;online.dropped=data.motion.dropped||0;online.updateGap=sameRound?((online.updateGap||receivedAt-online.lastSnapshot)*.8+(receivedAt-online.lastSnapshot)*.2):0;online.lastSnapshot=receivedAt;online.failures=0;updateRoomStrip();
+  game=next;online.version=data.version;online.round=data.round;online.humans=data.humans;online.maxPlayers=data.maxPlayers;online.queued=data.motion.queued||0;online.dropped=data.motion.dropped||0;online.updateGap=sameRound?((online.updateGap||receivedAt-online.lastSnapshot)*.8+(receivedAt-online.lastSnapshot)*.2):0;online.lastSnapshot=receivedAt;online.failures=0;online.lostAt=0;updateRoomStrip();
   if(!initial&&!sameRound){cam.x=game.human.x;cam.y=game.human.y;show('playing');play('start');toast(`Fresh round on ${(MAPS[game.map]||MAPS[0]).name}.`);}
   if(!initial&&game.finished&&state!=='finished')finish();
   if(game.finished){$('finishCopy').textContent=`${finishBase} Next round starts in ${Math.ceil(data.restartIn)}s. Stay here to play again.`.trim();$('againBtn').textContent='Leave to lobby';}
@@ -2296,6 +2372,8 @@ function reconcileMines(previous,next,now){
   if(a.alive&&(kick?b.armed:a.pieces.length)&&!hasPower(a,'phase',game.time)&&now>=(online.nextTriggerFlash||0)){
    online.flashUntil=now+85;
    online.nextTriggerFlash=now+1000*(kick?ORBBALL.kickCooldown:MM.fireDelay*(rapidRail(a,game.time)?.5:1));
+   // The shot sounds now, as offline (applySnapshot stays quiet when the room confirms it).
+   game.events.push({type:kick?'kick':'shot'});online.shotSounds.push(now);
   }
   online.shot++;
   if(!online.failures)sendArenaInput(online);
@@ -2303,7 +2381,7 @@ function reconcileMines(previous,next,now){
 
  function arenaInput(session,requestSeq){
   if(state==='playing')input();const a=game.human,active=state==='playing'&&a.alive;
-  return {action:'input',protocol:2,wire:3,delta:1,view:{width:width/cam.zoom,height:height/cam.zoom},commands:[],code:session.code,token:session.token,seq:requestSeq,knownVersion:session.version,round:session.round,life:a.spawnSeq,shot:session.shot,input:{x:active?a.moveX:0,y:active?a.moveY:0,aim:a.aim,fire:active&&a.fire,magnet:active&&a.magnet}};
+  return {action:'input',protocol:2,wire:3,delta:1,coast:1,view:{width:width/cam.zoom,height:height/cam.zoom},commands:[],code:session.code,token:session.token,seq:requestSeq,knownVersion:session.version,round:session.round,life:a.spawnSeq,shot:session.shot,input:{x:active?a.moveX:0,y:active?a.moveY:0,aim:a.aim,fire:active&&a.fire,magnet:active&&a.magnet}};
  }
  async function socketLobby(link,body,signal){
   const data=await link.lobby(body,signal);
@@ -2323,37 +2401,70 @@ function reconcileMines(previous,next,now){
  }
  function openArenaSocket(session){
   if(online!==session)return;
-  const socket=session.socket=session.link.open(session.code);
+  clearTimeout(session.retry);
+  let socket;
+  try{socket=session.socket=session.link.open(session.code);}catch(error){console.error('Online socket failed:',error);session.socket=null;socketLost(session,null,1006);return;}
   // Wire 3 updates omit unchanged data, so each socket decodes against its own history.
-  const receiver=new WireReceiver();
+  const receiver=new WireReceiver(),web=session.link===webLink;
+  // The quiet checks are for the arena's sockets: hosted rooms (Steam) watch their host themselves (hosted.js).
+  if(web)session.openTimer=setTimeout(()=>{if(socket.readyState===WebSocket.CONNECTING)socketLost(session,socket,1006);},OPEN_WAIT);
   socket.onopen=()=>{
+   if(online!==session||session.socket!==socket)return;
+   clearTimeout(session.openTimer);
    // A new socket starts over: resend every unacknowledged move (the server skips duplicates).
-   session.sentMove=0;
+   session.sentMove=0;session.heardAt=performance.now();
    socket.send(JSON.stringify({token:session.token}));
    sendArenaInput(session);
-   session.timer=setInterval(()=>sendArenaInput(session),50);
+   clearInterval(session.timer);
+   session.timer=setInterval(()=>{if(web&&performance.now()-session.heardAt>SILENT_FOR)socketLost(session,socket,1006);else sendArenaInput(session);},50);
   };
   socket.onmessage=event=>{
    if(online!==session||session.socket!==socket)return;
-   const data=JSON.parse(event.data);
-   if(data.admin){adminReply(data.admin);return;}
-   data.world=receiver.decode(data.world);
-   if(!data.world)return;
-   if(Number.isFinite(data.echo))session.rtt=performance.now()-data.echo;
-   applySnapshot(data);
-  };
-  socket.onclose=event=>{
-   if(online!==session||session.socket!==socket)return;
-   clearInterval(session.timer);
-   if(event.code===1008||event.code===1000||++session.failures>=6){
-    disconnectOnline();show('menu');lobbyStatus.textContent='Connection ended. Join the room again.';return;
+   session.heardAt=performance.now();
+   try{
+    const data=JSON.parse(event.data);
+    if(data.admin){adminReply(data.admin);return;}
+    data.world=receiver.decode(data.world);
+    if(!data.world)return;
+    // The room says how long it held your last input before this update went out (ew, ms): without that wait, the
+    // round trip (and the ping shown) is the network's own.
+    if(Number.isFinite(data.echo))session.rtt=Math.max(1,performance.now()-data.echo-(Number.isFinite(data.ew)?data.ew:0));
+    applySnapshot(data);
+   }catch(error){
+    // An update this page could not use. A room that says your pilot left, or that this page is out of date, ends the
+    // game with that message; any other fault is logged and the socket starts over (a new one begins with a full update).
+    console.error('Online update failed:',error);
+    if(/Your pilot left|Please refresh/.test(error?.message||''))endOnline(error.message);
+    else socketLost(session,socket,1006);
    }
-   // 4001: the player hosting this room (Steam version) left; another player takes it over (hosted.js).
-   if(event.code===4001)toast(event.reason||'The host left. Moving the room…');
-   updateRoomStrip();
-   session.timer=setTimeout(()=>openArenaSocket(session),Math.min(2000,250*session.failures));
   };
+  socket.onclose=event=>socketLost(session,socket,event.code,event.reason);
  }
+ // The socket to the room closed, or was given up on. Codes the room sends on purpose end the game or move it; anything
+ // else (the network) is tried again until RECONNECT_FOR has passed since the last update.
+ function socketLost(session,socket,code,reason=''){
+  if(online!==session||session.socket!==socket)return;
+  clearInterval(session.timer);clearTimeout(session.openTimer);clearTimeout(session.retry);session.socket=null;
+  if(socket){socket.onopen=socket.onmessage=socket.onclose=null;if(socket.readyState===WebSocket.CONNECTING||socket.readyState===WebSocket.OPEN)try{socket.close();}catch{}}
+  // 4004: the room is gone (the arena was updated, or the room stopped after a fault). Quick play finds a new room at
+  // once; a private room's players are told (a new room would split them up).
+  if(code===4004){if(session.action==='quick'){endOnline('Your room closed. Finding you a new one…');toast('Your room closed. Moving you to a new room…');connectOnline('quick');}else endOnline(`Room ${session.code} has closed. Create a new room, or Play online.`);return;}
+  // 4005: no movement or shooting for a while (server.js IDLE), so a bot took the ship back.
+  if(code===4005){endOnline('You were idle for a few minutes, so a bot took over your ship. Join again to play.');return;}
+  // 4003: the room no longer holds this seat (away too long): ask it for a seat again.
+  if(code===4003){endOnline('Your seat expired. Joining the room again…');connectOnline('join',session.code);return;}
+  if(code===1000||code===1008){endOnline('Connection ended. Join the room again.');return;}
+  const now=performance.now();session.lostAt||=now;session.failures++;
+  // Gave up: back to the menu, keeping the seat's token, so Join takes you back to the room (and your ship, if it is
+  // still held for you).
+  if(now-session.lostAt>=RECONNECT_FOR){endOnline(`Lost the connection to room ${session.code}. Check your connection, then press Join to go back in.`,true);joinInput.value=session.code;return;}
+  // 4001: the player hosting this room (Steam version) left; another player takes it over (hosted.js).
+  if(code===4001)toast(reason||'The host left. Moving the room…');
+  updateRoomStrip();
+  session.retry=setTimeout(()=>openArenaSocket(session),[250,500,1000][session.failures-1]||2000);
+ }
+ // A page back from the background gives its socket a moment to show it is alive before the quiet check counts.
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online)online.heardAt=performance.now();});
  function onlineVisualStep(dt){
   if(!online)return;
   const a=game.human,active=state==='playing'&&a.alive&&!game.finished;
@@ -2361,8 +2472,19 @@ function reconcileMines(previous,next,now){
 
    online.prediction.step(game,a,{x:active?a.moveX:0,y:active?a.moveY:0,aim:a.aim,fire:active&&a.fire,magnet:active&&a.magnet},dt);
    const now=performance.now();online.playback.advance(dt,now,online.rtt||0);
+   // Holding fire fires again each fire delay, in the room as offline (engine.js step), so those shots flash and sound
+   // as they leave too (applySnapshot stays quiet for them). Holding the Orbball, only a press kicks.
+   if(active&&a.fire&&a.pieces.length&&!(game.ball?.state===1&&game.ball.holder===a.id)&&!hasPower(a,'phase',game.time)&&now>=(online.nextTriggerFlash||0)){
+    online.flashUntil=now+85;online.nextTriggerFlash=now+1000*MM.fireDelay*(rapidRail(a,game.time)?.5:1);
+    game.events.push({type:'shot'});online.shotSounds.push(now);
+   }
    const lastOrbitTime=game.time;
-   game.time=Math.min(game.duration,Math.max(game.time,online.serverTime+Math.min(.5,Math.max(0,(now-online.lastSnapshot)/1000))));
+   // The clock eases toward the room's time (the last update's plus the time since it came, at most 0.5 s on) at 0.9-1.1x
+   // speed, instead of following each update's arrival jitter (which made orbits hitch); far behind, it jumps there.
+   const target=online.serverTime+Math.min(.5,Math.max(0,(now-online.lastSnapshot)/1000));
+   let clock=game.time+dt*Math.min(1.1,Math.max(.9,1+(target-game.time)*2));
+   if(target-clock>.25)clock=target;
+   game.time=Math.min(game.duration,Math.max(game.time,Math.min(clock,online.serverTime+.5)));
    online.playback.present(game,a.id,dt);
    for(const pilot of game.actors){
     pilot.prevX=pilot.x;pilot.prevY=pilot.y;
@@ -5604,7 +5726,12 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
   ctx.restore();
  }
  function draw(){labelsOn=false;clearLabels();const drawNow=performance.now(),fxDt=Math.min(.05,(drawNow-(fxLast||drawNow))/1000);fxLast=drawNow;if(state!=='menu')watchCombat(drawNow);updateFx(fxDt);updateMagnetFx(fxDt);watchWalls(drawNow);if(state!=='menu'){watchEvent();watchRush();}ctx.fillStyle=ARENA_CLEAR[arenaStyle];ctx.fillRect(0,0,width,height);parallax(drawNow);ctx.save();{const so=shakeOffset(drawNow);ctx.translate(width/2+so[0],height/2+so[1]);}ctx.scale(cam.zoom,cam.zoom);ctx.translate(-cam.x,-cam.y);background();wellsAndCover();drawEventMarkers();pads();bays();drawVortices();fields();drawMagnetFx();drawTethers();drawScrap();drawMoney();drawTags();drawMines();drawStardust();drawSmoke();powerAuras();drawRush();drawRepairUnder(drawNow);drawTails(drawNow);labelsOn=!labels.hidden&&!game.eventActive('blackout');drawPilots();drawRepairOver(drawNow);drawRepairTrade(drawNow);drawMineBooms();drawEmotes();drawCtfFlags();drawCrownMode();drawBall();drawHvts();drawHvtPointers();drawGrindPointers();drawBallPointers();drawBounty();drawKillerMark();drawHeals(drawNow);drawShots();drawImpacts(drawNow);effects();drawPops(drawNow);reticle();ctx.restore();drawBlackout();cometIndicators();vignette();if(arenaStyle==='neon')neonHaze();eventBanner();mapTitle();labelsOn=false;if(state!=='menu'&&performance.now()-mapAt>100){mapAt=performance.now();minimap();}joystick();}
- function frame(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
+ // One fault in a frame must not stop the game for good (the next frame was only asked for at the end): the next frame is
+ // asked for first, and a frame that throws is logged (once per message) with the canvas state reset, since a throw can
+ // leave a save() unrestored and every later frame drawn shifted.
+ const frameFaults=new Set();
+ function frame(now){requestAnimationFrame(frame);try{frameStep(now);}catch(error){const text=String(error?.stack||error);if(frameFaults.size<20&&!frameFaults.has(text)){frameFaults.add(text);console.error('Frame failed:',error);}if(ctx.reset)ctx.reset();ctx.setTransform(dpr,0,0,dpr,0,0);labelsOn=false;}}
+ function frameStep(now){const workStart=performance.now(),gap=lastFrameAt?now-lastFrameAt:0;
   if(gap>25){droppedFrames++;if(graphicsMode==='auto'&&state==='playing'&&!document.hidden&&now-playingSince>2500){
    const stall=gap>90&&gap<1000&&dpr>1.01&&frameWork<12&&longTaskEnd<lastFrameAt;// the graphics chip, not the game code or other page work
    if(stall||now-lastSharpnessRise<2500&&++riseDrops>=3)sharpnessStrike(now);}}lastFrameAt=now;if(state!=='playing')playingSince=now;frames++;if(now-framesAt>=1000){
@@ -5615,7 +5742,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    else if((fps<50||droppedFrames>5)&&dpr>.75&&!(longTaskEnd>framesAt)&&now-lastSharpnessDrop>1500){if(graphicsMode==='auto'&&now-lastSharpnessRise<30000)sharpnessStrike(now);else{lastSharpnessDrop=now;sharpnessToSave=false;setSharpness(Math.max(.75,dpr-.25));saveSharpness();}}
    else if(fps>=57&&droppedFrames<=1&&dpr<limit-.01&&now-lastSharpnessDrop>8000){if(++smoothSecs>=4){setSharpness(Math.min(limit,dpr+.25));lastSharpnessRise=now;riseDrops=0;sharpnessToSave=true;}}else smoothSecs=0;
    if(sharpnessToSave&&now-lastSharpnessRise>30000){sharpnessToSave=false;learnedCeiling=Math.max(learnedCeiling,Math.min(dpr,sharpnessCeiling));saveSharpness();}}droppedFrames=0;
-  $('perfValue').textContent=Math.round(frames*1000/(now-framesAt))+' fps · '+Math.round(dpr*100)/100+'×'+(online?' · '+Math.round(online.rtt||0)+' ms'+(online.updateGap?' · '+Math.round(1000/online.updateGap)+' updates/s':'')+' · queue '+(online.queued||0)+(online.dropped?' · skipped '+online.dropped:''):'');frames=0;framesAt=now;}pollPad();const dt=Math.min(online?.25:.08,(now-(last||now))/1000);last=now;updateHum();updateMotionSounds();if(online&&state!=='menu'){if(state==='playing')input();onlineVisualStep(dt);events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}}else if(state==='playing'){input();acc+=dt;let ticks=0;while(acc>=1/120&&ticks<10){game.step(1/120);acc-=1/120;ticks++;if(game.finished)break;}events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}if(game.finished)finish();}else if(state==='menu'||state==='customize'||state==='shop'){game.time+=dt;for(const a of game.actors)game.updateOrbits(a,true);}if(state!=='menu')updateScrapHUD(game.human.pieces.length);draw();if(toastUntil&&now>toastUntil){$('toast').classList.remove('show');toastUntil=0;}if(state==='customize'||state==='shop')drawCustomize();frameWork=performance.now()-workStart;requestAnimationFrame(frame);}
+  $('perfValue').textContent=Math.round(frames*1000/(now-framesAt))+' fps · '+Math.round(dpr*100)/100+'×'+(online?' · '+Math.round(online.rtt||0)+' ms'+(online.updateGap?' · '+Math.round(1000/online.updateGap)+' updates/s':'')+' · queue '+(online.queued||0)+(online.dropped?' · skipped '+online.dropped:''):'');frames=0;framesAt=now;}pollPad();const dt=Math.min(online?.25:.08,(now-(last||now))/1000);last=now;updateHum();updateMotionSounds();if(online&&state!=='menu'){if(state==='playing')input();onlineVisualStep(dt);events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}}else if(state==='playing'){input();acc+=dt;let ticks=0;while(acc>=1/120&&ticks<10){game.step(1/120);acc-=1/120;ticks++;if(game.finished)break;}events();updateCamera(dt);if(now-hudAt>120){hudAt=now;updateHUD();}if(game.finished)finish();}else if(state==='menu'||state==='customize'||state==='shop'){game.time+=dt;for(const a of game.actors)game.updateOrbits(a,true);}if(state!=='menu')updateScrapHUD(game.human.pieces.length);draw();if(toastUntil&&now>toastUntil){$('toast').classList.remove('show');toastUntil=0;}if(state==='customize'||state==='shop')drawCustomize();frameWork=performance.now()-workStart;}
  requestAnimationFrame(frame);
 })();
 
