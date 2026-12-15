@@ -3,9 +3,9 @@
 // icons and its fonts are kept in a cache: each request goes to the network first (so a new version shows as soon as it
 // is online) and falls back to the cache without a connection, so Practice offline works with no network. Requests to
 // other origins (the online arena) are left alone.
-const CACHE = 'orbbitz-v4';
+const CACHE = 'orbbitz-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
-  './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './fonts/fredoka-latin.woff2',
+  './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './fonts/chakra-petch-500-latin.woff2', './fonts/chakra-petch-600-latin.woff2', './fonts/chakra-petch-700-latin.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
