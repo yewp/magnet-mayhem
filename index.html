@@ -633,8 +633,10 @@ const crownRate=(c,time)=>Math.min(CROWN.maxRate,1+Math.floor(Math.max(0,time-c.
 // Team bot roles, by bot number: attackers go for the enemy flag, defenders guard home, roamers do either.
 const CTF_ROLES=['attack','defend','attack','roam','roam'];
 // Orbball: Blue against Red with one heavy ball and a goal in the middle of each side wall (goals[t] is the goal team t
-// defends). Hold your magnet to pull a loose ball in (magnets pull it less the faster it goes, `grip`) and catch it within
-// `grab`; it docks in your core and you move at `carry` speed. Fire kicks it (harder with more armor, kickSpeed); a catch
+// defends). Touching a loose ball that rolls at touchSpeed or less grabs it (within `touch`, just before the bodies meet);
+// once it is faster it trails the kicker's team colour, bounces off cores, and only a magnet catches it. Hold your
+// magnet to pull a loose ball in (magnets pull it less the faster it goes, `grip`) and catch it at any speed within
+// `grab`. It docks in your core and you move at `carry` speed. Fire kicks it (harder with more armor, kickSpeed); a catch
 // made while holding fire needs a release and a new press first (`armed`). A core hit pops it loose (fumble), an enemy
 // magnet held within `ripRange` takes it over `ripTime` (twice as long while the carrier holds its own magnet), and after
 // `holdMax` s it slips loose. Scrap shots push a loose ball and pass over a held one. A loose ball bounces off walls,
@@ -644,7 +646,7 @@ const CTF_ROLES=['attack','defend','attack','roam','roam'];
 const ORBBALL=Object.freeze({
  duration:240,toWin:5,overtime:60,first:3,celebrate:1.8,countdown:2,idleReset:12,idleSpeed:60,
  r:22,drag:.8,maxSpeed:1150,sub:240,                       // ball radius, exp drag per s, speed cap, sub-steps per s
- pull:1000,pullFloor:.25,grip:320,pullCap:560,grab:49,body:37,
+ pull:1000,pullFloor:.25,grip:320,pullCap:560,grab:49,body:37,touch:40,touchSpeed:450,
  eWall:.78,eCover:.72,ePost:.85,eShip:.5,eNet:.2,netDrag:5,
  carry:.92,kick:1000,kickPerPiece:6,kickCarry:.25,kickCooldown:.4,kickIgnore:.3,
  shotPush:.3,fumble:280,releaseCarry:.6,fumbleIgnore:.8,guard:600,
@@ -813,28 +815,32 @@ class MagnetWorld{
   if(hyp(b.vx,b.vy)>O.idleSpeed)b.activeAt=now;else if(now-b.activeAt>O.idleReset)this.placeBall(O.centre,O.countdown);}
  // Moves the loose ball dt s in equal sub-steps of at most 1/sub s (1/240 at both 1/120 and 1/60), with exact drag, so it
  // travels the same at any frame rate. Ships inside a sub-step are where they were that far through the step. Returns
- // {goal:t} when it crosses team t's goal line between the posts, {caught:a} when a magnet ship catches it (the room) or
+ // {goal:t} when it crosses team t's goal line between the posts, {caught:a} when a ship catches it (the room) or
  // {latch:a} (a client, look only), else null.
  moveBall(dt){const O=ORBBALL,b=this.ball,room=!this.predictInteractions,now=this.time,range=magnetRange(),n=Math.max(1,Math.ceil(dt*O.sub-1e-9)),h=dt/n,e=Math.exp(-O.drag*h),f=(1-e)/O.drag;
-  const touches=a=>a.alive&&!hasPower(a,'phase',now)&&!(a.id===b.ignoreId&&now<b.ignoreUntil),canCatch=a=>a.magnet&&touches(a),
+  const touches=a=>a.alive&&!hasPower(a,'phase',now)&&!(a.id===b.ignoreId&&now<b.ignoreUntil),pulls=a=>a.magnet&&touches(a),
+   // How near a ship catches the ball: a magnet at any speed, bare contact only while the ball is slow and not already on its
+   // way off (a hard shot bounces off a core at half its speed, which is no grab). 0: not at all.
+   leaves=a=>{const dx=b.x-a.x,dy=b.y-a.y;return (b.vx-a.vx)*dx+(b.vy-a.vy)*dy>30*hyp(dx,dy);},
+   reach=a=>!touches(a)?0:a.magnet?O.grab:hyp(b.vx,b.vy)<=O.touchSpeed&&!leaves(a)?O.touch:0,
    bodies=a=>room||O.clientBodies==='all'||O.clientBodies==='remote'&&a!==this.human;
   for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n;
    // Magnets: every pull adds up (equal ones cancel), weaker on a fast ball (grip), never speeding it past max(pullCap, its speed).
    const s0=hyp(b.vx,b.vy),g=1/(1+(s0/O.grip)*(s0/O.grip));let ax=0,ay=0;
-   for(const a of this.actors){if(!canCatch(a))continue;const dx=a.prevX+(a.x-a.prevX)*u0-b.x,dy=a.prevY+(a.y-a.prevY)*u0-b.y,d=hyp(dx,dy);if(d>range||d<1)continue;
+   for(const a of this.actors){if(!pulls(a))continue;const dx=a.prevX+(a.x-a.prevX)*u0-b.x,dy=a.prevY+(a.y-a.prevY)*u0-b.y,d=hyp(dx,dy);if(d>range||d<1)continue;
     const k=O.pull*(O.pullFloor+(1-O.pullFloor)*(1-d/range))*g/d;ax+=dx*k;ay+=dy*k;}
    if(ax||ay){b.vx+=ax*h;b.vy+=ay*h;const s=hyp(b.vx,b.vy),cap=Math.max(O.pullCap,s0);if(s>cap){b.vx*=cap/s;b.vy*=cap/s;}}
    // Move with exact drag, then posts, cover, the goal lines and the walls.
    const x0=b.x,y0=b.y;b.x+=b.vx*f;b.y+=b.vy*f;b.vx*=e;b.vy*=e;
    let goal=this.containBall(x0,y0);if(goal>=0)return {goal};
-   // Catch, swept: the magnet ship whose path comes within grab of the ball's path first (then the nearest) catches it.
+   // Catch, swept: the ship whose path comes within its reach of the ball's path first (then the nearest) catches it.
    // A kickoff's grace (only graceTeam catches until graceUntil) holds for a client's look-only latch too.
    let best=null,bt=2,bd=Infinity;const only=now<b.graceUntil?b.graceTeam:-1;
-   for(const a of this.actors){if(!canCatch(a)||only>=0&&a.team!==only)continue;const ex=a.prevX+(a.x-a.prevX)*u1,ey=a.prevY+(a.y-a.prevY)*u1,t=movingHit(x0,y0,b.x,b.y,a.prevX+(a.x-a.prevX)*u0,a.prevY+(a.y-a.prevY)*u0,ex,ey,O.grab);
+   for(const a of this.actors){const near=only>=0&&a.team!==only?0:reach(a);if(!near)continue;const ex=a.prevX+(a.x-a.prevX)*u1,ey=a.prevY+(a.y-a.prevY)*u1,t=movingHit(x0,y0,b.x,b.y,a.prevX+(a.x-a.prevX)*u0,a.prevY+(a.y-a.prevY)*u0,ex,ey,near);
     if(t==null)continue;const d=hyp(ex-b.x,ey-b.y);if(t<bt||t===bt&&d<bd){bt=t;bd=d;best=a;}}
    if(best){if(room)return {caught:best};
     // A client shows a catch nobody else could contest (the room decides who really has it).
-    if(!this.actors.some(a=>a!==best&&canCatch(a)&&!(only>=0&&a.team!==only)&&hyp(a.x-b.x,a.y-b.y)<O.grab+30))return {latch:best};}
+    if(!this.actors.some(a=>{const near=a===best||only>=0&&a.team!==only?0:reach(a);return near&&hyp(a.x-b.x,a.y-b.y)<near+30;}))return {latch:best};}
    // Ship cores: the ball bounces off them (ships are never moved). In the room a fast enough ball strips an armor piece
    // from a ship not on the last toucher's team, and a block that turns a scoring ball away is a save.
    const xb=b.x,yb=b.y;let pushed=false;
@@ -2490,9 +2496,10 @@ function endOnline(message,keep=false,rejoin='',until=0){disconnectOnline(keep);
  }
  function requestShot(){
   if(!online)return;
-  const a=game.human,now=performance.now(),b=game.ball,kick=b?.state===1&&b.holder===a.id;
-  // Holding the Orbball, fire is a kick (armor or not) once the room has seen fire let go since the catch (armed).
-  if(a.alive&&(kick?b.armed:a.pieces.length)&&!hasPower(a,'phase',game.time)&&now>=(online.nextTriggerFlash||0)){
+  const a=game.human,now=performance.now(),b=game.ball,mine=b?.state===1&&b.holder===a.id,kick=mine||b?.state===0&&b.latch===a.id;
+  // Holding the Orbball, fire is a kick (armor or not) once the room has seen fire let go since the catch (armed). A ball
+  // shown riding your ship (latch) is yours before the room's update says so, so a press then sounds as the kick it is.
+  if(a.alive&&(mine?b.armed:kick||a.pieces.length)&&!hasPower(a,'phase',game.time)&&now>=(online.nextTriggerFlash||0)){
    online.flashUntil=now+85;
    online.nextTriggerFlash=now+1000*(kick?ORBBALL.kickCooldown:MM.fireDelay*(rapidRail(a,game.time)?.5:1));
    // The shot sounds now, as offline (applySnapshot stays quiet when the room confirms it).
@@ -2784,7 +2791,7 @@ function endOnline(message,keep=false,rejoin='',until=0){disconnectOnline(keep);
   ['grind','Kills drop tags. Bank enemy tags at your bank and touch your own to deny them. The team that banks the most when time runs out wins.'],
   ['inflation','With a full orbit, the scrap you collect is cash, worth more as the round goes on. Protect your High Value Target. The most team cash wins.'],
   ['crown',`Your team scores while one of you carries the crown, faster the longer they keep it. First to ${CROWN.toWin} points wins.`],
-  ['orbball',`Pull the ball in with your magnet, then fire to kick it into their goal. First to ${ORBBALL.toWin} goals wins.`]].flatMap(([mode,text])=>{const b=document.createElement('b'),s=document.createElement('span');b.className='mode-name';b.textContent=MODE_NAMES[mode];s.textContent=text;return [b,s];}));
+  ['orbball',`Touch the ball to grab it, or pull it in with your magnet. Only the magnet catches a fast ball. Fire to kick it into their goal. First to ${ORBBALL.toWin} goals wins.`]].flatMap(([mode,text])=>{const b=document.createElement('b'),s=document.createElement('span');b.className='mode-name';b.textContent=MODE_NAMES[mode];s.textContent=text;return [b,s];}));
  // Guided first round: the first Practice offline (until finished or skipped), or Play the tutorial from How to play.
  // Free-for-all against Relaxed bots that leave you alone for 45 s, with a coach card whose steps check themselves off.
  // Each step has a text for each device (promptKind()); the desk texts name the layout's own letters ({move}, {pull}).
@@ -2957,7 +2964,7 @@ function endOnline(message,keep=false,rejoin='',until=0){disconnectOnline(keep);
  function rebuildShown(on){const r=$('rebuildPanel');if(r.hidden===on)r.hidden=!on;document.body.classList.toggle('rebuild-open',on);}
  // Practice runs rotate through the arenas: the stored number is the next one to use.
  function practiceMap(){let n=0;try{n=Number(localStorage.getItem('orbbitz-map'))||0;}catch{}const map=Math.abs(Math.floor(n))%MAPS.length;try{localStorage.setItem('orbbitz-map',String((map+1)%MAPS.length));}catch{}return map;}
- function start(fixedMap,choices=practiceChoices()){const mode=$('gameMode').value,{size,bots}=choices;disconnectOnline();bestBefore=best;game=new MagnetWorld({name:$('playerName').value.trim()||'You',difficulty:$('difficulty').value,mode,map:fixedMap??practiceMap(),size,bots});ctfSeen=null;Object.assign(game.human,look);cam={x:game.human.x,y:game.human.y,zoom:width<=720?.82:1};pointer={x:width/2,y:height/2-160,active:false};hudAt=0;show('playing');save();updateHUD();clearToasts();tipRound.clear();const side=game.human.team===1?1:0;toast(mode==='ctf'?'You are Blue. A capture counts only while your own flag is at your base.':mode==='teams'?'You are Blue. Every kill scores for your team.':mode==='inflation'?'You are Blue. Fill your orbit, and then the scrap you collect is cash.':mode==='grind'?'You are Blue. Kills drop tags, and you bank the red ones on your side.':mode==='crown'?'You are Blue. Your team scores while one of you holds the crown.':mode==='orbball'?`You are Blue, and Red's goal is on the right. Pull the ball in, then ${{touch:'press Launch',pad:'press RT'}[promptKind()]||'fire'} to kick.`:{touch:'Your armor is ammo. Hold Launch to fire it, and Magnet to pull loose scrap back in.',pad:'Your armor is ammo. Hold RT to fire it, and LT to pull loose scrap back in.'}[promptKind()]||`Your armor is ammo. Hold click to fire it, and right click or ${pullKey} to pull loose scrap back in.`,{key:'intro',short:mode==='ffa'?'':'YOU ARE '+CTF.names[side],tone:side?'red':'blue'});play('start');document.activeElement?.blur();}
+ function start(fixedMap,choices=practiceChoices()){const mode=$('gameMode').value,{size,bots}=choices;disconnectOnline();bestBefore=best;game=new MagnetWorld({name:$('playerName').value.trim()||'You',difficulty:$('difficulty').value,mode,map:fixedMap??practiceMap(),size,bots});ctfSeen=null;Object.assign(game.human,look);cam={x:game.human.x,y:game.human.y,zoom:width<=720?.82:1};pointer={x:width/2,y:height/2-160,active:false};hudAt=0;show('playing');save();updateHUD();clearToasts();tipRound.clear();const side=game.human.team===1?1:0;toast(mode==='ctf'?'You are Blue. A capture counts only while your own flag is at your base.':mode==='teams'?'You are Blue. Every kill scores for your team.':mode==='inflation'?'You are Blue. Fill your orbit, and then the scrap you collect is cash.':mode==='grind'?'You are Blue. Kills drop tags, and you bank the red ones on your side.':mode==='crown'?'You are Blue. Your team scores while one of you holds the crown.':mode==='orbball'?`You are Blue, and Red's goal is on the right. Touch the ball or ${holdMagnet()} to pull it in, then ${{touch:'press Launch',pad:'press RT'}[promptKind()]||'fire'} to kick.`:{touch:'Your armor is ammo. Hold Launch to fire it, and Magnet to pull loose scrap back in.',pad:'Your armor is ammo. Hold RT to fire it, and LT to pull loose scrap back in.'}[promptKind()]||`Your armor is ammo. Hold click to fire it, and right click or ${pullKey} to pull loose scrap back in.`,{key:'intro',short:mode==='ffa'?'':'YOU ARE '+CTF.names[side],tone:side?'red':'blue'});play('start');document.activeElement?.blur();}
  function pause(){if(state==='playing'){show('paused');save();}else if(state==='paused'){show('playing');toast('Back in orbit.',{key:'pause'});}}
  function menu(){save();disconnectOnline();lobbyStatus.textContent='';lobbyStatus.classList.remove('error');refreshOnlineNow();clearToasts();preferredRoom='';rejoinCode='';showOnlineLabel();history.replaceState(null,'',location.pathname);show('menu');$('playerName').focus();}
  // A first-timer's Play online starts with the tutorial (a friend's room link goes straight in). A press in the 0.6 s after a
@@ -3372,6 +3379,8 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
  // the next touch brings them back.
  function isTouchy(){return device==='touch'||coarsePointer&&device!=='pad';}
  function promptKind(){return device==='pad'?'pad':isTouchy()?'touch':'desk';}
+ // How to hold the magnet, by its button's name (the coach card's words).
+ function holdMagnet(){return {touch:'hold Magnet',pad:'hold LT'}[promptKind()]||'hold right click';}
  function autoAims(){return device==='touch'||device==='pad'&&!pad.ax&&!pad.ay;}
  function useDevice(d){if(d===device)return;device=d;travel=0;document.body.dataset.device=d;document.body.classList.toggle('touchy',isTouchy());displayedScrap=-1;showCoach();fillKeyRow();}
  // The key row under the HUD (#keyRow; shown without touch) and How to play's key cells name the device's controls.
@@ -4935,7 +4944,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    for(let i=0;i<game.actors.length;i++){const a=game.actors[i];if(!a.alive||!a.magnet||a.id===b.ignoreId&&game.time<b.ignoreUntil||hasPower(a,'phase',game.time))continue;const d=hyp(a.x-x,a.y-y);if(d>range||d<1)continue;
     ctx.globalAlpha=(.12+.6*(O.pullFloor+(1-O.pullFloor)*(1-d/range)))*(.35+.65*g);ctx.strokeStyle=CTF.colors[a.team]||a.color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a.x,a.y);ctx.stroke();}
    ctx.setLineDash(NO_DASH);ctx.lineDashOffset=0;
-   if(speed>450&&s.trailN>2){const tt=actorById(b.touch),col=tt?CTF.colors[tt.team]||tt.color:BALL_STEEL,k=Math.min(1,(speed-450)/250);ctx.fillStyle=col;
+   if(speed>O.touchSpeed&&s.trailN>2){const tt=actorById(b.touch),col=tt?CTF.colors[tt.team]||tt.color:BALL_STEEL,k=Math.min(1,(speed-O.touchSpeed)/250);ctx.fillStyle=col;
     for(let i=1;i<Math.min(6,s.trailN);i++){const j=(s.trailHead-1-i+12)%6;ctx.globalAlpha=.3*(1-i/6)*k;ctx.beginPath();ctx.arc(BALL_TRAIL[2*j],BALL_TRAIL[2*j+1],R*(1-i*.09),0,TAU);ctx.fill();}}
    if(b.latch){const a=actorById(b.latch);if(a){ctx.globalAlpha=.8;ctx.strokeStyle=O.color;ctx.lineWidth=1.5;crackle(x,y,a.x,a.y,5);}}}
   ctx.globalAlpha=.35;ctx.drawImage(softSprite(O.color),x-44,y-44,88,88);
@@ -5098,7 +5107,7 @@ function matchDuck(type,at){const d=MATCH_DIP[type];if(!d||!matchSrc)return;cons
    const h=b.state===1?actorById(b.holder):null,bx=h?h.x:b.x,by=h?h.y:b.y;
    if(hasPower(a,'phase',now)&&hyp(a.x-bx,a.y-by)<400)return statusMsg('PHASED','','You can\'t touch the ball');
    if(b.state===-1){const kt=kickoffTeam(b);return statusMsg('KICKOFF',`in ${Math.max(1,Math.ceil(b.readyAt-now))}s`,kt<0?'':kt===a.team?'Your team gets the first touch':`${sideName(kt)} gets the first touch`);}
-   if(b.state===0&&!a.magnet&&hyp(a.x-bx,a.y-by)<magnetRange())return statusMsg('LOOSE BALL','','Pull it in with your magnet');
+   if(b.state===0&&!a.magnet&&hyp(a.x-bx,a.y-by)<magnetRange())return statusMsg('LOOSE BALL','',hyp(b.vx,b.vy)<=O.touchSpeed?`Touch it, or ${holdMagnet()} to pull it in`:`Too fast to grab, so ${holdMagnet()}`);
    if(h&&h.team!==a.team&&distance(h,O.goals[a.team])<900)return statusMsg(`${h.name.toUpperCase()} IS ATTACKING`,'','Hit their core to knock the ball loose','warn');
    if(game.overtime)return statusMsg('GOLDEN GOAL','','Next goal wins','gold');}
   return '';}
